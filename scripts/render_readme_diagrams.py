@@ -122,7 +122,7 @@ def render_blocks() -> Path:
          ["Chroma kb__<kb_version>", "поиск по standalone", "RETRIEVER_TOP_K чанков",
           "эмбеддинги OpenAI", "DATA_FILE → чанки", "без [вопрос-ответ]"]),
         (1230, 340, 1490, 700, "#F1F5F9", navy, "Генерация [10]–[11]",
-         ["generate_extended_ru.txt", "блоки: Q-A / история", "LLM_MODEL (gpt-4o-mini)",
+         ["generate_extended_ru.txt", "блоки: Q-A / история", "LLM_MODEL (openai/gpt-6-luna)",
           "проверка чисел hybrid", "update_state + история", "лог и трассировка"]),
     ]
     for x0, y0, x1, y1, fill, edge, head, lines in blocks:

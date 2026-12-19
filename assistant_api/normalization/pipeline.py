@@ -21,10 +21,12 @@ from assistant_api.settings import get_settings
 def normalize_query(
     raw: str,
     memory: DialogMemory,
-    openai_client=None,
+    llm_client=None,
     kb_version: str = "",
     settings=None,
     tracer=None,
+    request_uuid: str | None = None,
+    origin: str = "request",
 ) -> NormalizedQuery:
     settings = settings or get_settings()
     t_all = time.perf_counter()
@@ -44,10 +46,12 @@ def normalize_query(
         nq = normalize_query(
             pending,
             _memory_without_pending(memory),
-            openai_client,
+            llm_client,
             kb_version,
             settings,
             tracer,
+            request_uuid=request_uuid,
+            origin=origin,
         )
         nq.input_fix.action = "auto"
         memory.state.pending_input_fix = None
@@ -101,9 +105,18 @@ def normalize_query(
         settings.NORMALIZATION_ENABLED
         and settings.CONTEXTUALIZATION_ENABLED
         and gate
-        and openai_client is not None
+        and llm_client is not None
     ):
-        res = contextualize(ifx.text, hist, memory.state, gloss_names, openai_client, settings)
+        res = contextualize(
+            ifx.text,
+            hist,
+            memory.state,
+            gloss_names,
+            llm_client,
+            settings,
+            request_uuid=request_uuid,
+            origin=origin,
+        )
         if res.error:
             nq.rewrite_source = "fallback"
             nq.fallback_reason = res.error

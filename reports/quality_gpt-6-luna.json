@@ -1,0 +1,4126 @@
+{
+  "run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+  "passed": 84,
+  "total": 94,
+  "accepted": false,
+  "results": [
+    {
+      "id": "t001",
+      "type": "match",
+      "question": "Сколько всего видов ТО у автолифта и какие?",
+      "expected_id": "qa001",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa001",
+      "reason": "intent_mismatch",
+      "d1": 0.011365413665771484,
+      "candidates": [
+        {
+          "qa_id": "qa001",
+          "d": 0.011365413665771484,
+          "slots_ok": true,
+          "group": "qa001",
+          "overlap": 0.75
+        },
+        {
+          "qa_id": "qa031",
+          "d": 0.2755795121192932,
+          "slots_ok": true,
+          "group": "qa031",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa043",
+          "d": 0.2926081418991089,
+          "slots_ok": true,
+          "group": "qa043",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa047",
+          "d": 0.24678421020507812,
+          "slots_ok": true,
+          "group": "qa047",
+          "overlap": 0.2
+        }
+      ],
+      "request_uuid": "489332db-858d-4cb9-80e0-0ae8f7cf5ed0",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 3004.295499995351,
+      "no_context": false
+    },
+    {
+      "id": "t002",
+      "type": "match",
+      "question": "Через какое время после предыдущего делают ТО-1?",
+      "expected_id": "qa002",
+      "accept_ids": [
+        "qa003"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa002",
+      "reason": "intent_mismatch",
+      "d1": 0.1413499116897583,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.1413499116897583,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.45454545454545453
+        },
+        {
+          "qa_id": "qa007",
+          "d": 0.2758362889289856,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.19602125883102417,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.2222222222222222
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.33896875381469727,
+          "slots_ok": true,
+          "group": "qa023",
+          "overlap": 0.09090909090909091
+        }
+      ],
+      "request_uuid": "cd4f373c-a04a-440a-bd7f-9dca06aef5b3",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 508.17669997923076,
+      "no_context": false
+    },
+    {
+      "id": "t003",
+      "type": "match",
+      "question": "Через сколько часов наработки гидравлики положено ТО1?",
+      "expected_id": "qa003",
+      "accept_ids": [
+        "qa002"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa003",
+      "reason": "draft-ai",
+      "d1": 0.20007765293121338,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.39987558126449585,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.14285714285714285
+        },
+        {
+          "qa_id": "qa003",
+          "d": 0.20007765293121338,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.4444444444444444
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.3970910310745239,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.3598998785018921,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa023",
+          "overlap": 0.18181818181818182
+        }
+      ],
+      "request_uuid": "f89c5bd3-d807-4caa-b1f2-71b44b07b0cc",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 455.2386000286788,
+      "no_context": false
+    },
+    {
+      "id": "t004",
+      "type": "match",
+      "question": "Весной и осенью какое обслуживание проводят?",
+      "expected_id": "qa004",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa004",
+      "reason": "intent_mismatch",
+      "d1": 0.10927510261535645,
+      "candidates": [
+        {
+          "qa_id": "qa004",
+          "d": 0.10927510261535645,
+          "slots_ok": true,
+          "group": "qa004",
+          "overlap": 0.7142857142857143
+        },
+        {
+          "qa_id": "qa006",
+          "d": 0.28467005491256714,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa006",
+          "overlap": 0.08333333333333333
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.24452954530715942,
+          "slots_ok": true,
+          "group": "qa025",
+          "overlap": 0.1
+        }
+      ],
+      "request_uuid": "ad97f1b7-f388-4585-bf78-5e480e7ece91",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 406.5175000578165,
+      "no_context": false
+    },
+    {
+      "id": "t005",
+      "type": "match",
+      "question": "Сколько минут отводится на ежедневный осмотр автолифта?",
+      "expected_id": "qa005",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa005",
+      "reason": "draft-ai",
+      "d1": 0.04986250400543213,
+      "candidates": [
+        {
+          "qa_id": "qa001",
+          "d": 0.39916956424713135,
+          "slots_ok": true,
+          "group": "qa001",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa005",
+          "d": 0.04986250400543213,
+          "slots_ok": true,
+          "group": "qa005",
+          "overlap": 0.7142857142857143
+        },
+        {
+          "qa_id": "qa014",
+          "d": 0.3817448616027832,
+          "slots_ok": true,
+          "group": "qa014",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa031",
+          "d": 0.40085721015930176,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa031",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa047",
+          "d": 0.38521987199783325,
+          "slots_ok": true,
+          "group": "qa047",
+          "overlap": 0.1111111111111111
+        }
+      ],
+      "request_uuid": "ca9043be-6adc-4766-8360-dadaa2d3db68",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 460.36399994045496,
+      "no_context": false
+    },
+    {
+      "id": "t006",
+      "type": "match",
+      "question": "Сколько длится ежесменное обслуживание зимой?",
+      "expected_id": "qa006",
+      "status": "fail",
+      "pass": false,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.35283565521240234,
+      "candidates": [
+        {
+          "qa_id": "qa005",
+          "d": 0.26467299461364746,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa005",
+          "overlap": 0.3333333333333333
+        },
+        {
+          "qa_id": "qa006",
+          "d": 0.35283565521240234,
+          "slots_ok": true,
+          "group": "qa006",
+          "overlap": 0.2222222222222222
+        },
+        {
+          "qa_id": "qa009",
+          "d": 0.4226723909378052,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa009",
+          "overlap": 0.14285714285714285
+        }
+      ],
+      "request_uuid": "8501678e-c20f-4488-9ece-8f2e39f497a3",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 487.69680014811456,
+      "no_context": true
+    },
+    {
+      "id": "t007",
+      "type": "match",
+      "question": "Сколько по времени занимает техобслуживание № 1 целиком?",
+      "expected_id": "qa007",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa007",
+      "reason": "draft-ai",
+      "d1": 0.1251644492149353,
+      "candidates": [
+        {
+          "qa_id": "qa007",
+          "d": 0.1251644492149353,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.6666666666666666
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.38068675994873047,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.07692307692307693
+        }
+      ],
+      "request_uuid": "41a61aff-99ad-4794-b245-01993acab541",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 412.22130018286407,
+      "no_context": false
+    },
+    {
+      "id": "t008",
+      "type": "match",
+      "question": "Какая норма времени на весеннее обслуживание автолифта?",
+      "expected_id": "qa008",
+      "status": "fail",
+      "pass": false,
+      "decision": "hybrid",
+      "got_id": "qa026",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.33544647693634033,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "to1_periodicity",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.375
+        },
+        {
+          "qa_id": "qa026",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa026",
+          "overlap": 0.4444444444444444
+        },
+        {
+          "qa_id": "qa028",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa028",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa029",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa029",
+          "overlap": 0.16666666666666666
+        }
+      ],
+      "request_uuid": "2f23510e-6560-4bbd-8ffa-742769eaf306",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 406.51699993759394,
+      "no_context": false
+    },
+    {
+      "id": "t009",
+      "type": "match",
+      "question": "Из каких частей состоит ежедневное обслуживание?",
+      "expected_id": "qa009",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa009",
+      "reason": "intent_mismatch",
+      "d1": 0.09508591890335083,
+      "candidates": [
+        {
+          "qa_id": "qa005",
+          "d": 0.29587697982788086,
+          "slots_ok": true,
+          "group": "qa005",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa009",
+          "d": 0.09508591890335083,
+          "slots_ok": true,
+          "group": "qa009",
+          "overlap": 0.5
+        },
+        {
+          "qa_id": "qa010",
+          "d": 0.5205971598625183,
+          "slots_ok": true,
+          "group": "qa010",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa011",
+          "d": 0.5991052985191345,
+          "slots_ok": true,
+          "group": "qa011",
+          "overlap": 0.08333333333333333
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.5143257975578308,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa025",
+          "overlap": 0.0
+        }
+      ],
+      "request_uuid": "d019fad6-b40e-4de5-b912-52db9a531270",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 362.1918000280857,
+      "no_context": false
+    },
+    {
+      "id": "t010",
+      "type": "match",
+      "question": "Какие уровни жидкостей проверить перед выездом на перрон?",
+      "expected_id": "qa010",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa010",
+      "reason": "intent_mismatch",
+      "d1": 0.20030748844146729,
+      "candidates": [
+        {
+          "qa_id": "qa010",
+          "d": 0.20030748844146729,
+          "slots_ok": true,
+          "group": "qa010",
+          "overlap": 0.5555555555555556
+        },
+        {
+          "qa_id": "qa034",
+          "d": 0.47219258546829224,
+          "slots_ok": true,
+          "group": "qa034",
+          "overlap": 0.07142857142857142
+        },
+        {
+          "qa_id": "qa040",
+          "d": 0.4599176049232483,
+          "slots_ok": true,
+          "group": "qa040",
+          "overlap": 0.16666666666666666
+        }
+      ],
+      "request_uuid": "3ea3eaa0-c7e5-478e-92bc-ee8c6b5e4fb8",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 384.4376001507044,
+      "no_context": false
+    },
+    {
+      "id": "t011",
+      "type": "match",
+      "question": "Что проверить, когда завели двигатель, при ежедневном осмотре?",
+      "expected_id": "qa011",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa011",
+      "reason": "intent_mismatch",
+      "d1": 0.1488504409790039,
+      "candidates": [
+        {
+          "qa_id": "qa011",
+          "d": 0.1488504409790039,
+          "slots_ok": true,
+          "group": "qa011",
+          "overlap": 0.4166666666666667
+        },
+        {
+          "qa_id": "qa030",
+          "d": 0.4291718602180481,
+          "slots_ok": true,
+          "group": "qa030",
+          "overlap": 0.2727272727272727
+        }
+      ],
+      "request_uuid": "59556b8e-de0c-48da-9bf7-7f6ec02cdc82",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 405.37500008940697,
+      "no_context": false
+    },
+    {
+      "id": "t012",
+      "type": "match",
+      "question": "Как подготовить гидравлику к работе в мороз?",
+      "expected_id": "qa012",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa012",
+      "reason": "draft-ai",
+      "d1": 0.06342750787734985,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.06342750787734985,
+          "slots_ok": true,
+          "group": "qa012",
+          "overlap": 0.75
+        },
+        {
+          "qa_id": "qa013",
+          "d": 0.4112665057182312,
+          "slots_ok": true,
+          "group": "qa013",
+          "overlap": 0.0
+        }
+      ],
+      "request_uuid": "fd1f4198-850f-47b0-b5c5-61380fb0467e",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 388.0725000053644,
+      "no_context": false
+    },
+    {
+      "id": "t013",
+      "type": "match",
+      "question": "Сколько времени должна крутиться гидравлика без нагрузки зимой, прежде чем начинать работу?",
+      "expected_id": "qa013",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa013",
+      "reason": "draft-ai",
+      "d1": 0.078835129737854,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.3793897032737732,
+          "slots_ok": true,
+          "group": "qa012",
+          "overlap": 0.05555555555555555
+        },
+        {
+          "qa_id": "qa013",
+          "d": 0.078835129737854,
+          "slots_ok": true,
+          "group": "qa013",
+          "overlap": 0.6666666666666666
+        }
+      ],
+      "request_uuid": "a0cfb8f8-2eb3-4f25-880e-10b6d9e54bf4",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 390.4212999623269,
+      "no_context": false
+    },
+    {
+      "id": "t014",
+      "type": "match",
+      "question": "Что делать с машиной в конце рабочего дня?",
+      "expected_id": "qa014",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa014",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.48157012462615967,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa014",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa014",
+          "overlap": 0.6666666666666666
+        }
+      ],
+      "request_uuid": "f68ccc78-2368-4ab8-8e86-9988caec1513",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 448.0324999894947,
+      "no_context": false
+    },
+    {
+      "id": "t015",
+      "type": "match",
+      "question": "Сколько раз в неделю нужна санобработка кузова-фургона?",
+      "expected_id": "qa015",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa015",
+      "reason": "draft-ai",
+      "d1": 0.1919342279434204,
+      "candidates": [
+        {
+          "qa_id": "qa015",
+          "d": 0.1919342279434204,
+          "slots_ok": true,
+          "group": "qa015",
+          "overlap": 0.75
+        },
+        {
+          "qa_id": "qa019",
+          "d": 0.4347882866859436,
+          "slots_ok": true,
+          "group": "qa019",
+          "overlap": 0.07142857142857142
+        }
+      ],
+      "request_uuid": "34882a05-7488-4e90-b4cd-c8bc9c43a098",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 637.4991000629961,
+      "no_context": false
+    },
+    {
+      "id": "t016",
+      "type": "match",
+      "question": "Какой инвентарь нужен для дезинфекции фургона?",
+      "expected_id": "qa016",
+      "status": "fail",
+      "pass": false,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.2554008960723877,
+      "candidates": [
+        {
+          "qa_id": "qa016",
+          "d": 0.2554008960723877,
+          "slots_ok": true,
+          "group": "qa016",
+          "overlap": 0.7142857142857143
+        },
+        {
+          "qa_id": "qa017",
+          "d": 0.3437110185623169,
+          "slots_ok": true,
+          "group": "qa017",
+          "overlap": 0.18181818181818182
+        },
+        {
+          "qa_id": "qa019",
+          "d": 0.42652153968811035,
+          "slots_ok": true,
+          "group": "qa019",
+          "overlap": 0.1111111111111111
+        }
+      ],
+      "request_uuid": "b0bc406f-9e20-443d-a0d7-9ced085d18c2",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 625.3076998982579,
+      "no_context": true
+    },
+    {
+      "id": "t017",
+      "type": "match",
+      "question": "Сколько миллилитров Унидема на ведро в 10 литров?",
+      "expected_id": "qa017",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa017",
+      "reason": "draft-ai",
+      "d1": 0.10690087080001831,
+      "candidates": [
+        {
+          "qa_id": "qa017",
+          "d": 0.10690087080001831,
+          "slots_ok": true,
+          "group": "qa017",
+          "overlap": 0.6666666666666666
+        },
+        {
+          "qa_id": "qa037",
+          "d": 0.5811576247215271,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.15384615384615385
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.572180986404419,
+          "slots_ok": true,
+          "group": "qa042",
+          "overlap": 0.07142857142857142
+        }
+      ],
+      "request_uuid": "c42fcad8-948e-4151-9408-382a2ad2bfb8",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 732.680699788034,
+      "no_context": false
+    },
+    {
+      "id": "t018",
+      "type": "match",
+      "question": "Можно ли мыть фургон холодной водой и какая температура нужна?",
+      "expected_id": "qa018",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa018",
+      "reason": "intent_mismatch",
+      "d1": 0.24434155225753784,
+      "candidates": [
+        {
+          "qa_id": "qa015",
+          "d": 0.4219115376472473,
+          "slots_ok": true,
+          "group": "qa015",
+          "overlap": 0.15384615384615385
+        },
+        {
+          "qa_id": "qa018",
+          "d": 0.24434155225753784,
+          "slots_ok": true,
+          "group": "qa018",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa020",
+          "d": 0.4287249445915222,
+          "slots_ok": true,
+          "group": "qa020",
+          "overlap": 0.10526315789473684
+        }
+      ],
+      "request_uuid": "a8052b88-167f-45d3-b0b6-fae8f6f03a4c",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 381.78099994547665,
+      "no_context": false
+    },
+    {
+      "id": "t019",
+      "type": "match",
+      "question": "Что мыть сначала — потолок или пол фургона?",
+      "expected_id": "qa019",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa019",
+      "reason": "intent_mismatch",
+      "d1": 0.1934240460395813,
+      "candidates": [
+        {
+          "qa_id": "qa019",
+          "d": 0.1934240460395813,
+          "slots_ok": true,
+          "group": "qa019",
+          "overlap": 0.45454545454545453
+        },
+        {
+          "qa_id": "qa020",
+          "d": 0.4414363503456116,
+          "slots_ok": true,
+          "group": "qa020",
+          "overlap": 0.07142857142857142
+        }
+      ],
+      "request_uuid": "4fa07b0b-00d9-42e9-aaec-efad94f9d54b",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 364.40349998883903,
+      "no_context": false
+    },
+    {
+      "id": "t020",
+      "type": "match",
+      "question": "После мойки фургона раствор нужно смывать водой?",
+      "expected_id": "qa020",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa020",
+      "reason": "intent_mismatch",
+      "d1": 0.011679291725158691,
+      "candidates": [
+        {
+          "qa_id": "qa017",
+          "d": 0.3119945526123047,
+          "slots_ok": true,
+          "group": "qa017",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa018",
+          "d": 0.3084214925765991,
+          "slots_ok": true,
+          "group": "qa018",
+          "overlap": 0.15384615384615385
+        },
+        {
+          "qa_id": "qa020",
+          "d": 0.011679291725158691,
+          "slots_ok": true,
+          "group": "qa020",
+          "overlap": 0.75
+        }
+      ],
+      "request_uuid": "ff60b9b3-d379-4f78-94a0-0641fd053ab5",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 392.97619997523725,
+      "no_context": false
+    },
+    {
+      "id": "t021",
+      "type": "match",
+      "question": "Перечень работ при техобслуживании № 1?",
+      "expected_id": "qa021",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa021",
+      "reason": "intent_mismatch",
+      "d1": 0.05078321695327759,
+      "candidates": [
+        {
+          "qa_id": "qa007",
+          "d": 0.35219067335128784,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.08333333333333333
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.05078321695327759,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.7142857142857143
+        }
+      ],
+      "request_uuid": "760a023c-760d-47b6-8a90-ef4dfce3ef48",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 378.0704999808222,
+      "no_context": false
+    },
+    {
+      "id": "t022",
+      "type": "match",
+      "question": "Сколько часов уходит на промывку фильтра гидравлики в ультразвуковой ванне?",
+      "expected_id": "qa022",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa022",
+      "reason": "draft-ai",
+      "d1": 0.15682613849639893,
+      "candidates": [
+        {
+          "qa_id": "qa022",
+          "d": 0.15682613849639893,
+          "slots_ok": true,
+          "group": "qa022",
+          "overlap": 0.2857142857142857
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.49838125705718994,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.13333333333333333
+        }
+      ],
+      "request_uuid": "b7364327-e396-449d-b57c-02a154d146d9",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 364.608199801296,
+      "no_context": false
+    },
+    {
+      "id": "t023",
+      "type": "match",
+      "question": "Сколько времени на шприцевание тавотниц при ТО-1?",
+      "expected_id": "qa023",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa023",
+      "reason": "draft-ai",
+      "d1": 0.10602867603302002,
+      "candidates": [
+        {
+          "qa_id": "qa007",
+          "d": 0.33422863483428955,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.10602867603302002,
+          "slots_ok": true,
+          "group": "qa023",
+          "overlap": 0.6666666666666666
+        }
+      ],
+      "request_uuid": "689be39a-f2b1-4db1-8122-82a3dc159342",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 376.14439986646175,
+      "no_context": false
+    },
+    {
+      "id": "t024",
+      "type": "match",
+      "question": "Сколько часов на чистку аккумуляторов от электролита при ТО-1?",
+      "expected_id": "qa024",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa024",
+      "reason": "draft-ai",
+      "d1": 0.2388770580291748,
+      "candidates": [
+        {
+          "qa_id": "qa022",
+          "d": 0.43827688694000244,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa022",
+          "overlap": 0.1875
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.4147767424583435,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa023",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa024",
+          "d": 0.2388770580291748,
+          "slots_ok": true,
+          "group": "qa024",
+          "overlap": 0.3333333333333333
+        }
+      ],
+      "request_uuid": "fd2a1aaf-bcf4-4db3-b601-32268a6f0b9c",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 407.5011999811977,
+      "no_context": false
+    },
+    {
+      "id": "t025",
+      "type": "match",
+      "question": "Что входит в осеннее обслуживание автолифта?",
+      "expected_id": "qa025",
+      "status": "fail",
+      "pass": false,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.2825435400009155,
+      "candidates": [
+        {
+          "qa_id": "qa001",
+          "d": 0.319227933883667,
+          "slots_ok": true,
+          "group": "qa001",
+          "overlap": 0.1111111111111111
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.28724759817123413,
+          "slots_ok": true,
+          "group": "qa025",
+          "overlap": 0.5714285714285714
+        },
+        {
+          "qa_id": "qa031",
+          "d": 0.3593102693557739,
+          "slots_ok": true,
+          "group": "qa031",
+          "overlap": 0.2222222222222222
+        },
+        {
+          "qa_id": "qa043",
+          "d": 0.3484746813774109,
+          "slots_ok": true,
+          "group": "qa043",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa047",
+          "d": 0.2825435400009155,
+          "slots_ok": true,
+          "group": "qa047",
+          "overlap": 0.125
+        }
+      ],
+      "request_uuid": "02a196c4-063a-4174-8dfd-bfd4dedddd4a",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 368.4149000328034,
+      "no_context": true
+    },
+    {
+      "id": "t026",
+      "type": "match",
+      "question": "Сколько времени на подтяжку резьбовых соединений при сезонном обслуживании?",
+      "expected_id": "qa026",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa026",
+      "reason": "draft-ai",
+      "d1": 0.17086684703826904,
+      "candidates": [
+        {
+          "qa_id": "qa006",
+          "d": 0.3597871661186218,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa006",
+          "overlap": 0.13333333333333333
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.37257492542266846,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.3742636442184448,
+          "slots_ok": true,
+          "group": "qa025",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa026",
+          "d": 0.17086684703826904,
+          "slots_ok": true,
+          "group": "qa026",
+          "overlap": 0.5
+        }
+      ],
+      "request_uuid": "9176c7b7-8ba0-4949-afd2-d430e709dbe8",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 374.4064001366496,
+      "no_context": false
+    },
+    {
+      "id": "t027",
+      "type": "match",
+      "question": "Сколько по времени осмотр подшипников роликов ножничного механизма?",
+      "expected_id": "qa027",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa027",
+      "reason": "draft-ai",
+      "d1": 0.12076348066329956,
+      "candidates": [
+        {
+          "qa_id": "qa005",
+          "d": 0.5682840347290039,
+          "slots_ok": true,
+          "group": "qa005",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa027",
+          "d": 0.12076348066329956,
+          "slots_ok": true,
+          "group": "qa027",
+          "overlap": 0.8
+        },
+        {
+          "qa_id": "qa032",
+          "d": 0.5079300403594971,
+          "slots_ok": true,
+          "group": "qa032",
+          "overlap": 0.07142857142857142
+        }
+      ],
+      "request_uuid": "e2294d0d-6c60-4849-bdfc-427872cf678a",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 389.1402999870479,
+      "no_context": false
+    },
+    {
+      "id": "t028",
+      "type": "match",
+      "question": "Норма времени на осмотр роликов выдвижной платформы при СО?",
+      "expected_id": "qa028",
+      "status": "fail",
+      "pass": false,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.3691021203994751,
+      "candidates": [
+        {
+          "qa_id": "qa008",
+          "d": 0.5236831307411194,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa026",
+          "d": 0.3691021203994751,
+          "slots_ok": true,
+          "group": "qa026",
+          "overlap": 0.45454545454545453
+        },
+        {
+          "qa_id": "qa027",
+          "d": 0.4902578592300415,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa027",
+          "overlap": 0.35714285714285715
+        },
+        {
+          "qa_id": "qa028",
+          "d": 0.4181591272354126,
+          "slots_ok": true,
+          "group": "qa028",
+          "overlap": 0.26666666666666666
+        }
+      ],
+      "request_uuid": "b0f9869d-3e41-4559-9e34-2f8a373c2ea0",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 384.10369982011616,
+      "no_context": true
+    },
+    {
+      "id": "t029",
+      "type": "match",
+      "question": "Сколько часов на восстановление лакокрасочного покрытия при СО?",
+      "expected_id": "qa029",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa029",
+      "reason": "draft-ai",
+      "d1": 0.2405916452407837,
+      "candidates": [
+        {
+          "qa_id": "qa008",
+          "d": 0.5046752095222473,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.4966665506362915,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa023",
+          "overlap": 0.23076923076923078
+        },
+        {
+          "qa_id": "qa029",
+          "d": 0.2405916452407837,
+          "slots_ok": true,
+          "group": "qa029",
+          "overlap": 0.23076923076923078
+        }
+      ],
+      "request_uuid": "c7b5df4e-f415-4e53-bbc5-0910943146cc",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 395.9725999739021,
+      "no_context": false
+    },
+    {
+      "id": "t030",
+      "type": "match",
+      "question": "Что проверить осенью у отопления и обдува стекла и сколько это займет?",
+      "expected_id": "qa030",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa030",
+      "reason": "draft-ai",
+      "d1": 0.07394242286682129,
+      "candidates": [
+        {
+          "qa_id": "qa006",
+          "d": 0.5336088538169861,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa006",
+          "overlap": 0.058823529411764705
+        },
+        {
+          "qa_id": "qa012",
+          "d": 0.5130181312561035,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa012",
+          "overlap": 0.058823529411764705
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.5100101828575134,
+          "slots_ok": true,
+          "group": "qa025",
+          "overlap": 0.06666666666666667
+        },
+        {
+          "qa_id": "qa030",
+          "d": 0.07394242286682129,
+          "slots_ok": true,
+          "group": "qa030",
+          "overlap": 0.6923076923076923
+        }
+      ],
+      "request_uuid": "dbcd192b-0e7d-4a35-ac3a-2d5be6293565",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 477.2053000051528,
+      "no_context": false
+    },
+    {
+      "id": "t031",
+      "type": "match",
+      "question": "Какие ежегодные работы предусмотрены для автолифта?",
+      "expected_id": "qa031",
+      "status": "fail",
+      "pass": false,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.2704017758369446,
+      "candidates": [
+        {
+          "qa_id": "qa031",
+          "d": 0.2704017758369446,
+          "slots_ok": true,
+          "group": "qa031",
+          "overlap": 0.6666666666666666
+        },
+        {
+          "qa_id": "qa049",
+          "d": 0.36552339792251587,
+          "slots_ok": true,
+          "group": "qa049",
+          "overlap": 0.16666666666666666
+        }
+      ],
+      "request_uuid": "173ff7a4-5fd3-4667-bc58-78139ca4aa99",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 566.2104000803083,
+      "no_context": true
+    },
+    {
+      "id": "t032",
+      "type": "match",
+      "question": "Как часто снимать пальцы крепления цилиндров пантографа?",
+      "expected_id": "qa032",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa032",
+      "reason": "draft-ai",
+      "d1": 0.21878236532211304,
+      "candidates": [
+        {
+          "qa_id": "qa027",
+          "d": 0.40777862071990967,
+          "slots_ok": true,
+          "group": "qa027",
+          "overlap": 0.08333333333333333
+        },
+        {
+          "qa_id": "qa032",
+          "d": 0.21878236532211304,
+          "slots_ok": true,
+          "group": "qa032",
+          "overlap": 0.3076923076923077
+        }
+      ],
+      "request_uuid": "7990ac1e-f066-4574-b57b-b2d31f513a90",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 621.1383000481874,
+      "no_context": false
+    },
+    {
+      "id": "t033",
+      "type": "match",
+      "question": "С какой периодичностью проводится ежегодная проверка технического состояния?",
+      "expected_id": "qa033",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa033",
+      "reason": "draft-ai",
+      "d1": 0.021124422550201416,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.4019395112991333,
+          "slots_ok": false,
+          "fail": "period",
+          "group": "to1_periodicity",
+          "overlap": 0.0625
+        },
+        {
+          "qa_id": "qa004",
+          "d": 0.415205180644989,
+          "slots_ok": false,
+          "fail": "period",
+          "group": "qa004",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa031",
+          "d": 0.40616291761398315,
+          "slots_ok": true,
+          "group": "qa031",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa033",
+          "d": 0.021124422550201416,
+          "slots_ok": true,
+          "group": "qa033",
+          "overlap": 0.875
+        },
+        {
+          "qa_id": "qa046",
+          "d": 0.3947875499725342,
+          "slots_ok": true,
+          "group": "qa046",
+          "overlap": 0.08333333333333333
+        }
+      ],
+      "request_uuid": "c0c7cb94-8746-4aa2-8308-bfab0621e6b3",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 770.7079998217523,
+      "no_context": false
+    },
+    {
+      "id": "t034",
+      "type": "match",
+      "question": "Как взять пробу и проверить гидромасло?",
+      "expected_id": "qa034",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa034",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa034",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa034",
+          "overlap": 0.4444444444444444
+        },
+        {
+          "qa_id": "qa040",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa040",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa042",
+          "overlap": 0.1111111111111111
+        }
+      ],
+      "request_uuid": "ea407bb3-dd6b-4f01-a9c4-c633fa4bdb25",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 443.54610005393624,
+      "no_context": false
+    },
+    {
+      "id": "t035",
+      "type": "match",
+      "question": "Какие предельные показатели для гидромасла указаны в документе?",
+      "expected_id": "qa035",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa035",
+      "reason": "intent_mismatch",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa034",
+          "d": 0.3662387728691101,
+          "slots_ok": true,
+          "group": "qa034",
+          "overlap": 0.07142857142857142
+        },
+        {
+          "qa_id": "qa035",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa035",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa037",
+          "d": 0.42689818143844604,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.35990309715270996,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa039",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa039",
+          "overlap": 0.06666666666666667
+        }
+      ],
+      "request_uuid": "11848bff-aa29-4e1b-ae2e-4e74dcad2f85",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 388.15699983388186,
+      "no_context": false
+    },
+    {
+      "id": "t036",
+      "type": "match",
+      "question": "Выше скольки градусов нельзя нагревать гидравлику?",
+      "expected_id": "qa036",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa036",
+      "reason": "draft-ai",
+      "d1": 0.07734668254852295,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.44550061225891113,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.08333333333333333
+        },
+        {
+          "qa_id": "qa013",
+          "d": 0.44192177057266235,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa013",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa036",
+          "d": 0.07734668254852295,
+          "slots_ok": true,
+          "group": "qa036",
+          "overlap": 0.5
+        }
+      ],
+      "request_uuid": "b4009b0b-32c5-4beb-a3e4-1e53fad660f4",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 447.82910007052124,
+      "no_context": false
+    },
+    {
+      "id": "t037",
+      "type": "match",
+      "question": "Сколько процентов воды допустимо в гидромасле?",
+      "expected_id": "qa037",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa037",
+      "reason": "draft-ai",
+      "d1": 0.2434341311454773,
+      "candidates": [
+        {
+          "qa_id": "qa037",
+          "d": 0.2434341311454773,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.3
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.45216989517211914,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.18181818181818182
+        }
+      ],
+      "request_uuid": "97f2b063-f437-4293-94d6-435eebceb4e4",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 360.67039985209703,
+      "no_context": false
+    },
+    {
+      "id": "t038",
+      "type": "match",
+      "question": "Какой процент загрязнений допустим для рабочей жидкости?",
+      "expected_id": "qa038",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa038",
+      "reason": "intent_mismatch",
+      "d1": 0.241838276386261,
+      "candidates": [
+        {
+          "qa_id": "qa035",
+          "d": 0.3102710247039795,
+          "slots_ok": true,
+          "group": "qa035",
+          "overlap": 0.18181818181818182
+        },
+        {
+          "qa_id": "qa037",
+          "d": 0.36841249465942383,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.241838276386261,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa039",
+          "d": 0.34138619899749756,
+          "slots_ok": true,
+          "group": "qa039",
+          "overlap": 0.18181818181818182
+        }
+      ],
+      "request_uuid": "071e1c2a-508b-4e44-a7f6-febb22da25f6",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 392.74200005456805,
+      "no_context": false
+    },
+    {
+      "id": "t039",
+      "type": "match",
+      "question": "Какой класс чистоты гидромасла нужен по ГОСТ 17216-71?",
+      "expected_id": "qa039",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa039",
+      "reason": "intent_mismatch",
+      "d1": 0.24501365423202515,
+      "candidates": [
+        {
+          "qa_id": "qa034",
+          "d": 0.38515931367874146,
+          "slots_ok": true,
+          "group": "qa034",
+          "overlap": 0.07142857142857142
+        },
+        {
+          "qa_id": "qa035",
+          "d": 0.38952869176864624,
+          "slots_ok": true,
+          "group": "qa035",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa039",
+          "d": 0.24501365423202515,
+          "slots_ok": true,
+          "group": "qa039",
+          "overlap": 0.4
+        }
+      ],
+      "request_uuid": "9a91ddcb-494f-4eaf-bb4c-f4764497fb4c",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 423.0486999731511,
+      "no_context": false
+    },
+    {
+      "id": "t040",
+      "type": "match",
+      "question": "Почему на промокательной бумаге черное пятно от гидрожидкости?",
+      "expected_id": "qa040",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa040",
+      "reason": "intent_mismatch",
+      "d1": 0.1415879726409912,
+      "candidates": [
+        {
+          "qa_id": "qa040",
+          "d": 0.1415879726409912,
+          "slots_ok": true,
+          "group": "qa040",
+          "overlap": 0.6363636363636364
+        },
+        {
+          "qa_id": "qa041",
+          "d": 0.6076627373695374,
+          "slots_ok": true,
+          "group": "qa041",
+          "overlap": 0.07692307692307693
+        }
+      ],
+      "request_uuid": "9916adf8-f664-4625-81a7-240cb57d5e8e",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 544.1518998704851,
+      "no_context": false
+    },
+    {
+      "id": "t041",
+      "type": "match",
+      "question": "Масло на смотровом стекле ниже метки — можно ли работать?",
+      "expected_id": "qa041",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa041",
+      "reason": "draft-ai",
+      "d1": 0.13889604806900024,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.5070420503616333,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.14285714285714285
+        },
+        {
+          "qa_id": "qa036",
+          "d": 0.5039655566215515,
+          "slots_ok": true,
+          "group": "qa036",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa041",
+          "d": 0.13889604806900024,
+          "slots_ok": true,
+          "group": "qa041",
+          "overlap": 0.6666666666666666
+        }
+      ],
+      "request_uuid": "97d1770f-5342-425c-87a7-439d2244d7e1",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 619.0863000229001,
+      "no_context": false
+    },
+    {
+      "id": "t042",
+      "type": "match",
+      "question": "Как поменять масло в гидравлике автолифта?",
+      "expected_id": "qa042",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa042",
+      "reason": "draft-ai",
+      "d1": 0.13907164335250854,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.34180426597595215,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa034",
+          "d": 0.42095285654067993,
+          "slots_ok": true,
+          "group": "qa034",
+          "overlap": 0.18181818181818182
+        },
+        {
+          "qa_id": "qa039",
+          "d": 0.44008004665374756,
+          "slots_ok": true,
+          "group": "qa039",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.13907164335250854,
+          "slots_ok": true,
+          "group": "qa042",
+          "overlap": 0.42857142857142855
+        }
+      ],
+      "request_uuid": "f952e328-4bfd-4240-a929-eba0cad1395a",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 589.1491000074893,
+      "no_context": false
+    },
+    {
+      "id": "t043",
+      "type": "match",
+      "question": "Можно ли подтягивать соединения гидросистемы под давлением?",
+      "expected_id": "qa043",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa043",
+      "reason": "draft-ai",
+      "d1": 0.07171475887298584,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.40404051542282104,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.058823529411764705
+        },
+        {
+          "qa_id": "qa035",
+          "d": 0.43572139739990234,
+          "slots_ok": true,
+          "group": "qa035",
+          "overlap": 0.08333333333333333
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.4040137529373169,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.4074496030807495,
+          "slots_ok": true,
+          "group": "qa042",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa043",
+          "d": 0.07171475887298584,
+          "slots_ok": true,
+          "group": "qa043",
+          "overlap": 0.75
+        }
+      ],
+      "request_uuid": "36ffa66b-15c8-456a-b652-59f307f45377",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 568.7410000246018,
+      "no_context": false
+    },
+    {
+      "id": "t044",
+      "type": "match",
+      "question": "Можно ли пропустить смазочные работы при ТО, если нет времени?",
+      "expected_id": "qa044",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa044",
+      "reason": "draft-ai",
+      "d1": 0.18379855155944824,
+      "candidates": [
+        {
+          "qa_id": "qa023",
+          "d": 0.4102973937988281,
+          "slots_ok": true,
+          "group": "qa023",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa044",
+          "d": 0.18379855155944824,
+          "slots_ok": true,
+          "group": "qa044",
+          "overlap": 0.3333333333333333
+        },
+        {
+          "qa_id": "qa045",
+          "d": 0.41664552688598633,
+          "slots_ok": true,
+          "group": "qa045",
+          "overlap": 0.11764705882352941
+        }
+      ],
+      "request_uuid": "5c6561d9-e99d-4e78-98d3-621af2409397",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 555.0963999703526,
+      "no_context": false
+    },
+    {
+      "id": "t045",
+      "type": "match",
+      "question": "Может ли водитель без зачета по эксплуатации обслуживать автолифт?",
+      "expected_id": "qa045",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa045",
+      "reason": "intent_mismatch",
+      "d1": 0.06258141994476318,
+      "candidates": [
+        {
+          "qa_id": "qa045",
+          "d": 0.06258141994476318,
+          "slots_ok": true,
+          "group": "qa045",
+          "overlap": 0.7777777777777778
+        },
+        {
+          "qa_id": "qa048",
+          "d": 0.4361075162887573,
+          "slots_ok": true,
+          "group": "qa048",
+          "overlap": 0.07142857142857142
+        }
+      ],
+      "request_uuid": "eb55135b-0862-4e71-bc51-b6e249de2a7b",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 444.4475998170674,
+      "no_context": false
+    },
+    {
+      "id": "t046",
+      "type": "match",
+      "question": "В каком журнале отмечают проведенное ТО?",
+      "expected_id": "qa046",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa046",
+      "reason": "intent_mismatch",
+      "d1": 0.0897531509399414,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.47947585582733154,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.46316492557525635,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa031",
+          "d": 0.4639582633972168,
+          "slots_ok": true,
+          "group": "qa031",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa046",
+          "d": 0.0897531509399414,
+          "slots_ok": true,
+          "group": "qa046",
+          "overlap": 0.7142857142857143
+        }
+      ],
+      "request_uuid": "67d0f513-42aa-4e67-a380-049edb692c77",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 404.5955999754369,
+      "no_context": false
+    },
+    {
+      "id": "t047",
+      "type": "match",
+      "question": "Зачем вообще нужна профилактика автолифта?",
+      "expected_id": "qa047",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa047",
+      "reason": "draft-ai",
+      "d1": 0.01852869987487793,
+      "candidates": [
+        {
+          "qa_id": "qa001",
+          "d": 0.4871683120727539,
+          "slots_ok": true,
+          "group": "qa001",
+          "overlap": 0.1111111111111111
+        },
+        {
+          "qa_id": "qa031",
+          "d": 0.46754956245422363,
+          "slots_ok": true,
+          "group": "qa031",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa043",
+          "d": 0.4784684181213379,
+          "slots_ok": true,
+          "group": "qa043",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa047",
+          "d": 0.01852869987487793,
+          "slots_ok": true,
+          "group": "qa047",
+          "overlap": 0.8
+        }
+      ],
+      "request_uuid": "ebe42528-ca83-4ec8-a4dc-43adeb22bc38",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 403.24770007282495,
+      "no_context": false
+    },
+    {
+      "id": "t048",
+      "type": "match",
+      "question": "Где найти порядок обслуживания Mercedes Atego?",
+      "expected_id": "qa048",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa048",
+      "reason": "draft-ai",
+      "d1": 0.1788386106491089,
+      "candidates": [
+        {
+          "qa_id": "qa001",
+          "d": 0.570464015007019,
+          "slots_ok": true,
+          "group": "qa001",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa046",
+          "d": 0.572265625,
+          "slots_ok": true,
+          "group": "qa046",
+          "overlap": 0.2222222222222222
+        },
+        {
+          "qa_id": "qa048",
+          "d": 0.1788386106491089,
+          "slots_ok": true,
+          "group": "qa048",
+          "overlap": 0.625
+        }
+      ],
+      "request_uuid": "9aaed587-a89c-4d06-922b-2c1f1878f02e",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 391.45180000923574,
+      "no_context": false
+    },
+    {
+      "id": "t049",
+      "type": "match",
+      "question": "Можно ли работать на автолифте при ветре 25 м/с?",
+      "expected_id": "qa049",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa049",
+      "reason": "query_number",
+      "d1": 0.16666477918624878,
+      "candidates": [
+        {
+          "qa_id": "qa006",
+          "d": 0.47005754709243774,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa006",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa036",
+          "d": 0.47065746784210205,
+          "slots_ok": true,
+          "group": "qa036",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa049",
+          "d": 0.16666477918624878,
+          "slots_ok": true,
+          "group": "qa049",
+          "overlap": 0.38461538461538464
+        }
+      ],
+      "request_uuid": "161d1b53-8169-492e-ac3f-4cd0eaac8f16",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 564.0465999022126,
+      "no_context": false
+    },
+    {
+      "id": "t050",
+      "type": "match",
+      "question": "Можно ли выезжать на автолифте на городские дороги?",
+      "expected_id": "qa050",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa050",
+      "reason": "intent_mismatch",
+      "d1": 0.0751422643661499,
+      "candidates": [
+        {
+          "qa_id": "qa043",
+          "d": 0.4222698211669922,
+          "slots_ok": true,
+          "group": "qa043",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa045",
+          "d": 0.4059706926345825,
+          "slots_ok": true,
+          "group": "qa045",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa050",
+          "d": 0.0751422643661499,
+          "slots_ok": true,
+          "group": "qa050",
+          "overlap": 0.5555555555555556
+        }
+      ],
+      "request_uuid": "846a484c-85dc-420c-ab42-b99fcbed6f02",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 585.5670000892133,
+      "no_context": false
+    },
+    {
+      "id": "c01a",
+      "type": "contrast",
+      "pair": "c01",
+      "question": "Как часто делают ТО-1?",
+      "expected_id": "qa002",
+      "accept_ids": [
+        "qa003"
+      ],
+      "must_not": [
+        "qa004"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa002",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa007",
+          "d": 0.28022098541259766,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.14285714285714285
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.1582496166229248,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.3333333333333333
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.2431882619857788,
+          "slots_ok": true,
+          "group": "qa023",
+          "overlap": 0.125
+        }
+      ],
+      "request_uuid": "79582d25-c64d-4496-ad24-9dffc5c1e4b7",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 581.7945001181215,
+      "no_context": false
+    },
+    {
+      "id": "c01b",
+      "type": "contrast",
+      "pair": "c01",
+      "question": "Как часто делают СО?",
+      "expected_id": "qa004",
+      "must_not": [
+        "qa002"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa004",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa004",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa004",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.2546016573905945,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.14285714285714285
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.33289635181427,
+          "slots_ok": true,
+          "group": "qa025",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa026",
+          "d": 0.43467801809310913,
+          "slots_ok": true,
+          "group": "qa026",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa029",
+          "d": 0.37703853845596313,
+          "slots_ok": true,
+          "group": "qa029",
+          "overlap": 0.2222222222222222
+        }
+      ],
+      "request_uuid": "72077e1a-a93e-43cf-9993-f71250b1f875",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 652.3138999473304,
+      "no_context": false
+    },
+    {
+      "id": "c02a",
+      "type": "contrast",
+      "pair": "c02",
+      "question": "Сколько длится ЕО?",
+      "expected_id": "qa005",
+      "must_not": [
+        "qa006"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa005",
+      "reason": "draft-ai",
+      "d1": 0.05590355396270752,
+      "candidates": [
+        {
+          "qa_id": "qa005",
+          "d": 0.05590355396270752,
+          "slots_ok": true,
+          "group": "qa005",
+          "overlap": 0.4
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.4555704593658447,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa008",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa009",
+          "d": 0.22586965560913086,
+          "slots_ok": true,
+          "group": "qa009",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa010",
+          "d": 0.42207658290863037,
+          "slots_ok": true,
+          "group": "qa010",
+          "overlap": 0.1111111111111111
+        }
+      ],
+      "request_uuid": "cf68f6b6-66b4-40f8-8bee-a369160beda7",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 422.7390999440104,
+      "no_context": false
+    },
+    {
+      "id": "c02b",
+      "type": "contrast",
+      "pair": "c02",
+      "question": "Сколько длится ЕО зимой?",
+      "expected_id": "qa006",
+      "must_not": [
+        "qa005"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.35283565521240234,
+      "candidates": [
+        {
+          "qa_id": "qa005",
+          "d": 0.26467299461364746,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa005",
+          "overlap": 0.3333333333333333
+        },
+        {
+          "qa_id": "qa006",
+          "d": 0.35283565521240234,
+          "slots_ok": true,
+          "group": "qa006",
+          "overlap": 0.2222222222222222
+        },
+        {
+          "qa_id": "qa009",
+          "d": 0.4226723909378052,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa009",
+          "overlap": 0.14285714285714285
+        }
+      ],
+      "request_uuid": "2639dc9a-a9e8-4d39-b34e-e501e1548764",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 383.15599993802607,
+      "no_context": true
+    },
+    {
+      "id": "c03a",
+      "type": "contrast",
+      "pair": "c03",
+      "question": "Трудоемкость ТО-1 в часах?",
+      "expected_id": "qa007",
+      "must_not": [
+        "qa008"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa007",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa003",
+          "d": 0.4018867611885071,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa007",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.375
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.39250779151916504,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa023",
+          "overlap": 0.2857142857142857
+        }
+      ],
+      "request_uuid": "41ee458a-ce2c-4b5f-aa3f-3ad280490ef0",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 396.009000018239,
+      "no_context": false
+    },
+    {
+      "id": "c03b",
+      "type": "contrast",
+      "pair": "c03",
+      "question": "Трудоемкость СО в часах?",
+      "expected_id": "qa008",
+      "must_not": [
+        "qa007"
+      ],
+      "status": "fail",
+      "pass": false,
+      "decision": "hybrid",
+      "got_id": "qa026",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa006",
+          "d": 0.40505313873291016,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa006",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.18181818181818182
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.4317030906677246,
+          "slots_ok": true,
+          "group": "qa025",
+          "overlap": 0.16666666666666666
+        },
+        {
+          "qa_id": "qa026",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa026",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa028",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa028",
+          "overlap": 0.16666666666666666
+        }
+      ],
+      "request_uuid": "1c89c068-2c44-45e1-833b-e3c776647c11",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 432.66739998944104,
+      "no_context": false
+    },
+    {
+      "id": "c04a",
+      "type": "contrast",
+      "pair": "c04",
+      "question": "Сколько воды допускается в гидрожидкости в процентах?",
+      "expected_id": "qa037",
+      "must_not": [
+        "qa038"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa037",
+      "reason": "draft-ai",
+      "d1": 0.2319803237915039,
+      "candidates": [
+        {
+          "qa_id": "qa037",
+          "d": 0.2319803237915039,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.4444444444444444
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.40463942289352417,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.3
+        }
+      ],
+      "request_uuid": "d73b08f7-0646-49d3-80f1-706a4463bc31",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 396.1498001590371,
+      "no_context": false
+    },
+    {
+      "id": "c04b",
+      "type": "contrast",
+      "pair": "c04",
+      "question": "Сколько загрязнений допускается в гидрожидкости в процентах?",
+      "expected_id": "qa038",
+      "must_not": [
+        "qa037"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa038",
+      "reason": "draft-ai",
+      "d1": 0.22682809829711914,
+      "candidates": [
+        {
+          "qa_id": "qa037",
+          "d": 0.29243987798690796,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.3
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.22682809829711914,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.4444444444444444
+        },
+        {
+          "qa_id": "qa040",
+          "d": 0.3486572504043579,
+          "slots_ok": true,
+          "group": "qa040",
+          "overlap": 0.06666666666666667
+        }
+      ],
+      "request_uuid": "cb858015-8fa8-4742-a24f-6308a39c920d",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 420.2014000620693,
+      "no_context": false
+    },
+    {
+      "id": "c05a",
+      "type": "contrast",
+      "pair": "c05",
+      "question": "Что делать с автолифтом перед выездом?",
+      "expected_id": "qa010",
+      "must_not": [
+        "qa014"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa010",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa010",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa010",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa014",
+          "d": 0.22626537084579468,
+          "slots_ok": true,
+          "group": "qa014",
+          "overlap": 0.4
+        },
+        {
+          "qa_id": "qa045",
+          "d": 0.44019198417663574,
+          "slots_ok": true,
+          "group": "qa045",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa050",
+          "d": 0.4418151378631592,
+          "slots_ok": true,
+          "group": "qa050",
+          "overlap": 0.0
+        }
+      ],
+      "request_uuid": "65857a30-6994-4b2f-85f0-9f98bd250b0e",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 387.1059000957757,
+      "no_context": false
+    },
+    {
+      "id": "c05b",
+      "type": "contrast",
+      "pair": "c05",
+      "question": "Что делать с автолифтом после окончания работы?",
+      "expected_id": "qa014",
+      "must_not": [
+        "qa010"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa014",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa014",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa014",
+          "overlap": 0.6666666666666666
+        },
+        {
+          "qa_id": "qa045",
+          "d": 0.43361735343933105,
+          "slots_ok": true,
+          "group": "qa045",
+          "overlap": 0.0
+        }
+      ],
+      "request_uuid": "b79ed745-4eb0-415c-b23d-a265c6d6cdd1",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 398.6503998748958,
+      "no_context": false
+    },
+    {
+      "id": "c06a",
+      "type": "contrast",
+      "pair": "c06",
+      "question": "Какие работы выполняют при ТО-1?",
+      "expected_id": "qa021",
+      "must_not": [
+        "qa025"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa021",
+      "reason": "draft-ai",
+      "d1": 0.10622292757034302,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.28286266326904297,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa007",
+          "d": 0.2549739480018616,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.10622292757034302,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.2857142857142857
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.2921254634857178,
+          "slots_ok": true,
+          "group": "qa023",
+          "overlap": 0.25
+        }
+      ],
+      "request_uuid": "6054fbff-9e68-4a41-8de6-04b9ed691ba7",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 656.5709998831153,
+      "no_context": false
+    },
+    {
+      "id": "c06b",
+      "type": "contrast",
+      "pair": "c06",
+      "question": "Какие работы выполняют при СО?",
+      "expected_id": "qa025",
+      "must_not": [
+        "qa021"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa025",
+      "reason": "draft-ai",
+      "d1": 0.22130554914474487,
+      "candidates": [
+        {
+          "qa_id": "qa004",
+          "d": 0.2261143922805786,
+          "slots_ok": true,
+          "group": "qa004",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.26885974407196045,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.22130554914474487,
+          "slots_ok": true,
+          "group": "qa025",
+          "overlap": 0.23076923076923078
+        },
+        {
+          "qa_id": "qa029",
+          "d": 0.37939202785491943,
+          "slots_ok": true,
+          "group": "qa029",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa030",
+          "d": 0.4100048542022705,
+          "slots_ok": true,
+          "group": "qa030",
+          "overlap": 0.15384615384615385
+        }
+      ],
+      "request_uuid": "25dfe97d-c93f-4861-96b8-12cb84c1bd6f",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 760.9715000726283,
+      "no_context": false
+    },
+    {
+      "id": "c07a",
+      "type": "contrast",
+      "pair": "c07",
+      "question": "Что нужно делать раз в год?",
+      "expected_id": "qa031",
+      "must_not": [
+        "qa032"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.2992701530456543,
+      "candidates": [
+        {
+          "qa_id": "qa004",
+          "d": 0.5064607858657837,
+          "slots_ok": false,
+          "fail": "period",
+          "group": "qa004",
+          "overlap": 0.3333333333333333
+        },
+        {
+          "qa_id": "qa031",
+          "d": 0.2992701530456543,
+          "slots_ok": true,
+          "group": "qa031",
+          "overlap": 0.3333333333333333
+        },
+        {
+          "qa_id": "qa032",
+          "d": 0.3510724902153015,
+          "slots_ok": false,
+          "fail": "period",
+          "group": "qa032",
+          "overlap": 0.18181818181818182
+        }
+      ],
+      "request_uuid": "a03fe280-5c8a-481f-9300-0d58bf099e61",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 838.7178000994027,
+      "no_context": true
+    },
+    {
+      "id": "c07b",
+      "type": "contrast",
+      "pair": "c07",
+      "question": "Что нужно делать раз в три года?",
+      "expected_id": "qa032",
+      "must_not": [
+        "qa031"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa032",
+      "reason": "draft-ai",
+      "d1": 0.23397952318191528,
+      "candidates": [
+        {
+          "qa_id": "qa004",
+          "d": 0.5242018699645996,
+          "slots_ok": false,
+          "fail": "period",
+          "group": "qa004",
+          "overlap": 0.18181818181818182
+        },
+        {
+          "qa_id": "qa031",
+          "d": 0.41959667205810547,
+          "slots_ok": false,
+          "fail": "period",
+          "group": "qa031",
+          "overlap": 0.18181818181818182
+        },
+        {
+          "qa_id": "qa032",
+          "d": 0.23397952318191528,
+          "slots_ok": true,
+          "group": "qa032",
+          "overlap": 0.36363636363636365
+        },
+        {
+          "qa_id": "qa033",
+          "d": 0.5546001195907593,
+          "slots_ok": false,
+          "fail": "period",
+          "group": "qa033",
+          "overlap": 0.0
+        }
+      ],
+      "request_uuid": "a82284da-a79f-45e6-94f2-2222c716f0a8",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 491.3485001306981,
+      "no_context": false
+    },
+    {
+      "id": "c08a",
+      "type": "contrast",
+      "pair": "c08",
+      "question": "Как часто санобработка фургона?",
+      "expected_id": "qa015",
+      "must_not": [
+        "qa019"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa015",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa015",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa015",
+          "overlap": 0.3
+        },
+        {
+          "qa_id": "qa020",
+          "d": 0.3489285111427307,
+          "slots_ok": true,
+          "group": "qa020",
+          "overlap": 0.1
+        }
+      ],
+      "request_uuid": "566ace51-2d5c-4322-ab2e-4b9448c0de4f",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 419.04979990795255,
+      "no_context": false
+    },
+    {
+      "id": "c08b",
+      "type": "contrast",
+      "pair": "c08",
+      "question": "В каком порядке санобработка фургона?",
+      "expected_id": "qa019",
+      "must_not": [
+        "qa015"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa019",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa015",
+          "d": 0.1361311674118042,
+          "slots_ok": true,
+          "group": "qa015",
+          "overlap": 0.3333333333333333
+        },
+        {
+          "qa_id": "qa017",
+          "d": 0.3224928379058838,
+          "slots_ok": true,
+          "group": "qa017",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa019",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa019",
+          "overlap": 0.36363636363636365
+        },
+        {
+          "qa_id": "qa020",
+          "d": 0.293210506439209,
+          "slots_ok": true,
+          "group": "qa020",
+          "overlap": 0.09090909090909091
+        }
+      ],
+      "request_uuid": "c6a870a8-6e2f-45a5-80c8-489b0b281e31",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 481.7749001085758,
+      "no_context": false
+    },
+    {
+      "id": "c09a",
+      "type": "contrast",
+      "pair": "c09",
+      "question": "Сколько моющего средства на 10 л воды?",
+      "expected_id": "qa017",
+      "must_not": [
+        "qa018"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.3810746669769287,
+      "candidates": [
+        {
+          "qa_id": "qa017",
+          "d": 0.3810746669769287,
+          "slots_ok": true,
+          "group": "qa017",
+          "overlap": 0.5555555555555556
+        },
+        {
+          "qa_id": "qa037",
+          "d": 0.54319828748703,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.16666666666666666
+        }
+      ],
+      "request_uuid": "a7991f93-2868-477d-89c3-dd653c06ff87",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 380.58550003916025,
+      "no_context": true
+    },
+    {
+      "id": "c09b",
+      "type": "contrast",
+      "pair": "c09",
+      "question": "Какой температуры воду брать для мойки фургона?",
+      "expected_id": "qa018",
+      "must_not": [
+        "qa017"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa018",
+      "reason": "intent_mismatch",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa017",
+          "d": 0.32988882064819336,
+          "slots_ok": true,
+          "group": "qa017",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa018",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa018",
+          "overlap": 0.3333333333333333
+        },
+        {
+          "qa_id": "qa020",
+          "d": 0.33249616622924805,
+          "slots_ok": true,
+          "group": "qa020",
+          "overlap": 0.16666666666666666
+        }
+      ],
+      "request_uuid": "51254876-322a-474a-8a4a-4a56032d915e",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 402.95130014419556,
+      "no_context": false
+    },
+    {
+      "id": "c10a",
+      "type": "contrast",
+      "pair": "c10",
+      "question": "Сколько времени осмотр роликов стрелы пантографа?",
+      "expected_id": "qa027",
+      "must_not": [
+        "qa028"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa027",
+      "reason": "draft-ai",
+      "d1": 0.16357266902923584,
+      "candidates": [
+        {
+          "qa_id": "qa027",
+          "d": 0.16357266902923584,
+          "slots_ok": true,
+          "group": "qa027",
+          "overlap": 0.7142857142857143
+        },
+        {
+          "qa_id": "qa028",
+          "d": 0.40340250730514526,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa028",
+          "overlap": 0.5
+        },
+        {
+          "qa_id": "qa032",
+          "d": 0.4541396498680115,
+          "slots_ok": true,
+          "group": "qa032",
+          "overlap": 0.08333333333333333
+        }
+      ],
+      "request_uuid": "f22a49f8-cfb7-42e9-a8bb-c8393e862aa4",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 437.5780001282692,
+      "no_context": false
+    },
+    {
+      "id": "c10b",
+      "type": "contrast",
+      "pair": "c10",
+      "question": "Сколько времени осмотр роликов выдвижной площадки?",
+      "expected_id": "qa028",
+      "must_not": [
+        "qa027"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa028",
+      "reason": "draft-ai",
+      "d1": 0.13308894634246826,
+      "candidates": [
+        {
+          "qa_id": "qa005",
+          "d": 0.5027703642845154,
+          "slots_ok": true,
+          "group": "qa005",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa027",
+          "d": 0.3572646379470825,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa027",
+          "overlap": 0.5
+        },
+        {
+          "qa_id": "qa028",
+          "d": 0.13308894634246826,
+          "slots_ok": true,
+          "group": "qa028",
+          "overlap": 0.5
+        }
+      ],
+      "request_uuid": "4df06e71-eed9-4e6b-948e-e6893d353b15",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 603.8069999776781,
+      "no_context": false
+    },
+    {
+      "id": "c11a",
+      "type": "contrast",
+      "pair": "c11",
+      "question": "Какая максимальная температура гидрожидкости?",
+      "expected_id": "qa036",
+      "must_not": [
+        "qa049"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa036",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa013",
+          "d": 0.35069841146469116,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa013",
+          "overlap": 0.1111111111111111
+        },
+        {
+          "qa_id": "qa036",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa036",
+          "overlap": 0.5
+        },
+        {
+          "qa_id": "qa037",
+          "d": 0.2918456196784973,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.37885797023773193,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.2857142857142857
+        },
+        {
+          "qa_id": "qa041",
+          "d": 0.3531675338745117,
+          "slots_ok": true,
+          "group": "qa041",
+          "overlap": 0.1111111111111111
+        }
+      ],
+      "request_uuid": "6a7373dd-d361-44c5-9df6-86a7c718a53e",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 719.5031999144703,
+      "no_context": false
+    },
+    {
+      "id": "c11b",
+      "type": "contrast",
+      "pair": "c11",
+      "question": "Какая максимальная температура воздуха для работы автолифта?",
+      "expected_id": "qa049",
+      "must_not": [
+        "qa036"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa049",
+      "reason": "draft-ai",
+      "d1": 0.22932708263397217,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.42125368118286133,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.058823529411764705
+        },
+        {
+          "qa_id": "qa036",
+          "d": 0.26823604106903076,
+          "slots_ok": true,
+          "group": "qa036",
+          "overlap": 0.36363636363636365
+        },
+        {
+          "qa_id": "qa049",
+          "d": 0.22932708263397217,
+          "slots_ok": true,
+          "group": "qa049",
+          "overlap": 0.15384615384615385
+        }
+      ],
+      "request_uuid": "0208ddc7-f25b-4452-bd55-56eca49eb528",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 659.0678999200463,
+      "no_context": false
+    },
+    {
+      "id": "c12a",
+      "type": "contrast",
+      "pair": "c12",
+      "question": "Сколько часов промывка фильтроэлемента при ТО-1?",
+      "expected_id": "qa022",
+      "must_not": [
+        "qa024"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa022",
+      "reason": "draft-ai",
+      "d1": 0.18072104454040527,
+      "candidates": [
+        {
+          "qa_id": "qa021",
+          "d": 0.4087901711463928,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa022",
+          "d": 0.18072104454040527,
+          "slots_ok": true,
+          "group": "qa022",
+          "overlap": 0.23076923076923078
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.349575400352478,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa023",
+          "overlap": 0.3333333333333333
+        }
+      ],
+      "request_uuid": "9787f7d1-d151-476d-943e-9f6321585b81",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 375.77339983545244,
+      "no_context": false
+    },
+    {
+      "id": "c12b",
+      "type": "contrast",
+      "pair": "c12",
+      "question": "Сколько часов обслуживание аккумуляторов при ТО-1?",
+      "expected_id": "qa024",
+      "must_not": [
+        "qa022"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa024",
+      "reason": "draft-ai",
+      "d1": 0.17831945419311523,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.35238581895828247,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.14285714285714285
+        },
+        {
+          "qa_id": "qa007",
+          "d": 0.33076322078704834,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa024",
+          "d": 0.17831945419311523,
+          "slots_ok": true,
+          "group": "qa024",
+          "overlap": 0.3
+        }
+      ],
+      "request_uuid": "0ab76b64-da72-4034-bdef-ca066f86f62a",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 375.48919999971986,
+      "no_context": false
+    },
+    {
+      "id": "c13a",
+      "type": "contrast",
+      "pair": "c13",
+      "question": "Сколько часов должна отработать гидравлика до ТО-1?",
+      "expected_id": "qa003",
+      "accept_ids": [
+        "qa002"
+      ],
+      "must_not": [
+        "qa007"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa003",
+      "reason": "intent_mismatch",
+      "d1": 0.21448135375976562,
+      "candidates": [
+        {
+          "qa_id": "qa003",
+          "d": 0.21448135375976562,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.2
+        },
+        {
+          "qa_id": "qa022",
+          "d": 0.3893119692802429,
+          "slots_ok": true,
+          "group": "qa022",
+          "overlap": 0.13333333333333333
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.39462220668792725,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa023",
+          "overlap": 0.18181818181818182
+        }
+      ],
+      "request_uuid": "8b4514f9-f634-4e2a-9415-594414fe739f",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 382.66809983178973,
+      "no_context": false
+    },
+    {
+      "id": "c13b",
+      "type": "contrast",
+      "pair": "c13",
+      "question": "Сколько часов уходит на выполнение ТО-1?",
+      "expected_id": "qa007",
+      "must_not": [
+        "qa002",
+        "qa003"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa007",
+      "reason": "draft-ai",
+      "d1": 0.21295279264450073,
+      "candidates": [
+        {
+          "qa_id": "qa007",
+          "d": 0.21295279264450073,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa021",
+          "d": 0.2686501145362854,
+          "slots_ok": true,
+          "group": "qa021",
+          "overlap": 0.1111111111111111
+        },
+        {
+          "qa_id": "qa023",
+          "d": 0.2755841612815857,
+          "slots_ok": true,
+          "group": "qa023",
+          "overlap": 0.2
+        }
+      ],
+      "request_uuid": "0f2901e9-021c-483c-8bce-97a76ca317d5",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 414.1554001253098,
+      "no_context": false
+    },
+    {
+      "id": "n01",
+      "type": "no_match",
+      "question": "Какую марку гидравлического масла заливать в бак и сколько литров нужно для полной замены?",
+      "near": [
+        "qa042",
+        "qa035"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.29052048921585083,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.42587602138519287,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.05
+        },
+        {
+          "qa_id": "qa034",
+          "d": 0.4304012656211853,
+          "slots_ok": true,
+          "group": "qa034",
+          "overlap": 0.11764705882352941
+        },
+        {
+          "qa_id": "qa035",
+          "d": 0.45700234174728394,
+          "slots_ok": true,
+          "group": "qa035",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.29052048921585083,
+          "slots_ok": true,
+          "group": "qa042",
+          "overlap": 0.05555555555555555
+        }
+      ],
+      "request_uuid": "ad9dc816-fd93-45d5-979d-170d14e72046",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 437.79670004732907,
+      "no_context": true
+    },
+    {
+      "id": "n02",
+      "type": "no_match",
+      "question": "Какое рабочее давление в гидросистеме автолифта в МПа?",
+      "near": [
+        "qa043"
+      ],
+      "guard": "unit_out_of_corpus",
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "unit_out_of_corpus",
+      "d1": null,
+      "candidates": [],
+      "request_uuid": "3efcb07a-29d3-4c98-846f-5cf3f36edbed",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 398.7292000092566,
+      "no_context": true
+    },
+    {
+      "id": "n03",
+      "type": "no_match",
+      "question": "Какой момент затяжки резьбовых соединений рамы?",
+      "near": [
+        "qa026"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.36449915170669556,
+      "candidates": [
+        {
+          "qa_id": "qa013",
+          "d": 0.6316227316856384,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa013",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa026",
+          "d": 0.36449915170669556,
+          "slots_ok": true,
+          "group": "qa026",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa032",
+          "d": 0.5879402160644531,
+          "slots_ok": true,
+          "group": "qa032",
+          "overlap": 0.08333333333333333
+        }
+      ],
+      "request_uuid": "3fef790a-4472-4a6e-bc47-9ea6bb47d968",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 403.3456000033766,
+      "no_context": true
+    },
+    {
+      "id": "n04",
+      "type": "no_match",
+      "question": "Когда проводится ТО-2 автолифта?",
+      "near": [
+        "qa002",
+        "qa004"
+      ],
+      "guard": "level_out_of_corpus",
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "level_out_of_corpus",
+      "d1": null,
+      "candidates": [],
+      "request_uuid": "754f8611-9966-4c99-8488-b709ac140c76",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 1134.0127000585198,
+      "no_context": true
+    },
+    {
+      "id": "n05",
+      "type": "no_match",
+      "question": "Какой объем бака гидросистемы?",
+      "near": [
+        "qa041"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.3756300210952759,
+      "candidates": [
+        {
+          "qa_id": "qa013",
+          "d": 0.4425220489501953,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa013",
+          "overlap": 0.07142857142857142
+        },
+        {
+          "qa_id": "qa035",
+          "d": 0.41193699836730957,
+          "slots_ok": true,
+          "group": "qa035",
+          "overlap": 0.1111111111111111
+        },
+        {
+          "qa_id": "qa037",
+          "d": 0.3756300210952759,
+          "slots_ok": true,
+          "group": "qa037",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.3968968987464905,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.44989514350891113,
+          "slots_ok": true,
+          "group": "qa042",
+          "overlap": 0.125
+        }
+      ],
+      "request_uuid": "1d8a22fa-0f6a-4046-b4cb-081e0b8a9a01",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 871.1558000650257,
+      "no_context": true
+    },
+    {
+      "id": "n06",
+      "type": "no_match",
+      "question": "Какая грузоподъемность автолифта АЛ 3У-М6?",
+      "near": [
+        "qa050"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.2588738203048706,
+      "candidates": [
+        {
+          "qa_id": "qa001",
+          "d": 0.2735174894332886,
+          "slots_ok": true,
+          "group": "qa001",
+          "overlap": 0.3
+        },
+        {
+          "qa_id": "qa007",
+          "d": 0.320637583732605,
+          "slots_ok": true,
+          "group": "qa007",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.32246196269989014,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.2727272727272727
+        },
+        {
+          "qa_id": "qa050",
+          "d": 0.2588738203048706,
+          "slots_ok": true,
+          "group": "qa050",
+          "overlap": 0.42857142857142855
+        }
+      ],
+      "request_uuid": "ba21af27-e1b2-4cd0-b56a-1729cbc70248",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 401.9096000120044,
+      "no_context": true
+    },
+    {
+      "id": "n07",
+      "type": "no_match",
+      "question": "На какую высоту поднимается кузов автолифта?",
+      "near": [
+        "qa011"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.45212680101394653,
+      "candidates": [
+        {
+          "qa_id": "qa001",
+          "d": 0.5056560635566711,
+          "slots_ok": true,
+          "group": "qa001",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa025",
+          "d": 0.5376434326171875,
+          "slots_ok": true,
+          "group": "qa025",
+          "overlap": 0.09090909090909091
+        },
+        {
+          "qa_id": "qa049",
+          "d": 0.45212680101394653,
+          "slots_ok": true,
+          "group": "qa049",
+          "overlap": 0.07692307692307693
+        }
+      ],
+      "request_uuid": "2cfb68fd-468f-4b15-9cd6-5ea8910b4ddd",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 449.5242000557482,
+      "no_context": true
+    },
+    {
+      "id": "n08",
+      "type": "no_match",
+      "question": "Какое давление должно быть в шинах автолифта?",
+      "near": [
+        "qa010"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.49360769987106323,
+      "candidates": [
+        {
+          "qa_id": "qa035",
+          "d": 0.5082204341888428,
+          "slots_ok": true,
+          "group": "qa035",
+          "overlap": 0.07142857142857142
+        },
+        {
+          "qa_id": "qa036",
+          "d": 0.5801903009414673,
+          "slots_ok": true,
+          "group": "qa036",
+          "overlap": 0.07142857142857142
+        },
+        {
+          "qa_id": "qa041",
+          "d": 0.5593417286872864,
+          "slots_ok": true,
+          "group": "qa041",
+          "overlap": 0.08333333333333333
+        },
+        {
+          "qa_id": "qa045",
+          "d": 0.5613974332809448,
+          "slots_ok": true,
+          "group": "qa045",
+          "overlap": 0.08333333333333333
+        },
+        {
+          "qa_id": "qa049",
+          "d": 0.49360769987106323,
+          "slots_ok": true,
+          "group": "qa049",
+          "overlap": 0.07142857142857142
+        }
+      ],
+      "request_uuid": "8e8ff367-a68a-470f-998a-128e634d55ca",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 440.21119992248714,
+      "no_context": true
+    },
+    {
+      "id": "n09",
+      "type": "no_match",
+      "question": "Как часто менять масло в двигателе шасси?",
+      "near": [
+        "qa048",
+        "qa010"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.46882927417755127,
+      "candidates": [
+        {
+          "qa_id": "qa002",
+          "d": 0.4968615174293518,
+          "slots_ok": true,
+          "group": "to1_periodicity",
+          "overlap": 0.13333333333333333
+        },
+        {
+          "qa_id": "qa004",
+          "d": 0.46882927417755127,
+          "slots_ok": true,
+          "group": "qa004",
+          "overlap": 0.13333333333333333
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.30311936140060425,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa042",
+          "overlap": 0.2222222222222222
+        },
+        {
+          "qa_id": "qa048",
+          "d": 0.48200857639312744,
+          "slots_ok": true,
+          "group": "qa048",
+          "overlap": 0.18181818181818182
+        }
+      ],
+      "request_uuid": "e4ac1ec3-9793-4471-8097-6427ff635ebb",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 398.11909990385175,
+      "no_context": true
+    },
+    {
+      "id": "n10",
+      "type": "no_match",
+      "question": "Как устранить течь гидроцилиндра?",
+      "near": [
+        "qa032"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.5200079679489136,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.5387105941772461,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.1111111111111111
+        },
+        {
+          "qa_id": "qa022",
+          "d": 0.5520738363265991,
+          "slots_ok": true,
+          "group": "qa022",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa032",
+          "d": 0.4366075396537781,
+          "slots_ok": false,
+          "fail": "node",
+          "group": "qa032",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa040",
+          "d": 0.5200079679489136,
+          "slots_ok": true,
+          "group": "qa040",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.5680923461914062,
+          "slots_ok": true,
+          "group": "qa042",
+          "overlap": 0.14285714285714285
+        }
+      ],
+      "request_uuid": "cdd3dfd9-aa2c-44ac-93ad-99f927b23ca7",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 369.7599999140948,
+      "no_context": true
+    },
+    {
+      "id": "n11",
+      "type": "no_match",
+      "question": "Каким средством обрабатывать кабину водителя?",
+      "near": [
+        "qa016"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.5313069820404053,
+      "candidates": [
+        {
+          "qa_id": "qa014",
+          "d": 0.5455843210220337,
+          "slots_ok": true,
+          "group": "qa014",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa019",
+          "d": 0.5492098927497864,
+          "slots_ok": true,
+          "group": "qa019",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa043",
+          "d": 0.5658172369003296,
+          "slots_ok": true,
+          "group": "qa043",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa045",
+          "d": 0.5320106148719788,
+          "slots_ok": true,
+          "group": "qa045",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa048",
+          "d": 0.5313069820404053,
+          "slots_ok": true,
+          "group": "qa048",
+          "overlap": 0.0
+        }
+      ],
+      "request_uuid": "8d50f134-a90b-41f4-a5da-b86d63445703",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 956.7615000996739,
+      "no_context": true
+    },
+    {
+      "id": "n12",
+      "type": "no_match",
+      "question": "Какой каталожный номер у фильтроэлемента гидросистемы?",
+      "near": [
+        "qa022"
+      ],
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.3666509985923767,
+      "candidates": [
+        {
+          "qa_id": "qa022",
+          "d": 0.3666509985923767,
+          "slots_ok": true,
+          "group": "qa022",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa038",
+          "d": 0.47130775451660156,
+          "slots_ok": true,
+          "group": "qa038",
+          "overlap": 0.08333333333333333
+        }
+      ],
+      "request_uuid": "5a8aeedd-d451-4fef-a07f-8f4f3136d040",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 431.14609993062913,
+      "no_context": true
+    },
+    {
+      "id": "dg1",
+      "type": "dialog",
+      "stage": "B",
+      "history": [
+        {
+          "role": "user",
+          "content": "Как часто проводится ТО-1?"
+        },
+        {
+          "role": "assistant",
+          "content": "ТО-1 проводится через 2 месяца работы или через 250 ч работы гидросистемы (пп. 4.3.1, 4.3.3)."
+        }
+      ],
+      "question": "А трудоемкость у него какая?",
+      "expected_id": "qa007",
+      "status": "fail",
+      "pass": false,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.49207812547683716,
+      "candidates": [
+        {
+          "qa_id": "qa006",
+          "d": 0.4746917486190796,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa006",
+          "overlap": 0.1
+        },
+        {
+          "qa_id": "qa022",
+          "d": 0.49207812547683716,
+          "slots_ok": true,
+          "group": "qa022",
+          "overlap": 0.14285714285714285
+        },
+        {
+          "qa_id": "qa027",
+          "d": 0.5539832711219788,
+          "slots_ok": true,
+          "group": "qa027",
+          "overlap": 0.07692307692307693
+        },
+        {
+          "qa_id": "qa028",
+          "d": 0.5658664703369141,
+          "slots_ok": true,
+          "group": "qa028",
+          "overlap": 0.07142857142857142
+        },
+        {
+          "qa_id": "qa030",
+          "d": 0.5490026473999023,
+          "slots_ok": true,
+          "group": "qa030",
+          "overlap": 0.08333333333333333
+        }
+      ],
+      "request_uuid": "a2c64a11-7558-4491-8a62-301c9289ac83",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 1836.6461999248713,
+      "no_context": true
+    },
+    {
+      "id": "dg2",
+      "type": "dialog",
+      "stage": "B",
+      "history": [
+        {
+          "role": "user",
+          "content": "Каким нормам должна соответствовать гидрожидкость?"
+        },
+        {
+          "role": "assistant",
+          "content": "Рабочая температура — не выше 80 °C, содержание воды — не более 0,5 %, масса загрязнений — не более 0,0032 %."
+        }
+      ],
+      "question": "А как её проверить на загрязнение?",
+      "expected_id": "qa040",
+      "status": "fail",
+      "pass": false,
+      "decision": "hybrid",
+      "got_id": "qa034",
+      "reason": "draft-ai",
+      "d1": 0.18263864517211914,
+      "candidates": [
+        {
+          "qa_id": "qa012",
+          "d": 0.24550765752792358,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa012",
+          "overlap": 0.5
+        },
+        {
+          "qa_id": "qa034",
+          "d": 0.18263864517211914,
+          "slots_ok": true,
+          "group": "qa034",
+          "overlap": 0.4166666666666667
+        },
+        {
+          "qa_id": "qa040",
+          "d": 0.22663652896881104,
+          "slots_ok": true,
+          "group": "qa040",
+          "overlap": 0.6
+        },
+        {
+          "qa_id": "qa042",
+          "d": 0.32385075092315674,
+          "slots_ok": true,
+          "group": "qa042",
+          "overlap": 0.21428571428571427
+        }
+      ],
+      "request_uuid": "5563caa1-f73f-479f-bcf7-1fb0ed3320ef",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 1781.8370000459254,
+      "no_context": false
+    },
+    {
+      "id": "dg3",
+      "type": "dialog",
+      "stage": "B",
+      "history": [
+        {
+          "role": "user",
+          "content": "Как часто проводится санитарная обработка фургона?"
+        },
+        {
+          "role": "assistant",
+          "content": "Рекомендуется два-три раза в неделю, при сильном загрязнении — ежедневно (п. 4.3.2)."
+        }
+      ],
+      "question": "А в каком порядке её делать?",
+      "expected_id": "qa019",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa019",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa015",
+          "d": 0.12079906463623047,
+          "slots_ok": true,
+          "group": "qa015",
+          "overlap": 0.26666666666666666
+        },
+        {
+          "qa_id": "qa016",
+          "d": 0.2256898283958435,
+          "slots_ok": true,
+          "group": "qa016",
+          "overlap": 0.25
+        },
+        {
+          "qa_id": "qa018",
+          "d": 0.36590033769607544,
+          "slots_ok": true,
+          "group": "qa018",
+          "overlap": 0.125
+        },
+        {
+          "qa_id": "qa019",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa019",
+          "overlap": 0.5384615384615384
+        },
+        {
+          "qa_id": "qa046",
+          "d": 0.3610379695892334,
+          "slots_ok": true,
+          "group": "qa046",
+          "overlap": 0.23076923076923078
+        }
+      ],
+      "request_uuid": "ce93a8f5-2b6b-4f11-94f4-9746094421d6",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 2060.124000068754,
+      "no_context": false
+    },
+    {
+      "id": "dg4",
+      "type": "dialog",
+      "stage": "B",
+      "history": [
+        {
+          "role": "user",
+          "content": "Какие виды ТО предусмотрены?"
+        },
+        {
+          "role": "assistant",
+          "content": "ЕО, ТО-1 и СО (п. 4.3.1)."
+        }
+      ],
+      "question": "А какая у него трудоемкость?",
+      "expected_id": "none",
+      "expected_clarification": true,
+      "status": "pass",
+      "pass": true,
+      "decision": "none",
+      "clarification": true,
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 1635.1129000540823,
+      "no_context": false
+    },
+    {
+      "id": "dg5",
+      "type": "dialog",
+      "stage": "B",
+      "history": [
+        {
+          "role": "user",
+          "content": "Как прогреть рабочую жидкость гидросистемы при отрицательной температуре?"
+        },
+        {
+          "role": "assistant",
+          "content": "После включения коробки отбора мощности дать насосу проработать вхолостую, без нагрузки (п. 4.3.2)."
+        }
+      ],
+      "question": "Не меньше скольки минут?",
+      "expected_id": "qa013",
+      "status": "fail",
+      "pass": false,
+      "decision": "none",
+      "got_id": null,
+      "reason": "above_hybrid",
+      "d1": 0.5862914323806763,
+      "candidates": [
+        {
+          "qa_id": "qa005",
+          "d": 0.5957010984420776,
+          "slots_ok": true,
+          "group": "qa005",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.5862914323806763,
+          "slots_ok": true,
+          "group": "qa008",
+          "overlap": 0.0
+        },
+        {
+          "qa_id": "qa026",
+          "d": 0.6449499130249023,
+          "slots_ok": true,
+          "group": "qa026",
+          "overlap": 0.0
+        }
+      ],
+      "request_uuid": "f75029ed-782d-4953-aaa6-8df8022fee07",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 2096.5772999916226,
+      "no_context": true
+    },
+    {
+      "id": "dg6",
+      "type": "dialog",
+      "stage": "B",
+      "history": [
+        {
+          "role": "user",
+          "content": "Какова трудоемкость ЕО?"
+        },
+        {
+          "role": "assistant",
+          "content": "Трудоемкость ЕО — 25 мин (п. 4.3.2)."
+        }
+      ],
+      "question": "А зимой?",
+      "expected_id": "qa006",
+      "status": "pass",
+      "pass": true,
+      "decision": "hybrid",
+      "got_id": "qa006",
+      "reason": "draft-ai",
+      "d1": 0.0,
+      "candidates": [
+        {
+          "qa_id": "qa005",
+          "d": 0.23274964094161987,
+          "slots_ok": false,
+          "fail": "condition",
+          "group": "qa005",
+          "overlap": 0.6
+        },
+        {
+          "qa_id": "qa006",
+          "d": 0.0,
+          "slots_ok": true,
+          "group": "qa006",
+          "overlap": 1.0
+        },
+        {
+          "qa_id": "qa007",
+          "d": 0.2737905979156494,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa007",
+          "overlap": 0.45454545454545453
+        },
+        {
+          "qa_id": "qa008",
+          "d": 0.21671688556671143,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa008",
+          "overlap": 0.45454545454545453
+        },
+        {
+          "qa_id": "qa033",
+          "d": 0.28125083446502686,
+          "slots_ok": false,
+          "fail": "level",
+          "group": "qa033",
+          "overlap": 0.35714285714285715
+        }
+      ],
+      "request_uuid": "a69ecff9-2b27-49ac-b319-376de37e8e74",
+      "quality_run_id": "7cab749e-6339-4c3c-91d9-9b3495b9b3ac",
+      "total_ms": 1667.6765999291092,
+      "no_context": false
+    }
+  ]
+}

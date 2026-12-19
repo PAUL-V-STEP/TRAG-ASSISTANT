@@ -1,8 +1,8 @@
 {
-  "kb_version": "024391e66db1",
-  "embedding_model": "text-embedding-3-small",
+  "kb_version": "7f27c1309807",
+  "embedding_model": "openai/text-embedding-3-small",
   "normalizer_version": "1",
-  "built_at": "2026-11-06T20:23:23.642993",
+  "built_at": "2026-12-19T11:20:55.805066",
   "records": 50,
   "vectors": 200,
   "hashes": {

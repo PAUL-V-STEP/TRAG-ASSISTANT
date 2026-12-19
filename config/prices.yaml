@@ -1,0 +1,14 @@
+# Тарифы проверены вручную 2026-12-19 по публичным страницам ProxyAPI.
+# Обычный режим, не Batch. Суммы в рублях за 1 000 000 токенов, НДС включён.
+checked_utc: "2026-12-19"
+models:
+  openai/gpt-6-luna:
+    source: https://proxyapi.ru/models/openai/gpt-6-luna
+    input_rub_per_million: 30.0
+    output_rub_per_million: 150.0
+    large_context_threshold_tokens: 272000
+    large_context_input_rub_per_million: 60.0
+    large_context_output_rub_per_million: 225.0
+  openai/text-embedding-3-small:
+    source: https://proxyapi.ru/models/openai/text-embedding-3-small
+    input_rub_per_million: 5.16

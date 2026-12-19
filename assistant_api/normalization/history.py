@@ -19,10 +19,23 @@ class DialogMemory:
         self.last_normalized = None
 
     def add_user(self, content: str, raw: str | None = None) -> None:
+        limit = self.settings.HISTORY_TURNS * 2
+        if limit == 0:
+            self.turns = []
+            return
+        # Перед новой парой удаляем самую старую целую пару, а не одну реплику.
+        while len(self.turns) >= limit:
+            del self.turns[:2]
         self.turns.append(Turn(role="user", content=content, raw=raw))
 
     def add_assistant(self, content: str) -> None:
+        limit = self.settings.HISTORY_TURNS * 2
+        if limit == 0:
+            self.turns = []
+            return
         self.turns.append(Turn(role="assistant", content=content))
+        while len(self.turns) > limit:
+            del self.turns[:2]
 
     def recent_pairs(self) -> list[Turn]:
         n = self.settings.HISTORY_TURNS * 2

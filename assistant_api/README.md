@@ -146,7 +146,7 @@ Fallback на текст [2], если пропало число или отри
 
 ### [9] Ретривер
 
-`RETRIEVER_TOP_K` чанков (в `.env` часто **3**) по `standalone` в коллекции `kb__<kb_version>`.
+`RETRIEVER_TOP_K` чанков (в `.env` часто **3**) по `standalone` в коллекции `kb__<index_version>`.
 
 ### [10] Генерация
 
@@ -211,7 +211,7 @@ $env:ENV_FILE="env/debug.env"; .\venv_py311\Scripts\python.exe -m assistant_api.
 
 ## 7. Запуск
 
-Из корня репозитория, интерпретатор `venv_py311`. Нужен `OPENAI_API_KEY` в `.env`.
+Из корня репозитория, интерпретатор `.venv` с Python 3.11. Нужен `PROXYAPI_API_KEY` в `.env`.
 
 ### Консоль
 
@@ -233,7 +233,7 @@ $env:ENV_FILE="env/debug.env"; .\venv_py311\Scripts\python.exe -m assistant_api.
 | `stats` | статистика коллекций |
 | `exit` | выход |
 
-Первый запуск индексирует Chroma (`kb__<kb_version>`). Пересборка: `--rebuild-kb`.
+Обычный запуск открывает только вычисленную `ready`-версию из реестра и не индексирует Chroma автоматически. Пересборка выполняется явно: `--rebuild-index`; она вызывает платные embeddings через ProxyAPI и затрагивает только выбранную версию.
 
 ### Пакетный прогон
 
@@ -259,7 +259,7 @@ $env:ENV_FILE="env/debug.env"; .\venv_py311\Scripts\python.exe -m assistant_api.
 
 ## 8. Кэш
 
-Файл `assistant_api/cache__<kb_version>.db`. Старый `api_rag_cache.db` / индекс на `docs.txt` не подхватывается.
+Файл `CACHE_DIR/cache__<index_version>.db`, таблица `cache_v2`. Старые `api_rag_cache.db`, `rag_cache.db` и записи прежней таблицы `cache` не читаются и не мигрируются.
 
 Очистка: команда `clear` в консоли или удаление файла БД. Подбор порога: `python scripts/eval_cache_threshold.py`. Полное отключение: `EXACT_CACHE_ENABLED=false` и `SEMANTIC_CACHE_ENABLED=false`.
 

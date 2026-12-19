@@ -1,0 +1,26 @@
+[Unit]
+Description=TRAG Assistant Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=trag
+Group=trag
+WorkingDirectory=/opt/trag-assistant
+EnvironmentFile=/etc/trag-assistant/trag.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/trag-assistant/.venv/bin/python -m assistant_api.telegram_bot
+Restart=on-failure
+RestartSec=5
+MemoryMax=800M
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/trag-assistant
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
