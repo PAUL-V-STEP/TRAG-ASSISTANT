@@ -10,6 +10,7 @@
 #   paraphrases       — дополнительные формулировки для индекса (не использовать в тестах)
 #   answer            — проверенный ответ; только факты из документа
 #   source            — пункты документа
+#   source_note       — обоснование ссылки на весь раздел, если более узкого пункта нет
 #   intent            — procedure | parameter_value | periodicity | safety | parts | other
 #   node              — гидросистема | подъемный механизм | фургон | электрооборудование | шасси | площадки | опоры | null
 #   maintenance_level — ЕО | ТО-1 | СО | null
@@ -49,8 +50,8 @@ records:
   facts: ["2 месяца", "250 ч", "два раза в год"]
   tags: [виды_ТО, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa002
   question: "Как часто проводится техническое обслуживание № 1 (ТО-1) автолифта АЛ 3У-М6?"
@@ -69,8 +70,8 @@ records:
   facts: ["2 месяца", "250 ч"]
   tags: [периодичность, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa003
   question: "Через сколько часов работы гидросистемы проводится ТО-1 автолифта АЛ 3У-М6?"
@@ -88,8 +89,8 @@ records:
   facts: ["250 ч", "2 месяца"]
   tags: [периодичность, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa004
   question: "Как часто проводится сезонное техническое обслуживание (СО) автолифта АЛ 3У-М6?"
@@ -107,8 +108,8 @@ records:
   facts: ["два раза в год", "весной и осенью"]
   tags: [периодичность, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── Трудоемкость видов ТО ─────────────────────────────────────────────
 
@@ -129,8 +130,8 @@ records:
   facts: ["25 мин"]          # зимняя норма — только в qa006 (condition: зима)
   tags: [трудоемкость, число, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa006
   question: "Какова трудоемкость ЕО автолифта АЛ 3У-М6 зимой?"
@@ -149,8 +150,8 @@ records:
   facts: ["50 мин", "25 мин"]
   tags: [трудоемкость, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa007
   question: "Какова трудоемкость технического обслуживания № 1 (ТО-1) автолифта АЛ 3У-М6?"
@@ -159,7 +160,7 @@ records:
     - "Норма времени на первое техническое обслуживание?"
     - "Сколько времени занимает ТО-1 целиком, в часах?"
     - "Сколько по времени занимает техобслуживание № 1 полностью?"
-  answer: "Трудоемкость ТО-1 — около 6 ч: собственные работы ТО-1 — 5,2 ч (промывка фильтроэлемента — 2 ч, смазка шарнирных соединений и направляющих — 2 ч, обслуживание аккумуляторных батарей — 1,2 ч) и ЕО — 25 мин, зимой — 50 мин (п. 4.3.3)."
+  answer: "Трудоемкость ТО-1 — около 6 ч: собственные работы ТО-1 — 5,2 ч (промывка фильтроэлемента — 2 ч, смазка шарнирных соединений и направляющих — 2 ч, обслуживание аккумуляторных батарей — 1,2 ч) и ЕО — 25 мин, зимой — 50 мин."
   source: ["4.3.1", "4.3.3"]
   intent: parameter_value
   node: null
@@ -169,15 +170,15 @@ records:
   facts: ["около 6 ч", "5,2 ч", "2 ч", "1,2 ч", "25 мин", "50 мин"]
   tags: [трудоемкость, число, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa008
   question: "Какова трудоемкость сезонного технического обслуживания (СО) автолифта АЛ 3У-М6?"
   paraphrases:
     - "Сколько часов занимает СО?"
     - "Норма времени на сезонное обслуживание?"
-  answer: "Трудоемкость СО — около 10 ч: собственные работы СО — 5,0 ч (0,5 + 0,5 + 0,3 + 2 + 1,2 + 0,5 ч) и работы ТО-1 — 5,2 ч. Трудоемкость технического освидетельствования в документе не указана (п. 4.3.4)."
+  answer: "Трудоемкость СО — около 10 ч: собственные работы СО — 5,0 ч (0,5 + 0,5 + 0,3 + 2 + 1,2 + 0,5 ч) и работы ТО-1 — 5,2 ч. Трудоемкость технического освидетельствования в документе не указана."
   source: ["4.3.1", "4.3.4"]
   intent: parameter_value
   node: null
@@ -187,8 +188,8 @@ records:
   facts: ["около 10 ч", "5,0 ч", "5,2 ч"]
   tags: [трудоемкость, число, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── 4.3.2 ЕО ──────────────────────────────────────────────────────────
 
@@ -207,8 +208,8 @@ records:
   facts: []
   tags: [состав_работ, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa010
   question: "Что нужно проверить при подготовке автолифта АЛ 3У-М6 к выезду?"
@@ -226,8 +227,8 @@ records:
   facts: []
   tags: [ЕО, подготовка_к_выезду, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa011
   question: "Что нужно проверить после запуска двигателя автолифта АЛ 3У-М6 при ежедневном обслуживании?"
@@ -245,8 +246,8 @@ records:
   facts: []
   tags: [ЕО, после_запуска, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa012
   question: "Как прогреть рабочую жидкость гидросистемы автолифта АЛ 3У-М6 при отрицательной температуре?"
@@ -265,8 +266,8 @@ records:
   facts: ["не менее 15 мин"]
   tags: [прогрев, число, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa013
   question: "Сколько минут насос должен работать вхолостую для прогрева рабочей жидкости гидросистемы?"
@@ -285,8 +286,8 @@ records:
   facts: ["не менее 15 мин"]
   tags: [прогрев, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa014
   question: "Что нужно сделать после окончания работы автолифта АЛ 3У-М6?"
@@ -305,8 +306,8 @@ records:
   facts: []
   tags: [ЕО, после_работы, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── Санитарная обработка фургона ─────────────────────────────────────
 
@@ -326,8 +327,8 @@ records:
   facts: ["два-три раза в неделю", "ежедневно"]
   tags: [санобработка, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa016
   question: "Какие средства нужны для санитарной уборки фургона автолифта АЛ 3У-М6?"
@@ -344,8 +345,8 @@ records:
   facts: ["20–60 °C"]
   tags: [санобработка, инвентарь, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa017
   question: "Как приготовить моющий раствор для санитарной уборки фургона?"
@@ -364,8 +365,8 @@ records:
   facts: ["10 л", "50 мл"]
   tags: [санобработка, раствор, число, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa018
   question: "Какой температуры должна быть вода для санитарной уборки фургона?"
@@ -383,8 +384,8 @@ records:
   facts: ["20–60 °C"]
   tags: [санобработка, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa019
   question: "В каком порядке проводится санитарная уборка фургона автолифта АЛ 3У-М6?"
@@ -403,8 +404,8 @@ records:
   facts: ["50 мл", "10 л"]
   tags: [санобработка, порядок, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa020
   question: "Нужно ли смывать и вытирать поверхность фургона после промывки моющим раствором?"
@@ -422,8 +423,8 @@ records:
   facts: []
   tags: [санобработка, да_нет]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── 4.3.3 ТО-1 ────────────────────────────────────────────────────────
 
@@ -444,8 +445,8 @@ records:
   facts: []
   tags: [состав_работ, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa022
   question: "Как и сколько по времени промывают фильтроэлемент гидросистемы при ТО-1?"
@@ -463,8 +464,8 @@ records:
   facts: ["2 ч"]
   tags: [фильтроэлемент, трудоемкость, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa023
   question: "Сколько времени занимает смазка шарнирных соединений и направляющих при ТО-1?"
@@ -482,8 +483,8 @@ records:
   facts: ["2 ч"]
   tags: [смазка, трудоемкость, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa024
   question: "Какова трудоемкость обслуживания аккумуляторных батарей при ТО-1?"
@@ -500,8 +501,8 @@ records:
   facts: ["1,2 ч"]
   tags: [АКБ, трудоемкость, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── 4.3.4 СО ──────────────────────────────────────────────────────────
 
@@ -522,8 +523,8 @@ records:
   facts: ["5,2 ч", "0,5 ч", "0,3 ч", "2 ч", "1,2 ч"]
   tags: [состав_работ, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa026
   question: "Какова трудоемкость проверки затяжки резьбовых соединений при СО?"
@@ -540,8 +541,8 @@ records:
   facts: ["0,5 ч"]
   tags: [затяжка, трудоемкость, число, нет_в_БЗ_частично]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa027
   question: "Какова трудоемкость осмотра подшипников роликов стрелы пантографа при СО?"
@@ -559,8 +560,8 @@ records:
   facts: ["0,5 ч"]
   tags: [пантограф, трудоемкость, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa028
   question: "Какова трудоемкость осмотра роликов передвижной и выдвижной площадок при СО?"
@@ -577,8 +578,8 @@ records:
   facts: ["0,3 ч"]
   tags: [площадки, трудоемкость, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa029
   question: "Какова трудоемкость проверки и восстановления окраски оборудования при СО?"
@@ -595,8 +596,8 @@ records:
   facts: ["2 ч"]
   tags: [окраска, трудоемкость, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa030
   question: "Что проверяют в электрооборудовании при СО и сколько это занимает?"
@@ -614,8 +615,8 @@ records:
   facts: ["1,2 ч"]
   tags: [электрооборудование, трудоемкость, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── Годовые и трёхлетние работы ──────────────────────────────────────
 
@@ -636,8 +637,8 @@ records:
   facts: ["один раз в год", "0,5 ч"]
   tags: [периодичность, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa032
   question: "Как часто снимают и осматривают пальцы крепления гидроцилиндров подъемного механизма?"
@@ -655,8 +656,8 @@ records:
   facts: ["один раз в три года"]
   tags: [периодичность, гидроцилиндры, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa033
   question: "Как часто проводится техническое освидетельствование автолифта АЛ 3У-М6 и какова его трудоемкость?"
@@ -674,8 +675,8 @@ records:
   facts: ["один раз в год"]
   tags: [освидетельствование, нет_в_БЗ_частично]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── 4.3.5 Гидрожидкость ──────────────────────────────────────────────
 
@@ -695,8 +696,8 @@ records:
   facts: ["0,5 %"]
   tags: [гидрожидкость, проверка, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa035
   question: "Каким нормам должна соответствовать гидрожидкость автолифта АЛ 3У-М6?"
@@ -713,8 +714,8 @@ records:
   facts: ["80 °C", "0,5 %", "0,0032 %", "12-му классу", "ГОСТ 17216-71"]
   tags: [гидрожидкость, нормы, число, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa036
   question: "Какая максимальная рабочая температура гидрожидкости автолифта АЛ 3У-М6?"
@@ -732,8 +733,8 @@ records:
   facts: ["80 °C"]
   tags: [гидрожидкость, температура, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa037
   question: "Какое максимально допустимое содержание воды в гидрожидкости?"
@@ -750,8 +751,8 @@ records:
   facts: ["0,5 %"]
   tags: [гидрожидкость, вода, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa038
   question: "Какая допустимая масса загрязнений гидрожидкости?"
@@ -768,8 +769,8 @@ records:
   facts: ["0,0032 %"]
   tags: [гидрожидкость, загрязнение, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa039
   question: "Какому классу чистоты должна соответствовать гидрожидкость для поршневых насосов?"
@@ -786,8 +787,8 @@ records:
   facts: ["12-му классу", "ГОСТ 17216-71"]
   tags: [гидрожидкость, ГОСТ, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa040
   question: "Как определить, что гидрожидкость загрязнена?"
@@ -805,8 +806,8 @@ records:
   facts: ["0,0032 %"]
   tags: [гидрожидкость, загрязнение]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa041
   question: "При каком уровне масла в баке запрещено эксплуатировать автолифт АЛ 3У-М6?"
@@ -824,8 +825,8 @@ records:
   facts: []
   tags: [уровень_масла, запрет, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa042
   question: "Как заменить гидрожидкость в автолифте АЛ 3У-М6?"
@@ -842,8 +843,8 @@ records:
   facts: []
   tags: [гидрожидкость, нет_в_БЗ]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── 4.1, 4.2 Общие указания и безопасность ───────────────────────────
 
@@ -863,8 +864,8 @@ records:
   facts: []
   tags: [запреты, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa044
   question: "Можно ли сокращать объем работ по техническому обслуживанию и какие работы обязательны?"
@@ -882,8 +883,8 @@ records:
   facts: []
   tags: [обязательные_работы]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa045
   question: "Кто допускается к техническому обслуживанию автолифта АЛ 3У-М6?"
@@ -902,8 +903,8 @@ records:
   facts: []
   tags: [допуск, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa046
   question: "Где должно проводиться техническое обслуживание автолифта АЛ 3У-М6 и как оно учитывается?"
@@ -921,8 +922,8 @@ records:
   facts: []
   tags: [место, учет, из_файла_QA]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa047
   question: "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
@@ -940,8 +941,8 @@ records:
   facts: []
   tags: [назначение]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa048
   question: "Как обслуживать шасси автолифта АЛ 3У-М6?"
@@ -959,8 +960,8 @@ records:
   facts: ["ATEGO 1518"]
   tags: [шасси, нет_в_БЗ]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 # ── Раздел 4: общие характеристики ───────────────────────────────────
 
@@ -969,8 +970,9 @@ records:
   paraphrases:
     - "Какой диапазон температур окружающей среды допускается для автолифта?"
     - "При какой скорости ветра можно работать на автолифте?"
-  answer: "Климатическое исполнение У категории 1 по ГОСТ 15150-79: работа при температуре окружающей среды от −40 до +40 °C и скорости ветра у поверхности земли не более 20 м/с (разд. 4)."
+  answer: "Климатическое исполнение У категории 1 по ГОСТ 15150-79: работа при температуре окружающей среды от −40 до +40 °C и скорости ветра у поверхности земли не более 20 м/с."
   source: ["4"]
+  source_note: "Сведения находятся во вводной части раздела 4 до п. 4.1; более узкого нумерованного пункта в источнике нет."
   intent: parameter_value
   node: null
   maintenance_level: null
@@ -979,8 +981,8 @@ records:
   facts: ["−40", "+40 °C", "20 м/с", "ГОСТ 15150-79"]
   tags: [климат, число]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
 
 - id: qa050
   question: "Для чего предназначен автолифт АЛ 3У-М6 и где он эксплуатируется?"
@@ -989,8 +991,9 @@ records:
     - "Можно ли ездить на автолифте по дорогам общего пользования?"
     - "Разрешена ли эксплуатация автолифта на городских дорогах?"
     - "Можно ли выезжать на автолифте в город?"
-  answer: "Автолифт АЛ 3У-М6 — специализированная подъемно-транспортная машина для транспортировки и загрузки-выгрузки бортового питания на борт воздушных судов. Эксплуатируется на аэродромах гражданской авиации, на перронах с асфальтобетонным покрытием. Эксплуатация на дорогах общего пользования не предусматривается (разд. 4)."
+  answer: "Автолифт АЛ 3У-М6 — специализированная подъемно-транспортная машина для транспортировки и загрузки-выгрузки бортового питания на борт воздушных судов. Эксплуатируется на аэродромах гражданской авиации, на перронах с асфальтобетонным покрытием. Эксплуатация на дорогах общего пользования не предусматривается."
   source: ["4"]
+  source_note: "Сведения находятся во вводной части раздела 4 до п. 4.1; более узкого нумерованного пункта в источнике нет."
   intent: other
   node: null
   maintenance_level: null
@@ -999,5 +1002,5 @@ records:
   facts: []
   tags: [назначение]
   status: active
-  verified_by: draft-ai
-  verified_at: null
+  verified_by: Степанов П.В.
+  verified_at: 2026-12-20
