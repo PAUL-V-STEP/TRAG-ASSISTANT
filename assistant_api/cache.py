@@ -1,4 +1,4 @@
-"""Кэш RAG: точный ключ и косинусное сходство (раздел 12)."""
+"""Кеш cache_v2: полная подпись ответа, stable index_version и два TTL."""
 
 from __future__ import annotations
 
@@ -6,101 +6,166 @@ import hashlib
 import json
 import os
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 import numpy as np
 
+from assistant_api.indexing import canonical_json
 from assistant_api.settings import get_settings
+
+RESPONSE_SCHEMA_VERSION = "1"
+POSTPROCESSING_VERSION = "1"
+QA_HYBRID_VERSION = "1"
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def query_hash(query: str) -> str:
+    return hashlib.sha256(query.strip().encode("utf-8")).hexdigest()
+
+
+def make_cache_key(query_hash: str, signature: dict[str, Any]) -> str:
+    payload = {"query_hash": query_hash, "signature": signature}
+    return hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()
+
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS cache_v2 (
+    cache_key TEXT PRIMARY KEY,
+    query_hash TEXT NOT NULL,
+    query TEXT NOT NULL,
+    signature_json TEXT NOT NULL,
+    index_version TEXT NOT NULL CHECK(length(index_version) > 0),
+    generation_model TEXT NOT NULL,
+    normalizer_model TEXT NOT NULL,
+    normalizer_version TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    response_schema_version TEXT NOT NULL,
+    reasoning_effort TEXT NOT NULL,
+    temperature REAL,
+    postprocessing_version TEXT NOT NULL,
+    qa_hybrid_version TEXT NOT NULL,
+    canonical TEXT,
+    intent TEXT,
+    node TEXT,
+    maintenance_level TEXT,
+    embedding TEXT,
+    answer TEXT NOT NULL,
+    answer_source TEXT NOT NULL,
+    context TEXT,
+    created_utc TEXT NOT NULL,
+    cache_ttl_s INTEGER NOT NULL,
+    semantic_ttl_s INTEGER NOT NULL,
+    cache_ref_request_uuid TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_cache_v2_exact
+    ON cache_v2(query_hash, index_version, cache_key);
+CREATE INDEX IF NOT EXISTS idx_cache_v2_semantic
+    ON cache_v2(index_version, signature_json);
+"""
 
 
 class RAGCache:
+    """Новый кеш; старая таблица cache не мигрируется и не читается."""
+
     def __init__(
         self,
         db_path: str = "rag_cache.db",
         embed_fn: Optional[Callable[[str], List[float]]] = None,
         settings=None,
         kb_version: str = "",
+        index_version: str = "",
+        prompt_version: str = "1",
+        generation_model: str | None = None,
+        normalizer_model: str | None = None,
     ):
         self.settings = settings or get_settings()
-        self.db_path = db_path
+        if not index_version:
+            raise ValueError("cache_v2 требует непустой index_version")
+        self.db_path = str(db_path)
+        Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self.embed_fn = embed_fn
         self.kb_version = kb_version
-        self.exact_threshold = self.settings.SEMANTIC_CACHE_STRICT_MIN_SIMILARITY
+        self.index_version = index_version
+        self.prompt_version = prompt_version
+        self.generation_model = generation_model or self.settings.LLM_MODEL
+        self.normalizer_model = normalizer_model or self.settings.NORMALIZER_MODEL
         self.semantic_threshold = self.settings.SEMANTIC_CACHE_MIN_SIMILARITY
         self._init_db()
 
-    def _init_db(self):
-        conn = sqlite3.connect(self.db_path)
-        cur = conn.cursor()
-        cur.execute(
-            """
-            CREATE TABLE IF NOT EXISTS cache (
-                query_hash TEXT PRIMARY KEY,
-                query TEXT NOT NULL,
-                answer TEXT NOT NULL,
-                context TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                embedding TEXT,
-                kb_version TEXT,
-                standalone TEXT,
-                canonical TEXT,
-                intent TEXT,
-                node TEXT,
-                maintenance_level TEXT,
-                normalizer_version TEXT,
-                cache_key TEXT
-            )
-            """
-        )
-        cur.execute("PRAGMA table_info(cache)")
-        cols = {row[1] for row in cur.fetchall()}
-        for col, typ in [
-            ("embedding", "TEXT"),
-            ("kb_version", "TEXT"),
-            ("standalone", "TEXT"),
-            ("canonical", "TEXT"),
-            ("intent", "TEXT"),
-            ("node", "TEXT"),
-            ("maintenance_level", "TEXT"),
-            ("normalizer_version", "TEXT"),
-            ("cache_key", "TEXT"),
-        ]:
-            if col not in cols:
-                cur.execute(f"ALTER TABLE cache ADD COLUMN {col} {typ}")
-        conn.commit()
-        conn.close()
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path, timeout=5.0)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute("PRAGMA journal_mode=WAL")
+        return conn
 
-    def _normalize_query(self, query: str) -> str:
-        return " ".join(query.lower().strip().split())
+    def _init_db(self) -> None:
+        with self._connect() as conn:
+            conn.executescript(_SCHEMA)
+            version = conn.execute("PRAGMA user_version").fetchone()[0]
+            if version == 0:
+                conn.execute("PRAGMA user_version=2")
+            elif version != 2:
+                raise ValueError(f"Неподдерживаемая версия cache_v2: {version}")
 
-    def _get_query_hash(self, query: str) -> str:
-        return hashlib.sha256(self._normalize_query(query).encode()).hexdigest()
+    def _signature(
+        self,
+        canonical: str | None,
+        intent: str | None,
+        node: str | None,
+        maintenance_level: str | None,
+    ) -> dict[str, Any]:
+        del canonical  # Канонический вопрос хранится, но не блокирует semantic lookup.
+        return {
+            "index_version": self.index_version,
+            "generation_model": self.generation_model,
+            "normalizer_model": self.normalizer_model,
+            "normalizer_version": self.settings.NORMALIZER_VERSION,
+            "prompt_version": self.prompt_version,
+            "response_schema_version": RESPONSE_SCHEMA_VERSION,
+            "reasoning_effort": self.settings.LLM_REASONING_EFFORT,
+            "temperature": self.settings.LLM_TEMPERATURE,
+            "llm_max_tokens": self.settings.LLM_MAX_TOKENS,
+            "normalizer_max_tokens": self.settings.NORMALIZER_MAX_TOKENS,
+            "retriever_top_k": self.settings.RETRIEVER_TOP_K,
+            "postprocessing_version": POSTPROCESSING_VERSION,
+            "qa_hybrid_version": (
+                f"{QA_HYBRID_VERSION}:number_check={int(self.settings.QA_HYBRID_NUMBER_CHECK)}"
+            ),
+            "intent": intent or "",
+            "node": node or "",
+            "maintenance_level": maintenance_level or "",
+        }
 
-    def _embed(self, query: str) -> Optional[List[float]]:
-        if not self.embed_fn:
-            return None
-        return self.embed_fn(self._normalize_query(query))
+    @staticmethod
+    def _normalized_query(query: str, standalone: str | None) -> str:
+        return (standalone if standalone is not None else query).strip()
 
     def _cosine_similarity(self, a: List[float], b: List[float]) -> float:
         va = np.asarray(a, dtype=np.float64)
         vb = np.asarray(b, dtype=np.float64)
-        denom = np.linalg.norm(va) * np.linalg.norm(vb)
-        if denom == 0:
+        if va.shape != vb.shape:
+            return -1.0
+        denominator = np.linalg.norm(va) * np.linalg.norm(vb)
+        if denominator == 0:
             return 0.0
-        return float(np.dot(va, vb) / denom)
+        return float(np.dot(va, vb) / denominator)
 
-    def _ttl_ok(self, created_at: str | None) -> bool:
-        ttl = self.settings.SEMANTIC_CACHE_TTL_S
-        if not ttl:
-            return True
-        if not created_at:
-            return True
+    @staticmethod
+    def _expired(created_utc: str, *ttl_values: int) -> bool:
         try:
-            dt = datetime.fromisoformat(created_at)
-        except ValueError:
+            created = datetime.fromisoformat(created_utc)
+            if created.tzinfo is None:
+                return True
+            age = (utc_now() - created.astimezone(timezone.utc)).total_seconds()
+        except (TypeError, ValueError):
             return True
-        return datetime.now() - dt <= timedelta(seconds=ttl)
+        return any(ttl > 0 and age > ttl for ttl in ttl_values)
 
     def get(
         self,
@@ -109,192 +174,209 @@ class RAGCache:
         standalone: str | None = None,
         slots: dict | None = None,
         canonicalization: bool | None = None,
+        canonical: str | None = None,
+        request_uuid: str | None = None,
+        origin: str = "request",
     ) -> Optional[Dict[str, Any]]:
-        if not self.settings.EXACT_CACHE_ENABLED and not self.settings.SEMANTIC_CACHE_ENABLED:
+        del cache_key, canonicalization  # Старый ключ и схема не участвуют в cache_v2.
+        normalized = self._normalized_query(query, standalone)
+        if not normalized:
             return None
-        use_canon = (
-            self.settings.CANONICALIZATION_ENABLED
-            if canonicalization is None
-            else canonicalization
+        slots = slots or {}
+        signature = self._signature(
+            canonical,
+            slots.get("intent"),
+            slots.get("node"),
+            slots.get("maintenance_level"),
         )
-        conn = sqlite3.connect(self.db_path)
-        cur = conn.cursor()
-
-        def _hit(row, match_type="exact"):
-            return {
-                "query": row[0],
-                "answer": row[1],
-                "context": json.loads(row[2]) if row[2] else None,
-                "created_at": row[3],
-                "from_cache": True,
-                "match_type": match_type,
-                "similarity": 1.0,
-                "exact_hit": True,
-            }
+        signature_json = canonical_json(signature)
+        qh = query_hash(normalized)
+        full_key = make_cache_key(qh, signature)
 
         if self.settings.EXACT_CACHE_ENABLED:
-            qh = self._get_query_hash(query)
-            cur.execute(
-                "SELECT query, answer, context, created_at FROM cache WHERE query_hash=? AND (kb_version=? OR kb_version IS NULL OR kb_version='')",
-                (qh, self.kb_version),
-            )
-            row = cur.fetchone()
-            if row and self._ttl_ok(row[3]):
-                conn.close()
-                return _hit(row, "exact")
+            with self._connect() as conn:
+                row = conn.execute(
+                    """
+                    SELECT * FROM cache_v2
+                    WHERE cache_key=? AND query_hash=? AND index_version=?
+                    """,
+                    (full_key, qh, self.index_version),
+                ).fetchone()
+            if row is not None and not self._expired(row["created_utc"], row["cache_ttl_s"]):
+                return self._hit(row, "exact", 1.0)
 
-        if self.settings.EXACT_CACHE_ENABLED and use_canon and cache_key:
-            cur.execute(
-                "SELECT query, answer, context, created_at, standalone FROM cache WHERE cache_key=? AND (kb_version=? OR kb_version IS NULL)",
-                (cache_key, self.kb_version),
-            )
-            row = cur.fetchone()
-            if row and self._ttl_ok(row[3]):
-                conn.close()
-                return _hit(row, "exact")
-        conn.close()
-        if not self.settings.SEMANTIC_CACHE_ENABLED:
+        if not self.settings.SEMANTIC_CACHE_ENABLED or not self.embed_fn:
             return None
-        return self._find_semantic_match(standalone or query, slots or {}, use_canon)
-
-    def _find_semantic_match(self, text: str, slots: dict, use_canon: bool) -> Optional[Dict[str, Any]]:
-        query_embedding = self._embed(text)
+        query_embedding = self.embed_fn(
+            normalized,
+            request_uuid=request_uuid,
+            origin=origin,
+        )
         if query_embedding is None:
             return None
-        conn = sqlite3.connect(self.db_path)
-        cur = conn.cursor()
-        cur.execute(
-            """
-            SELECT query, answer, context, created_at, embedding, intent, node, maintenance_level, kb_version, normalizer_version
-            FROM cache WHERE embedding IS NOT NULL
-            """
-        )
-        rows = cur.fetchall()
-        conn.close()
-        best = None
-        best_sim = -1.0
-        cands = []
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM cache_v2
+                WHERE index_version=? AND signature_json=? AND embedding IS NOT NULL
+                """,
+                (self.index_version, signature_json),
+            ).fetchall()
+
+        best: tuple[float, sqlite3.Row] | None = None
         for row in rows:
-            cached_query, answer, context, created_at, embedding_json, intent, node, level, kbv, nv = row
-            if not self._ttl_ok(created_at):
+            if self._expired(
+                row["created_utc"],
+                row["cache_ttl_s"],
+                row["semantic_ttl_s"],
+            ):
                 continue
-            if kbv and self.kb_version and kbv != self.kb_version:
-                continue
-            if self.settings.SEMANTIC_CACHE_FILTERS_ENABLED and use_canon:
-                if (intent or "-") != (slots.get("intent") or "-"):
-                    continue
-                if (node or "-") != (slots.get("node") or "-"):
-                    continue
-                if (level or "-") != (slots.get("maintenance_level") or "-"):
-                    continue
-                if nv and nv != self.settings.NORMALIZER_VERSION:
-                    continue
             try:
-                cached_embedding = json.loads(embedding_json)
+                cached_embedding = json.loads(row["embedding"])
             except (TypeError, json.JSONDecodeError):
                 continue
-            sim = self._cosine_similarity(query_embedding, cached_embedding)
-            cands.append((sim, cached_query, answer, context, created_at))
-        cands.sort(reverse=True)
-        cands = cands[: self.settings.SEMANTIC_CACHE_TOP_K]
-        if not cands:
+            similarity = self._cosine_similarity(query_embedding, cached_embedding)
+            if similarity < self.semantic_threshold:
+                continue
+            if best is None or similarity > best[0]:
+                best = (similarity, row)
+        if best is None:
             return None
-        best_sim, cached_query, answer, context, created_at = cands[0]
-        match_type = None
-        if best_sim >= self.exact_threshold:
-            match_type = "exact"
-        elif best_sim >= self.semantic_threshold:
-            match_type = "semantic"
-        if not match_type:
-            return None
+        return self._hit(best[1], "semantic", round(best[0], 4))
+
+    @staticmethod
+    def _hit(row: sqlite3.Row, match_type: str, similarity: float) -> dict[str, Any]:
+        try:
+            context = json.loads(row["context"]) if row["context"] else None
+        except json.JSONDecodeError:
+            context = None
         return {
-            "query": cached_query,
-            "answer": answer,
-            "context": json.loads(context) if context else None,
-            "created_at": created_at,
+            "query": row["query"],
+            "answer": row["answer"],
+            "context": context,
+            "created_at": row["created_utc"],
+            "created_utc": row["created_utc"],
             "from_cache": True,
-            "similarity": round(best_sim, 4),
             "match_type": match_type,
-            "semantic_hit": True,
+            "similarity": similarity,
+            "answer_source": row["answer_source"],
+            "cache_ref_request_uuid": row["cache_ref_request_uuid"],
+            "index_version": row["index_version"],
+            "cache_key": row["cache_key"],
         }
 
     def set(
         self,
         query: str,
         answer: str,
-        context: list = None,
+        context: list | None = None,
         standalone: str | None = None,
         canonical: str | None = None,
         intent: str | None = None,
         node: str | None = None,
         maintenance_level: str | None = None,
         cache_key: str | None = None,
-    ):
-        query_hash = self._get_query_hash(query)
-        context_json = json.dumps(context) if context else None
+        answer_source: str = "rag",
+        status: str = "ok",
+        cost_accounted: bool = True,
+        cache_ref_request_uuid: str | None = None,
+        request_uuid: str | None = None,
+        origin: str = "request",
+    ) -> str | None:
+        del cache_key  # Старый одно-query_hash ключ намеренно не используется.
+        if status != "ok" or not cost_accounted:
+            return None
+        normalized = self._normalized_query(query, standalone)
+        if not normalized:
+            return None
+        signature = self._signature(canonical, intent, node, maintenance_level)
+        qh = query_hash(normalized)
+        full_key = make_cache_key(qh, signature)
         embedding_json = None
-        try:
-            embedding = self._embed(standalone or query)
+        if self.settings.SEMANTIC_CACHE_ENABLED and self.embed_fn:
+            embedding = self.embed_fn(
+                normalized,
+                request_uuid=request_uuid,
+                origin=origin,
+            )
             if embedding is not None:
-                embedding_json = json.dumps(embedding)
-        except Exception as e:
-            print(f"[!] Не удалось сохранить embedding вопроса: {e}")
-        conn = sqlite3.connect(self.db_path)
-        cur = conn.cursor()
-        cur.execute(
-            """
-            INSERT OR REPLACE INTO cache (
-                query_hash, query, answer, context, created_at, embedding,
-                kb_version, standalone, canonical, intent, node, maintenance_level,
-                normalizer_version, cache_key
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                query_hash,
-                query,
-                answer,
-                context_json,
-                datetime.now().isoformat(),
-                embedding_json,
-                self.kb_version,
-                standalone,
-                canonical,
-                intent,
-                node,
-                maintenance_level,
-                self.settings.NORMALIZER_VERSION,
-                cache_key,
-            ),
-        )
-        conn.commit()
-        conn.close()
+                embedding_json = json.dumps(
+                    embedding,
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO cache_v2 (
+                    cache_key, query_hash, query, signature_json, index_version,
+                    generation_model, normalizer_model, normalizer_version,
+                    prompt_version, response_schema_version, reasoning_effort,
+                    temperature, postprocessing_version, qa_hybrid_version,
+                    canonical, intent, node, maintenance_level, embedding,
+                    answer, answer_source, context, created_utc,
+                    cache_ttl_s, semantic_ttl_s, cache_ref_request_uuid
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                          ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    full_key,
+                    qh,
+                    normalized,
+                    canonical_json(signature),
+                    self.index_version,
+                    self.generation_model,
+                    self.normalizer_model,
+                    self.settings.NORMALIZER_VERSION,
+                    self.prompt_version,
+                    RESPONSE_SCHEMA_VERSION,
+                    self.settings.LLM_REASONING_EFFORT,
+                    self.settings.LLM_TEMPERATURE,
+                    POSTPROCESSING_VERSION,
+                    signature["qa_hybrid_version"],
+                    canonical,
+                    intent,
+                    node,
+                    maintenance_level,
+                    embedding_json,
+                    answer,
+                    answer_source,
+                    json.dumps(context, ensure_ascii=False) if context else None,
+                    utc_now().isoformat(),
+                    self.settings.CACHE_TTL_S,
+                    self.settings.SEMANTIC_CACHE_TTL_S,
+                    cache_ref_request_uuid,
+                ),
+            )
+        return full_key
 
-    def clear(self):
-        conn = sqlite3.connect(self.db_path)
-        conn.execute("DELETE FROM cache")
-        conn.commit()
-        conn.close()
+    def clear(self) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM cache_v2")
 
     def count(self) -> int:
-        conn = sqlite3.connect(self.db_path)
-        n = conn.execute("SELECT COUNT(*) FROM cache").fetchone()[0]
-        conn.close()
-        return n
+        with self._connect() as conn:
+            return conn.execute("SELECT COUNT(*) FROM cache_v2").fetchone()[0]
 
     def get_stats(self) -> Dict[str, Any]:
-        conn = sqlite3.connect(self.db_path)
-        cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM cache")
-        count = cur.fetchone()[0]
-        cur.execute("SELECT MIN(created_at), MAX(created_at) FROM cache")
-        dates = cur.fetchone()
-        conn.close()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS n, MIN(created_utc), MAX(created_utc) FROM cache_v2"
+            ).fetchone()
         return {
-            "total_entries": count,
-            "oldest_entry": dates[0] if dates[0] else None,
-            "newest_entry": dates[1] if dates[1] else None,
-            "db_size_mb": os.path.getsize(self.db_path) / (1024 * 1024) if os.path.exists(self.db_path) else 0,
-            "exact_similarity_threshold": self.exact_threshold,
+            "total_entries": row[0],
+            "oldest_entry": row[1],
+            "newest_entry": row[2],
+            "db_size_mb": (
+                os.path.getsize(self.db_path) / (1024 * 1024)
+                if os.path.exists(self.db_path)
+                else 0
+            ),
             "semantic_similarity_threshold": self.semantic_threshold,
             "kb_version": self.kb_version,
+            "index_version": self.index_version,
+            "schema": "cache_v2",
         }
+
+
+CacheV2 = RAGCache

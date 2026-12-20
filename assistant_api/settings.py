@@ -14,6 +14,19 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 SECRET_SUFFIXES = ("_KEY", "_TOKEN", "_SECRET", "_PASSWORD")
 
+DATA_RELATIVE_PATHS = {
+    "CHROMA_DIR",
+    "PIPELINE_LOG_FILE",
+    "CACHE_DIR",
+    "REQUEST_LOG_DB",
+    "INDEX_REGISTRY_DB",
+    "APP_LOG_FILE",
+    "QA_LOG_FILE",
+    "QA_REPORTS_DIR",
+    "TRACE_FILE",
+    "BATCH_OUTPUT_DIR",
+}
+
 BOOL_TRUE = {"true", "1", "yes"}
 BOOL_FALSE = {"false", "0", "no"}
 
@@ -34,17 +47,32 @@ class FieldSpec:
 
 # Имена совпадают с env.example и таблицей 6.3.
 SPECS: tuple[FieldSpec, ...] = (
-    FieldSpec("APP_MODE", "enum", "console", enum=("console", "batch")),
+    FieldSpec("APP_MODE", "enum", "console", enum=("console", "batch", "telegram")),
     FieldSpec("ENV_FILE", "path", ""),
+    FieldSpec("TRAG_DATA_DIR", "path", "."),
     FieldSpec("DATA_FILE", "path", "ТО автолифта АЛ 3У-М6 — версия для RAG V3.txt"),
-    FieldSpec("CHROMA_DIR", "path", ""),
+    FieldSpec("CHROMA_DIR", "path", "data/chroma_db"),
     FieldSpec("KB_COLLECTION_PREFIX", "str", "kb__"),
     FieldSpec("RETRIEVER_TOP_K", "int", 3, min_v=1, max_v=20),
-    FieldSpec("LLM_MODEL", "str", "gpt-4o-mini"),
+    FieldSpec("LLM_PROVIDER", "enum", "proxyapi", enum=("proxyapi",)),
+    FieldSpec("PROXYAPI_API_KEY", "str", ""),
+    FieldSpec("PROXYAPI_BASE_URL", "str", "https://api.proxyapi.ru/v1"),
+    FieldSpec("PROXYAPI_BALANCE_URL", "str", "https://api.proxyapi.ru/proxyapi/balance"),
+    FieldSpec("LLM_MODEL", "enum", "openai/gpt-6-luna", enum=("openai/gpt-6-luna",)),
+    FieldSpec("LLM_REASONING_EFFORT", "enum", "none", enum=("none",)),
+    FieldSpec("LLM_MAX_TOKENS", "int", 500, min_v=1),
+    FieldSpec("LLM_RETRIES", "int", 2, min_v=0, max_v=10),
     FieldSpec("LLM_TIMEOUT_S", "float", 60.0, min_v=1, max_v=120),
     FieldSpec("LLM_TEMPERATURE", "float", 0.3, min_v=0, max_v=2),
+    FieldSpec("EMBEDDING_MODEL", "enum", "openai/text-embedding-3-small", enum=("openai/text-embedding-3-small",)),
+    FieldSpec("EMBEDDING_DIMENSIONS", "int", 1536, min_v=1),
+    FieldSpec("EMBED_BATCH_SIZE", "int", 100, min_v=1, max_v=100),
+    FieldSpec("CHUNKER_VERSION", "str", "1"),
+    FieldSpec("CHUNK_SIZE", "int", 500, min_v=50),
+    FieldSpec("CHUNK_OVERLAP", "int", 100, min_v=0),
     FieldSpec("LOG_LEVEL", "enum", "INFO", enum=("DEBUG", "INFO", "WARNING", "ERROR")),
     FieldSpec("PIPELINE_LOG_FILE", "path", "logs/pipeline.jsonl"),
+    FieldSpec("PIPELINE_LOG_MAX_BYTES", "int", 52428800, min_v=1),
     FieldSpec("INPUT_FIX_ENABLED", "bool", True),
     FieldSpec("HOMOGLYPH_FIX_ENABLED", "bool", True),
     FieldSpec("CAPSLOCK_FIX_ENABLED", "bool", True),
@@ -58,9 +86,9 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("NORMALIZATION_ENABLED", "bool", True),
     FieldSpec("CONTEXTUALIZATION_ENABLED", "bool", True),
     FieldSpec("CANONICALIZATION_ENABLED", "bool", True),
-    FieldSpec("NORMALIZER_MODEL", "str", "gpt-4o-mini"),
+    FieldSpec("NORMALIZER_MODEL", "enum", "openai/gpt-6-luna", enum=("openai/gpt-6-luna",)),
+    FieldSpec("NORMALIZER_MAX_TOKENS", "int", 200, min_v=1),
     FieldSpec("NORMALIZER_TIMEOUT_S", "float", 6.0, min_v=1, max_v=30),
-    FieldSpec("NORMALIZER_RETRIES", "int", 1, min_v=0, max_v=3),
     FieldSpec("NORMALIZER_VERSION", "str", "2"),
     FieldSpec("HISTORY_TURNS", "int", 3, min_v=0, max_v=10),
     FieldSpec("HISTORY_ANSWER_MAX_CHARS", "int", 500, min_v=100, max_v=5000),
@@ -76,7 +104,39 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("SEMANTIC_CACHE_TTL_S", "int", 0, min_v=0),
     FieldSpec("SEMANTIC_CACHE_FILTERS_ENABLED", "bool", True),
     FieldSpec("CACHE_INDEX_PREFIX", "str", "cache__"),
+    FieldSpec("CACHE_DIR", "path", "cache"),
+    FieldSpec("CACHE_TTL_S", "int", 0, min_v=0),
     FieldSpec("CACHE_STORE_FALLBACK", "bool", False),
+    FieldSpec("REQUEST_LOG_ENABLED", "bool", True),
+    FieldSpec("REQUEST_LOG_DB", "path", "logs/requests.db"),
+    FieldSpec("INDEX_REGISTRY_DB", "path", "data/index_registry.sqlite"),
+    FieldSpec("LOG_QA_CANDIDATES", "bool", True),
+    FieldSpec("APP_LOG_FILE", "path", "logs/app.log"),
+    FieldSpec("APP_LOG_MAX_BYTES", "int", 5242880, min_v=1),
+    FieldSpec("APP_LOG_BACKUPS", "int", 5, min_v=0),
+    FieldSpec("DISPLAY_TZ", "str", "Europe/Moscow"),
+    FieldSpec("PRICE_SAFETY_FACTOR", "float", 1.2, min_v=1.0),
+    FieldSpec("BUDGET_DAILY_RUB", "float", 100.0, min_v=0),
+    FieldSpec("BUDGET_MONTHLY_RUB", "float", 1000.0, min_v=0),
+    FieldSpec("BUDGET_WARN_SHARE", "float", 0.8, min_v=0, max_v=1),
+    FieldSpec("BALANCE_CHECK_INTERVAL_S", "int", 900, min_v=1),
+    FieldSpec("BALANCE_LOW_RUB", "float", 200.0, min_v=0),
+    FieldSpec("BALANCE_CRITICAL_RUB", "float", 50.0, min_v=0),
+    FieldSpec("BALANCE_HYSTERESIS_RUB", "float", 20.0, min_v=0),
+    FieldSpec("BALANCE_ALERT_REPEAT_S", "int", 21600, min_v=0),
+    FieldSpec("DISK_CHECK_INTERVAL_S", "int", 900, min_v=1),
+    FieldSpec("DISK_WARN_SHARE", "float", 0.8, min_v=0, max_v=1),
+    FieldSpec("DISK_CRITICAL_SHARE", "float", 0.9, min_v=0, max_v=1),
+    FieldSpec("TG_BOT_TOKEN", "str", ""),
+    FieldSpec("TG_ADMIN_IDS", "list", ""),
+    FieldSpec("TG_ALLOWED_IDS", "list", ""),
+    FieldSpec("TG_MAX_CONCURRENCY", "int", 1, min_v=1, max_v=1),
+    FieldSpec("TG_SESSION_TTL_S", "int", 3600, min_v=1),
+    FieldSpec("TG_USER_DAILY_LIMIT", "int", 10, min_v=0),
+    FieldSpec("TG_USER_RATE_PER_MIN", "int", 5, min_v=0),
+    FieldSpec("TG_SHOW_SOURCE", "bool", True),
+    FieldSpec("RAGAS_JUDGE_MODEL", "str", "gpt-6-luna"),
+    FieldSpec("OPENAI_API_KEY", "str", ""),
     FieldSpec("QA_LAYER_ENABLED", "bool", False),
     FieldSpec("QA_MODE", "enum", "shadow", enum=("off", "shadow", "hybrid_only", "full")),
     FieldSpec("QA_BASE_FILE", "path", "assistant_api/data/qa/qa_base.yaml"),
@@ -224,13 +284,18 @@ class Settings:
     def source_of(self, name: str) -> str:
         return self.sources.get(name, "default")
 
+    def data_dir(self) -> Path:
+        path = Path(self.values["TRAG_DATA_DIR"])
+        return path if path.is_absolute() else PROJECT_ROOT / path
+
     def resolve_path(self, name: str) -> Optional[Path]:
         raw = self.values.get(name) or ""
         if not raw:
             return None
         path = Path(raw)
         if not path.is_absolute():
-            path = PROJECT_ROOT / path
+            base = self.data_dir() if name in DATA_RELATIVE_PATHS else PROJECT_ROOT
+            path = base / path
         return path
 
     def data_file(self) -> Path:
@@ -240,11 +305,10 @@ class Settings:
         return path
 
     def chroma_dir(self) -> Path:
-        raw = self.values.get("CHROMA_DIR") or ""
-        if raw:
-            path = Path(raw)
-            return path if path.is_absolute() else PROJECT_ROOT / path
-        return Path(__file__).resolve().parent / "chroma_db"
+        path = self.resolve_path("CHROMA_DIR")
+        if path is None:
+            raise ConfigError("CHROMA_DIR пуст")
+        return path
 
     def as_table(self, names: list[str] | None = None) -> list[tuple[str, Any, str]]:
         keys = names or [s.name for s in SPECS]
@@ -281,6 +345,46 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
             "SEMANTIC_CACHE_MIN_SIMILARITY не должен быть выше "
             "SEMANTIC_CACHE_STRICT_MIN_SIMILARITY"
         )
+    if values["CHUNK_OVERLAP"] >= values["CHUNK_SIZE"]:
+        raise ConfigError("CHUNK_OVERLAP должен быть меньше CHUNK_SIZE")
+    if values["EMBEDDING_DIMENSIONS"] != 1536:
+        raise ConfigError("EMBEDDING_DIMENSIONS=1536 обязателен для text-embedding-3-small")
+    if values["PROXYAPI_BASE_URL"] != "https://api.proxyapi.ru/v1":
+        raise ConfigError("PROXYAPI_BASE_URL должен быть https://api.proxyapi.ru/v1")
+    if values["DISK_WARN_SHARE"] >= values["DISK_CRITICAL_SHARE"]:
+        raise ConfigError("DISK_WARN_SHARE должен быть меньше DISK_CRITICAL_SHARE")
+    if values["BALANCE_CRITICAL_RUB"] > values["BALANCE_LOW_RUB"]:
+        raise ConfigError("BALANCE_CRITICAL_RUB не должен превышать BALANCE_LOW_RUB")
+
+    quotas_enabled = values["TG_USER_DAILY_LIMIT"] > 0 or values["TG_USER_RATE_PER_MIN"] > 0
+    accounting_required = (
+        values["BUDGET_DAILY_RUB"] > 0
+        or values["BUDGET_MONTHLY_RUB"] > 0
+        or quotas_enabled
+    )
+    if not values["REQUEST_LOG_ENABLED"] and accounting_required:
+        raise ConfigError(
+            "REQUEST_LOG_ENABLED=false допускается только при нулевых бюджетах и квотах"
+        )
+    if values["APP_MODE"] == "telegram":
+        if not values["REQUEST_LOG_ENABLED"]:
+            raise ConfigError("Для Telegram журнал запросов обязателен")
+        if not values["TG_BOT_TOKEN"]:
+            raise ConfigError("TG_BOT_TOKEN обязателен для Telegram")
+        try:
+            admin_ids = [
+                int(item.strip())
+                for item in values["TG_ADMIN_IDS"].split(",")
+                if item.strip()
+            ]
+        except ValueError as exc:
+            raise ConfigError("TG_ADMIN_IDS должен содержать числовые Telegram ID") from exc
+        if not admin_ids or any(item <= 0 for item in admin_ids):
+            raise ConfigError("TG_ADMIN_IDS должен содержать хотя бы один корректный ID")
+        if not values["TG_ALLOWED_IDS"] and (
+            values["BUDGET_DAILY_RUB"] <= 0 or values["BUDGET_MONTHLY_RUB"] <= 0
+        ):
+            raise ConfigError("Для открытого Telegram-бота бюджеты должны быть больше 0")
 
 
 def load_settings(
@@ -307,6 +411,11 @@ def load_settings(
 
     for spec in SPECS:
         name = spec.name
+        if name == "OPENAI_API_KEY":
+            # Секрет RAGAS читает только evaluate_ragas.py, не рабочий Settings.
+            values[name] = ""
+            sources[name] = "restricted"
+            continue
         if name in cli_overrides and cli_overrides[name] is not None and str(cli_overrides[name]) != "":
             values[name] = _parse_value(spec, str(cli_overrides[name]), "cli")
             sources[name] = "cli"

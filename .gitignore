@@ -1,5 +1,8 @@
 # Секреты
 .env
+.env.*
+!.env.example
+env/*.env
 *.pem
 
 # Виртуальное окружение
@@ -15,14 +18,21 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Индексы и кэш RAG (пересобираются)
+# Индексы, кэш, реестры и блокировка процесса
 assistant_api/chroma_db/
 assistant_api/cache__*.db
+cache/
+data/chroma_db/
 *.db
+*.sqlite
+*.sqlite3
+trag.run.lock
 
-# Логи прогонов
+# Логи, trace и выгрузки
+logs/*.csv
 logs/*.jsonl
 logs/*.log
+logs/trace/
 
 # ОС и редактор
 .DS_Store

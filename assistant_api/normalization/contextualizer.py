@@ -24,10 +24,17 @@ def render_contextualize_prompt(template: str, **kwargs: Any) -> str:
 
 
 class ContextualizeResult:
-    def __init__(self, data: dict, source: str = "llm", error: str | None = None):
+    def __init__(
+        self,
+        data: dict,
+        source: str = "llm",
+        error: str | None = None,
+        llm_result=None,
+    ):
         self.data = data
         self.source = source
         self.error = error
+        self.llm_result = llm_result
 
 
 def contextualize(
@@ -35,8 +42,10 @@ def contextualize(
     history: list[dict],
     state,
     glossary_terms: list[str],
-    openai_client,
+    llm_client,
     settings=None,
+    request_uuid: str | None = None,
+    origin: str = "request",
 ) -> ContextualizeResult:
     settings = settings or get_settings()
     template = PROMPT_PATH.read_text(encoding="utf-8")
@@ -48,30 +57,22 @@ def contextualize(
         history=hist or "(пусто)",
         question=question,
     )
-    last_err = None
-    attempts = 1 + int(settings.NORMALIZER_RETRIES)
-    for _ in range(attempts):
-        try:
-            resp = openai_client.chat.completions.create(
-                model=settings.NORMALIZER_MODEL,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=0,
-                timeout=settings.NORMALIZER_TIMEOUT_S,
-                response_format={"type": "json_object"},
-            )
-            raw = resp.choices[0].message.content or "{}"
-            data = json.loads(raw)
-            if data.get("maintenance_level") == "ТО-2" or (
-                isinstance(data.get("entities"), dict)
-                and data["entities"].get("maintenance_level") == "ТО-2"
-            ):
-                if isinstance(data.get("entities"), dict):
-                    data["entities"]["maintenance_level"] = None
-            return ContextualizeResult(data, "llm")
-        except TimeoutError as exc:
-            return ContextualizeResult({}, "fallback", "timeout")
-        except Exception as exc:
-            last_err = str(exc)
-            if "timeout" in last_err.lower() or "timed out" in last_err.lower():
-                return ContextualizeResult({}, "fallback", "timeout")
-    return ContextualizeResult({}, "fallback", last_err or "invalid_json")
+    result = llm_client.chat(
+        messages=[{"role": "user", "content": prompt}],
+        kind="normalize",
+        temperature=0,
+        response_format={"type": "json_object"},
+        request_uuid=request_uuid,
+        origin=origin,
+    )
+    try:
+        data = json.loads(result.content or "{}")
+    except (TypeError, json.JSONDecodeError) as exc:
+        return ContextualizeResult({}, "fallback", "invalid_json", result)
+    if data.get("maintenance_level") == "ТО-2" or (
+        isinstance(data.get("entities"), dict)
+        and data["entities"].get("maintenance_level") == "ТО-2"
+    ):
+        if isinstance(data.get("entities"), dict):
+            data["entities"]["maintenance_level"] = None
+    return ContextualizeResult(data, "llm", llm_result=result)

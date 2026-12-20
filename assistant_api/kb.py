@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import hashlib
-import re
 from pathlib import Path
 
-from assistant_api.settings import PROJECT_ROOT, Settings, get_settings
+from assistant_api.indexing import read_canonical_source
+from assistant_api.settings import Settings, get_settings
 
 QA_MARKERS = ("[вопрос-ответ]", "ВОПРОСЫ И ОТВЕТЫ")
 
@@ -21,7 +21,7 @@ def load_kb_text(settings: Settings | None = None) -> tuple[str, Path, str]:
     path = settings.data_file()
     if not path.exists():
         raise FileNotFoundError(f"DATA_FILE не найден: {path}")
-    text = path.read_text(encoding="utf-8")
+    text = read_canonical_source(path)
     for i, line in enumerate(text.splitlines(), 1):
         if line.startswith("[вопрос-ответ]") or line.startswith("ВОПРОСЫ И ОТВЕТЫ"):
             raise ValueError(

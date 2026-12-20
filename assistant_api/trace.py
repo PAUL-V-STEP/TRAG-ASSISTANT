@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import json
+import logging
 import sys
 import time
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from assistant_api.settings import Settings, mask_secret
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -27,7 +30,7 @@ class Tracer:
     def __init__(self, settings: Settings):
         self.settings = settings
         self.steps: list[TraceStep] = []
-        self.request_id = 0
+        self.request_uuid: str | None = None
         self._t0 = time.perf_counter()
 
     def add(self, step_id: int, name: str, detail: str = "", skipped: bool = False, ms: float | None = None, **extra):
@@ -46,14 +49,14 @@ class Tracer:
         return _Ctx()
 
     def render_summary(self) -> str:
-        lines = [f"════════════════ ТРАССИРОВКА ЗАПРОСА #{self.request_id} ════════════════"]
+        lines = [f"════════════════ ТРАССИРОВКА ЗАПРОСА #{self.request_uuid} ════════════════"]
         for s in self.steps:
             mark = "пропущен" if s.skipped else s.detail
             lines.append(f"[{s.step_id}] {s.name:<18} {mark}")
         return "\n".join(lines)
 
     def render_full(self) -> str:
-        lines = [f"════════════════ ТРАССИРОВКА ЗАПРОСА #{self.request_id} ════════════════"]
+        lines = [f"════════════════ ТРАССИРОВКА ЗАПРОСА #{self.request_uuid} ════════════════"]
         for s in self.steps:
             ms = f"{s.ms:.0f} мс" if s.ms is not None else ""
             skip = " (пропущен)" if s.skipped else ""
@@ -70,25 +73,25 @@ class Tracer:
                 lines.append("     └")
         return "\n".join(lines)
 
-    def emit(self, request_id: int) -> str | None:
-        self.request_id = request_id
+    def emit(self, request_uuid: str) -> str | None:
+        self.request_uuid = request_uuid
         mode = self.settings.TRACE_MODE
         if mode == "off":
             return None
         block = self.render_full() if mode == "full" else self.render_summary()
-        if "sk-" in block:
-            block = block.replace("sk-", "sk-…")
+        from assistant_api.llm_client import mask_sensitive
+        secrets = [
+            value for name, value in self.settings.values.items()
+            if name.endswith(("_KEY", "_TOKEN", "_SECRET", "_PASSWORD"))
+        ]
+        block = mask_sensitive(block, secrets, limit=None)
         out = self.settings.TRACE_OUTPUT
         if out in ("console", "both"):
-            print(block, file=sys.stderr)
+            logger.info("%s", block)
         if out in ("file", "both"):
-            path = Path(self.settings.TRACE_FILE)
-            if not path.is_absolute():
-                from assistant_api.settings import PROJECT_ROOT
-
-                path = PROJECT_ROOT / path
+            path = self.settings.resolve_path("TRACE_FILE")
             path.parent.mkdir(parents=True, exist_ok=True)
-            rec = {"ts": datetime.now().isoformat(), "request_id": request_id, "block": block}
+            rec = {"ts": datetime.now(timezone.utc).isoformat(), "request_uuid": request_uuid, "block": block}
             with path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             md = path.with_suffix(".md")

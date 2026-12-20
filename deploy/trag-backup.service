@@ -1,0 +1,9 @@
+[Unit]
+Description=TRAG Assistant Consistent Backup
+After=trag-bot.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/opt/trag-assistant/deploy/run-backup.sh

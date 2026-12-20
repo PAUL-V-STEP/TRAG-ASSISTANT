@@ -76,7 +76,14 @@ class QAStore:
                     added += 1
                 docs.append(text)
                 ids.append(vid)
-                embs.append(self.vs._create_embedding(text))
+                embs.append(
+                    self.vs._create_embedding(
+                        text,
+                        kind="embed_qa",
+                        origin="index",
+                        index_version=self.vs.index_version,
+                    )
+                )
                 metas.append(
                     {
                         "qa_id": rec["id"],
@@ -106,7 +113,7 @@ class QAStore:
         unchanged = len(wanted_ids) - added - updated
         manifest = {
             "kb_version": self.kb_version,
-            "embedding_model": "text-embedding-3-small",
+            "embedding_model": self.settings.EMBEDDING_MODEL,
             "normalizer_version": self.settings.NORMALIZER_VERSION,
             "built_at": datetime.now().isoformat(),
             "records": len(records),
