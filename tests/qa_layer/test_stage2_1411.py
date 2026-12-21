@@ -374,13 +374,19 @@ def test_188_migration_from_148_fixture(tmp_path):
             INSERT INTO llm_calls VALUES (1, 'old', 1, 1, '2026-12-20T00:00:00+00:00', 'generate', 1, 'openai/gpt-6-luna', 'actual', 3);
             CREATE TABLE spend_ledger (
                 id INTEGER PRIMARY KEY, ts_utc TEXT, day_local TEXT, month_local TEXT,
-                origin TEXT, request_uuid TEXT, kind TEXT, model TEXT, reserved_rub REAL,
+                origin TEXT, request_uuid TEXT, llm_call_id INTEGER REFERENCES llm_calls(id),
+                kind TEXT, model TEXT, reserved_rub REAL,
                 cost_rub REAL, cost_source TEXT, budget_amount_rub REAL, state TEXT
             );
             INSERT INTO spend_ledger VALUES (
                 1, '2026-12-20T00:00:00+00:00', '2026-12-20', '2026-12',
-                'request', 'old', 'generate', 'openai/gpt-6-luna', 0.3, 0.2, 'actual', 0.2, 'settled'
+                'request', 'old', 1, 'generate', 'openai/gpt-6-luna', 0.3, 0.2, 'actual', 0.2, 'settled'
             );
+            CREATE TABLE spend_adjustments (
+                id INTEGER PRIMARY KEY, ts_utc TEXT, ledger_id INTEGER NOT NULL REFERENCES spend_ledger(id),
+                old_budget_rub REAL, new_budget_rub REAL, delta_rub REAL, reason TEXT
+            );
+            INSERT INTO spend_adjustments VALUES (1, '2026-12-20T00:00:00+00:00', 1, 0.3, 0.2, -0.1, 'settle');
             CREATE TABLE spend_daily (
                 period TEXT PRIMARY KEY, budget_rub REAL, actual_rub REAL,
                 estimated_rub REAL, unknown_count INTEGER, calls_count INTEGER,
@@ -394,6 +400,13 @@ def test_188_migration_from_148_fixture(tmp_path):
     with sqlite3.connect(path) as conn:
         assert conn.execute("SELECT answer FROM requests WHERE request_uuid='old'").fetchone()[0] == "старый ответ"
         assert conn.execute("SELECT cost_rub FROM spend_ledger").fetchone()[0] == 0.2
+        assert conn.execute("SELECT COUNT(*) FROM llm_calls").fetchone()[0] == 1
+        assert conn.execute(
+            "SELECT name FROM sqlite_master WHERE name='llm_calls_v5'"
+        ).fetchone() is None
+        ledger_sql = conn.execute("SELECT sql FROM sqlite_master WHERE name='spend_ledger'").fetchone()[0]
+        assert "llm_calls_v5" not in ledger_sql
+        assert conn.execute("SELECT delta_rub FROM spend_adjustments").fetchone()[0] == -0.1
         assert conn.execute("SELECT budget_rub FROM spend_daily").fetchone()[0] == 0.2
         columns = {row[1] for row in conn.execute("PRAGMA table_info(requests)")}
         assert {"qa_direct_basis", "direct_band", "qa_reason"} <= columns

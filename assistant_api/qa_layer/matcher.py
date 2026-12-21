@@ -68,17 +68,33 @@ def _lemma_overlap(query: str, rec: dict) -> float:
 
 
 def _lexical_score(nq: NormalizedQuery, rec: dict) -> float:
-    """Леммы плюс различающие operation/part/condition, в диапазоне 0..1."""
+    """Леммы плюс признаки, различающие intent, вид обслуживания и слоты. Вес 0,3 задаётся снаружи."""
     overlap = _lemma_overlap(nq.standalone or nq.raw, rec)
     comparisons = []
+    if nq.intent and rec.get("intent"):
+        comparisons.append(rec.get("intent") == nq.intent)
+    level = nq.entities.maintenance_level
+    if level and rec.get("maintenance_level"):
+        comparisons.append(rec.get("maintenance_level") == level)
     for slot in ("operation", "part", "condition"):
         expected = getattr(nq.entities, slot)
         if expected:
             comparisons.append(rec.get(slot) == expected)
+    if nq.intent == "parameter_value" and rec.get("intent") == "parameter_value":
+        markers = _parameter_markers(nq.standalone or nq.raw)
+        if len(markers) == 1:
+            blob = " ".join([rec.get("question") or "", rec.get("answer") or ""]).lower()
+            broad = sum(marker in blob for marker in ("температур", "вод", "загрязн", "класс"))
+            comparisons.append(markers[0] in blob and broad <= 2)
     if not comparisons:
         return overlap
     slot_match = sum(comparisons) / len(comparisons)
     return min(1.0, 0.8 * overlap + 0.2 * slot_match)
+
+
+def _parameter_markers(text: str) -> list[str]:
+    low = (text or "").lower()
+    return [marker for marker in ("вод", "температур", "загрязн", "класс чистот", "момент") if marker in low]
 
 
 def slots_ok(nq: NormalizedQuery, rec: dict) -> tuple[bool, str]:

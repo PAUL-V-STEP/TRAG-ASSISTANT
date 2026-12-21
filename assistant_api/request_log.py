@@ -439,47 +439,93 @@ class RequestLog:
 
     @staticmethod
     def _migrate_llm_call_kinds(conn: sqlite3.Connection) -> None:
+        tables = {item[0] for item in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         row = conn.execute(
             "SELECT sql FROM sqlite_master WHERE type='table' AND name='llm_calls'"
         ).fetchone()
-        if row is None or "qa_confirm" in (row[0] or ""):
+        if "llm_calls_v5" not in tables and (row is None or "qa_confirm" in (row[0] or "")):
             return
-        conn.execute("ALTER TABLE llm_calls RENAME TO llm_calls_v5")
-        conn.execute(
-            """
-            CREATE TABLE llm_calls (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                request_uuid TEXT NOT NULL,
-                request_log_id INTEGER NOT NULL,
-                ledger_id INTEGER,
-                ts_utc TEXT NOT NULL,
-                kind TEXT NOT NULL CHECK(kind IN ('normalize', 'generate', 'qa_confirm', 'embed_retrieval', 'embed_cache', 'embed_qa')),
-                attempt_no INTEGER NOT NULL,
-                model TEXT NOT NULL,
-                prompt_tokens INTEGER,
-                completion_tokens INTEGER,
-                embedding_tokens INTEGER,
-                total_tokens INTEGER,
-                reasoning_effort TEXT,
-                reasoning_tokens INTEGER,
-                cost_rub REAL,
-                cost_source TEXT NOT NULL CHECK(cost_source IN ('actual', 'estimated', 'unknown')),
-                budget_amount_rub REAL,
-                latency_ms REAL,
-                http_status INTEGER,
-                error_type TEXT,
-                error_message TEXT,
-                finish_reason TEXT,
-                FOREIGN KEY(request_log_id) REFERENCES requests(id)
+        if "llm_calls_v5" not in tables:
+            conn.execute("ALTER TABLE llm_calls RENAME TO llm_calls_v5")
+            conn.execute(
+                """
+                CREATE TABLE llm_calls (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    request_uuid TEXT NOT NULL,
+                    request_log_id INTEGER NOT NULL,
+                    ledger_id INTEGER,
+                    ts_utc TEXT NOT NULL,
+                    kind TEXT NOT NULL CHECK(kind IN ('normalize', 'generate', 'qa_confirm', 'embed_retrieval', 'embed_cache', 'embed_qa')),
+                    attempt_no INTEGER NOT NULL,
+                    model TEXT NOT NULL,
+                    prompt_tokens INTEGER,
+                    completion_tokens INTEGER,
+                    embedding_tokens INTEGER,
+                    total_tokens INTEGER,
+                    reasoning_effort TEXT,
+                    reasoning_tokens INTEGER,
+                    cost_rub REAL,
+                    cost_source TEXT NOT NULL CHECK(cost_source IN ('actual', 'estimated', 'unknown')),
+                    budget_amount_rub REAL,
+                    latency_ms REAL,
+                    http_status INTEGER,
+                    error_type TEXT,
+                    error_message TEXT,
+                    finish_reason TEXT,
+                    FOREIGN KEY(request_log_id) REFERENCES requests(id)
+                )
+                """
             )
-            """
-        )
-        columns = [item[1] for item in conn.execute("PRAGMA table_info(llm_calls_v5)")]
-        shared = ", ".join(columns)
-        conn.execute(f"INSERT INTO llm_calls ({shared}) SELECT {shared} FROM llm_calls_v5")
+        if conn.execute("SELECT COUNT(*) FROM llm_calls").fetchone()[0] == 0:
+            columns = [item[1] for item in conn.execute("PRAGMA table_info(llm_calls_v5)")]
+            shared = ", ".join(columns)
+            conn.execute(f"INSERT INTO llm_calls ({shared}) SELECT {shared} FROM llm_calls_v5")
+        RequestLog._retarget_ledger_fk(conn)
         conn.execute("DROP TABLE llm_calls_v5")
         conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_llm_calls_ledger ON llm_calls(ledger_id)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_llm_calls_request ON llm_calls(request_uuid)")
+        max_id = conn.execute("SELECT MAX(id) FROM llm_calls").fetchone()[0]
+        if max_id is not None:
+            conn.execute(
+                "INSERT OR REPLACE INTO sqlite_sequence(name, seq) VALUES ('llm_calls', ?)",
+                (max_id,),
+            )
+
+    @staticmethod
+    def _retarget_ledger_fk(conn: sqlite3.Connection) -> None:
+        row = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='spend_ledger'"
+        ).fetchone()
+        if row is None or "llm_calls_v5" not in (row[0] or ""):
+            return
+        sql = (row[0] or "").replace('REFERENCES "llm_calls_v5"', "REFERENCES llm_calls")
+        sql = sql.replace("REFERENCES llm_calls_v5", "REFERENCES llm_calls")
+        sql = sql.replace("CREATE TABLE spend_ledger", "CREATE TABLE spend_ledger_new", 1)
+        conn.execute(sql)
+        columns = [item[1] for item in conn.execute("PRAGMA table_info(spend_ledger)")]
+        shared = ", ".join(columns)
+        conn.execute(f"INSERT INTO spend_ledger_new ({shared}) SELECT {shared} FROM spend_ledger")
+        adjustments = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='spend_adjustments'"
+        ).fetchone()
+        if adjustments:
+            adj_sql = (adjustments[0] or "").replace("REFERENCES spend_ledger", "REFERENCES spend_ledger_new")
+            adj_sql = adj_sql.replace("CREATE TABLE spend_adjustments", "CREATE TABLE spend_adjustments_new", 1)
+            conn.execute(adj_sql)
+            adj_columns = [item[1] for item in conn.execute("PRAGMA table_info(spend_adjustments)")]
+            adj_shared = ", ".join(adj_columns)
+            conn.execute(
+                f"INSERT INTO spend_adjustments_new ({adj_shared}) SELECT {adj_shared} FROM spend_adjustments"
+            )
+            conn.execute("DROP TABLE spend_adjustments")
+        conn.execute("DROP TABLE spend_ledger")
+        conn.execute("ALTER TABLE spend_ledger_new RENAME TO spend_ledger")
+        if adjustments:
+            conn.execute("ALTER TABLE spend_adjustments_new RENAME TO spend_adjustments")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_ledger_day ON spend_ledger(day_local)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_ledger_month ON spend_ledger(month_local)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_ledger_request ON spend_ledger(request_uuid)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_ledger_state ON spend_ledger(state)")
 
     @staticmethod
     def _migrate_retrieved_chunks(conn: sqlite3.Connection) -> None:

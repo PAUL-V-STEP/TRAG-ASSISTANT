@@ -56,8 +56,10 @@ class QARuntime:
         if self.stale:
             return QADecision(decision="none", skipped=True, reason="stale")
         units = self.manifest.get("out_of_corpus_units") or ["МПа", "Н·м"]
+        from assistant_api.qa_layer.query_text import embedding_text
+
         hits = self.store.query(
-            nq.standalone,
+            embedding_text(nq.standalone, self.settings),
             lambda text: self.vs._create_embedding(
                 text,
                 kind="embed_qa",
