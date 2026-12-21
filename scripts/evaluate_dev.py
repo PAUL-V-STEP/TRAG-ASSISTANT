@@ -18,8 +18,10 @@ if str(ROOT) not in sys.path:
 from assistant_api.accounting import SpendAccounting
 from assistant_api.context import RequestContext
 from assistant_api.llm_client import ProxyAPIClient
+from assistant_api.normalization.canonicalizer import require_morph
 from assistant_api.normalization.history import DialogMemory
 from assistant_api.normalization.pipeline import normalize_query
+from assistant_api.process_lock import DataDirectoryLocked, ProcessLock
 from assistant_api.qa_layer.matcher import decide
 from assistant_api.qa_layer.query_text import embedding_text
 from assistant_api.qa_layer.store import QAStore
@@ -46,6 +48,16 @@ def main() -> int:
     parser.add_argument("--query", choices=("canonical", "raw"), default="canonical")
     args = parser.parse_args()
     settings = load_settings(cli_overrides={"QA_LAYER_ENABLED": "true"})
+    require_morph()
+    try:
+        with ProcessLock(settings.data_dir(), "eval"):
+            return _run(settings, args)
+    except DataDirectoryLocked as exc:
+        print(exc)
+        return 75
+
+
+def _run(settings, args) -> int:
     cases = yaml.safe_load(
         (PROJECT_ROOT / "assistant_api" / "data" / "qa" / "qa_dev.yaml").read_text(encoding="utf-8")
     )["questions"]
@@ -170,3 +182,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

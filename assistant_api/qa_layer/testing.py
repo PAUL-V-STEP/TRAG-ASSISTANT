@@ -89,6 +89,8 @@ def run_tests(settings, runtime: QARuntime, llm_client=None, types=None, ignore_
                 "decision": decision.decision,
                 "got_id": decision.qa_id,
                 "reason": decision.reason,
+                "confirm_qa_id": decision.confirm_qa_id,
+                "confirm_scope": decision.confirm_scope,
                 "d1": decision.d1,
                 "candidates": decision.candidates,
                 "request_uuid": ctx.request_uuid,

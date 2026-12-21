@@ -17,6 +17,8 @@ def test_lemmatize_uses_pymorphy3_normal_form():
 def test_missing_pymorphy3_is_startup_error(monkeypatch):
     canonicalizer._morph.cache_clear()
     canonicalizer.lemmatize_token.cache_clear()
+    canonicalizer._word_is_known.cache_clear()
+    canonicalizer._token_pos.cache_clear()
     real_import = builtins.__import__
 
     def blocked(name, *args, **kwargs):
@@ -31,3 +33,5 @@ def test_missing_pymorphy3_is_startup_error(monkeypatch):
     finally:
         canonicalizer._morph.cache_clear()
         canonicalizer.lemmatize_token.cache_clear()
+        canonicalizer._word_is_known.cache_clear()
+        canonicalizer._token_pos.cache_clear()

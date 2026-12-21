@@ -16,6 +16,8 @@ from assistant_api.normalization.schema import Entities, LEVELS, NODES
 from assistant_api.normalization.text_clean import fold_yo, tokenize
 from assistant_api.settings import get_settings
 
+LEMMA_RULES_VERSION = "1"
+
 STOP = {
     "и", "в", "во", "на", "с", "со", "к", "по", "для", "от", "до", "из", "у", "о", "об",
     "а", "но", "или", "ли", "же", "бы", "как", "что", "какой", "какая", "какие", "какое",
@@ -30,6 +32,12 @@ NUMBER_UNIT = re.compile(
     r"(\d+(?:[.,]\d+)?)\s*(мин|ч|л|мл|%|°c|м/с|месяц(?:а|ев)?|час(?:ов)?)",
     re.I,
 )
+UNIT_SPAN = re.compile(
+    r"\d+(?:[.,]\d+)?\s*(?:м/с|л/мин|°\s*[cс]|мин|ч|мл|л|%)",
+    re.I,
+)
+ABBR_FORM = re.compile(r"^[А-ЯЁ]{2,4}(?:-\d+)?$")
+FUNCTION_POS = {"PREP", "CONJ", "PRCL", "INTJ"}
 
 
 class MorphAnalyzerUnavailable(RuntimeError):
@@ -67,6 +75,50 @@ def lemmatize_token(token: str) -> str:
     return fold_yo(parsed[0].normal_form)
 
 
+def tokenize_cased(text: str) -> list[str]:
+    return [token for token in re.split(r"[^\w-]+", fold_yo(text), flags=re.UNICODE) if token]
+
+
+def glossary_abbreviations(terms: list[GlossaryTerm]) -> list[str]:
+    found: list[str] = []
+    seen: set[str] = set()
+    for term in terms:
+        for form in all_surface_forms(term):
+            text = form.strip()
+            if ABBR_FORM.fullmatch(text) and text not in seen:
+                seen.add(text)
+                found.append(text)
+    return sorted(found)
+
+
+@lru_cache(maxsize=4096)
+def _word_is_known(token: str) -> bool:
+    return bool(_morph().word_is_known(fold_yo(token).lower()))
+
+
+@lru_cache(maxsize=4096)
+def _token_pos(token: str) -> str | None:
+    parsed = _morph().parse(fold_yo(token).lower())
+    if not parsed:
+        return None
+    pos = parsed[0].tag.POS
+    return str(pos) if pos else None
+
+
+def _abbr_matches(token: str, abbr: str) -> bool:
+    if token == abbr:
+        return True
+    if fold_yo(token).lower() != fold_yo(abbr).lower():
+        return False
+    # Строчная форма допускается только если это не слово русского языка.
+    return token == fold_yo(token).lower() and not _word_is_known(token)
+
+
+def _mask_units(text: str) -> str:
+    # Метка сохраняет разрыв между словами по сторонам единицы.
+    return UNIT_SPAN.sub(" unitspan ", text)
+
+
 def canonicalize(
     text: str,
     llm_entities: Entities | None = None,
@@ -74,6 +126,7 @@ def canonicalize(
     kb_version: str = "",
     normalizer_version: str | None = None,
     settings=None,
+    lemma_mode: str = "v1",
 ) -> dict:
     settings = settings or get_settings()
     terms = load_glossary(settings)
@@ -84,23 +137,62 @@ def canonicalize(
     else:
         src = "rules" if src.startswith("rules") else src
 
-    tokens = tokenize(text)
-    lemmas = [lemmatize_token(t) for t in tokens]
+    rules_on = lemma_mode == "v1"
+    lemmas_on = lemma_mode != "off"
+    match_text = _mask_units(text) if rules_on else text
+    cased = tokenize_cased(match_text) if rules_on else tokenize(match_text)
+    tokens = [fold_yo(token).lower() for token in cased]
+    lemmas = [lemmatize_token(token) if lemmas_on else token for token in tokens]
     used = [False] * len(lemmas)
     found: list[GlossaryTerm] = []
+    abbreviations = set(glossary_abbreviations(terms)) if rules_on else set()
+
+    if rules_on:
+        abbr_terms: list[tuple[str, GlossaryTerm]] = []
+        for term in terms:
+            for form in all_surface_forms(term):
+                if form.strip() in abbreviations:
+                    abbr_terms.append((form.strip(), term))
+        abbr_terms.sort(key=lambda item: -len(item[0]))
+        for abbr, term in abbr_terms:
+            for i, token in enumerate(cased):
+                if used[i]:
+                    continue
+                if _abbr_matches(token, abbr):
+                    used[i] = True
+                    found.append(term)
+                    break
 
     surfaces: list[tuple[tuple[str, ...], GlossaryTerm]] = []
     for term in terms:
         for form in all_surface_forms(term):
-            parts = tuple(lemmatize_token(x) for x in tokenize(form) if x)
+            if rules_on and form.strip() in abbreviations:
+                continue
+            parts_src = tokenize(form)
+            parts = tuple(
+                (lemmatize_token(x) if lemmas_on else fold_yo(x).lower())
+                for x in parts_src
+                if x
+            )
             if parts:
                 surfaces.append((parts, term))
     surfaces.sort(key=lambda x: -len(x[0]))
+
+    def _blocked(index: int) -> bool:
+        if not rules_on:
+            return False
+        return _token_pos(cased[index]) in FUNCTION_POS
 
     for parts, term in surfaces:
         n = len(parts)
         for i in range(len(lemmas) - n + 1):
             if any(used[i : i + n]):
+                continue
+            # Служебное слово не является самостоятельным совпадением термина.
+            # Внутри многословной формы предлог не отменяет совпадение.
+            if n == 1 and _blocked(i):
+                continue
+            if n > 1 and all(_blocked(j) for j in range(i, i + n)):
                 continue
             window = tuple(lemmas[i : i + n])
             if window == parts:
@@ -114,9 +206,13 @@ def canonicalize(
     catalog = []
     for term in terms:
         for form in all_surface_forms(term):
+            if rules_on and form.strip() in abbreviations:
+                continue
             if tokenize(form) and len(form) >= 5:
                 catalog.append((form, term))
     for i in leftover_idx:
+        if _blocked(i):
+            continue
         tok = lemmas[i]
         if len(tok) < 5 or tok in ABBR_EXACT:
             continue
@@ -126,6 +222,34 @@ def canonicalize(
             _, _, idx = hit
             found.append(catalog[idx][1])
             used[i] = True
+
+    if rules_on and not any(term.type == "level" for term in found):
+        lemma_levels: dict[str, set[str]] = {}
+        lemma_terms: dict[str, GlossaryTerm] = {}
+        lemma_foreign: set[str] = set()
+        for term in terms:
+            for form in all_surface_forms(term):
+                parts = tokenize(form)
+                if not parts:
+                    continue
+                lemma = lemmatize_token(parts[0])
+                if term.type != "level":
+                    lemma_foreign.add(lemma)
+                    continue
+                lemma_levels.setdefault(lemma, set()).add(term.canonical)
+                lemma_terms[lemma] = term
+        for lemma in list(lemma_levels):
+            if lemma in lemma_foreign:
+                lemma_levels.pop(lemma, None)
+                lemma_terms.pop(lemma, None)
+        for i, lemma in enumerate(lemmas):
+            if used[i] or _blocked(i) or len(lemma) < 5:
+                continue
+            owners = lemma_levels.get(lemma) or set()
+            if len(owners) == 1:
+                found.append(lemma_terms[lemma])
+                used[i] = True
+                break
 
     ent = Entities()
     for term in found:

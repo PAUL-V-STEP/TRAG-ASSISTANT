@@ -539,6 +539,9 @@ def run_evaluation(
 
 
 def evaluate_rag_system() -> int:
+    from assistant_api.normalization.canonicalizer import require_morph
+
+    require_morph()
     if not os.getenv("OPENAI_API_KEY"):
         _output("OPENAI_API_KEY не установлен", file=sys.stderr)
         return 1

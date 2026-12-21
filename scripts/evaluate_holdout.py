@@ -80,6 +80,9 @@ def _expected_d(pipeline, case: dict, standalone: str, request_uuid: str) -> tup
 
 
 def main() -> int:
+    from assistant_api.normalization.canonicalizer import require_morph
+
+    require_morph()
     parser = argparse.ArgumentParser()
     parser.add_argument("--set", choices=("h1", "h2"), default="h1")
     parser.add_argument("--output", default="")

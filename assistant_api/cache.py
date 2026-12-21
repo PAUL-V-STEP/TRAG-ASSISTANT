@@ -143,6 +143,7 @@ class RAGCache:
             "generation_model": self.generation_model,
             "normalizer_model": self.normalizer_model,
             "normalizer_version": settings.NORMALIZER_VERSION,
+            "lemma_rules_version": settings.LEMMA_RULES_VERSION,
             "topic_guard_version": TOPIC_GUARD_VERSION,
             "prompt_version": self.prompt_version,
             "response_schema_version": RESPONSE_SCHEMA_VERSION,

@@ -114,10 +114,15 @@ class QAStore:
                 pass
             coll.add(documents=docs, embeddings=embs, ids=ids, metadatas=metas)
         unchanged = len(wanted_ids) - added - updated
+        from assistant_api.normalization.canonicalizer import glossary_abbreviations
+        from assistant_api.normalization.glossary import load_glossary
+
         manifest = {
             "kb_version": self.kb_version,
             "embedding_model": self.settings.EMBEDDING_MODEL,
             "normalizer_version": self.settings.NORMALIZER_VERSION,
+            "lemma_rules_version": self.settings.LEMMA_RULES_VERSION,
+            "abbreviations": glossary_abbreviations(load_glossary(self.settings)),
             "built_at": datetime.now().isoformat(),
             "records": len(records),
             "vectors": len(wanted_ids),

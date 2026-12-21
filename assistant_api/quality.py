@@ -38,63 +38,213 @@ def _cost_summary(request_log, run_id: str, requests_count: int) -> dict:
     }
 
 
-def run_quality(settings) -> int:
-    from assistant_api.qa_layer.cli import _pipeline_parts
-    from assistant_api.qa_layer.runtime import QARuntime
-    from assistant_api.qa_layer.testing import run_tests
+def _git_sha() -> str:
+    import subprocess
 
-    vector_store, kb_version, client = _pipeline_parts(settings)
-    runtime = QARuntime(
-        settings.with_overrides({"QA_LAYER_ENABLED": True, "QA_MODE": "full"}),
-        vector_store,
-        kb_version,
-    )
-    results = run_tests(settings, runtime, client)
+    root = Path(__file__).resolve().parents[1]
+    try:
+        sha = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=root,
+            text=True,
+        ).strip()
+    except Exception:
+        return ""
+    try:
+        dirty = subprocess.check_output(
+            ["git", "status", "--porcelain"],
+            cwd=root,
+            text=True,
+        ).strip()
+    except Exception:
+        dirty = ""
+    if dirty:
+        return f"{sha}+worktree"
+    return sha
+
+
+def _summarize_run(settings, results: list[dict], client, sha: str) -> dict:
     real = [result for result in results if result.get("status") != "skipped"]
     passed = sum(result.get("pass") is True for result in real)
     run_id = real[0]["quality_run_id"] if real else ""
-    total_ms = sum(result.get("total_ms") or 0 for result in real) / len(real) if real else None
-    no_context = sum(bool(result.get("no_context")) for result in real) / len(real) if real else None
-    cost = _cost_summary(getattr(client, "request_log", None), run_id, len(real))
     match = [result for result in real if result.get("type") == "match"]
     direct_share = (
         sum(result.get("decision") == "direct" for result in match) / len(match) if match else 0.0
     )
-    contrast_errors = sum(result.get("type") == "contrast" and result.get("pass") is not True for result in real)
-    nomatch_errors = sum(result.get("type") == "no_match" and result.get("pass") is not True for result in real)
+    contrast_errors = sum(
+        result.get("type") == "contrast" and result.get("pass") is not True for result in real
+    )
+    nomatch_errors = sum(
+        result.get("type") == "no_match" and result.get("pass") is not True for result in real
+    )
+    dg4 = next((result for result in real if result.get("id") == "dg4"), None)
+    dg4_ok = bool(dg4 and dg4.get("clarification") and dg4.get("pass") is True)
+    complete = len(real) == 94 and all(result.get("pass") is not None for result in real)
     accepted = (
-        len(real) == 94
+        complete
         and passed >= 87
         and direct_share >= float(settings.QA_TEST_MIN_DIRECT_SHARE)
         and contrast_errors <= int(settings.QA_TEST_MAX_CONTRAST_ERRORS)
         and nomatch_errors <= int(settings.QA_TEST_MAX_NOMATCH_ERRORS)
+        and dg4_ok
     )
+    cost = _cost_summary(getattr(client, "request_log", None), run_id, len(real) or 1)
+    return {
+        "run_id": run_id,
+        "sha": sha,
+        "passed": passed,
+        "total": len(real),
+        "direct_share": direct_share,
+        "contrast_errors": contrast_errors,
+        "nomatch_errors": nomatch_errors,
+        "dg4_ok": dg4_ok,
+        "complete": complete,
+        "accepted": accepted,
+        "cost": cost,
+        "results": results,
+        "real": real,
+    }
+
+
+def _stability_rows(runs: list[dict]) -> list[dict]:
+    by_id: dict[str, list[dict]] = {}
+    for run in runs:
+        for result in run["real"]:
+            by_id.setdefault(str(result.get("id")), []).append(result)
+    rows = []
+    for test_id, items in by_id.items():
+        signatures = {
+            (item.get("decision"), item.get("got_id"), item.get("pass"), item.get("reason"))
+            for item in items
+        }
+        rows.append(
+            {
+                "id": test_id,
+                "unstable": len(signatures) > 1 or len(items) != len(runs),
+                "runs": [
+                    {
+                        "decision": item.get("decision"),
+                        "qa_id": item.get("got_id"),
+                        "reason": item.get("reason"),
+                        "pass": item.get("pass"),
+                        "confirm_qa_id": item.get("confirm_qa_id"),
+                        "confirm_scope": item.get("confirm_scope"),
+                    }
+                    for item in items
+                ],
+            }
+        )
+    return rows
+
+
+def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
+    runs_required = int(settings.QA_TEST_RUNS)
+    if runs_required < 3:
+        raise SystemExit("Приёмочный режим требует QA_TEST_RUNS=3")
+
+    if run_tests_fn is None or pipeline_parts_fn is None:
+        from assistant_api.qa_layer.cli import _pipeline_parts
+        from assistant_api.qa_layer.runtime import QARuntime
+        from assistant_api.qa_layer.testing import run_tests
+
+        vector_store, kb_version, client = _pipeline_parts(settings)
+        runtime = QARuntime(
+            settings.with_overrides({"QA_LAYER_ENABLED": True, "QA_MODE": "full"}),
+            vector_store,
+            kb_version,
+        )
+        run_tests_fn = run_tests_fn or (
+            lambda: run_tests(settings, runtime, client)
+        )
+        index_version = vector_store.index_version
+    else:
+        vector_store, kb_version, client = pipeline_parts_fn(settings)
+        index_version = getattr(vector_store, "index_version", "")
+
+    sha = _git_sha()
+    summaries = []
+    for _ in range(runs_required):
+        try:
+            results = run_tests_fn()
+            summaries.append(_summarize_run(settings, results, client, sha))
+        except Exception as exc:
+            summaries.append(
+                {
+                    "run_id": "",
+                    "sha": sha,
+                    "passed": 0,
+                    "total": 0,
+                    "direct_share": 0.0,
+                    "contrast_errors": 0,
+                    "nomatch_errors": 0,
+                    "dg4_ok": False,
+                    "complete": False,
+                    "accepted": False,
+                    "cost": {"calls": 0, "cost_rub": None, "budget_rub": None, "unknown": 0},
+                    "results": [],
+                    "real": [],
+                    "error": str(exc),
+                }
+            )
+    accepted = all(item["accepted"] for item in summaries) and len(summaries) == runs_required
+    worst = min(summaries, key=lambda item: (item["accepted"], item["passed"], item["direct_share"]))
+    stability = _stability_rows(summaries)
+    unstable = [row for row in stability if row["unstable"]]
 
     lines = [
         "# Q-A качество TRAG — gpt-6-luna",
         "",
         f"Дата UTC: {datetime.now(timezone.utc).isoformat()}",
         "Модель: `openai/gpt-6-luna`, reasoning_effort=`none`",
-        f"index_version: `{vector_store.index_version}`",
-        f"Запуск: `{run_id}`",
+        f"index_version: `{index_version}`",
+        f"SHA: `{sha}`",
         "memory_isolation=per_item",
+        "cache=off",
         "",
-        f"**Пройдено: {passed} / {len(real)}**",
-        f"**Порог 87/94: {'пройден' if accepted else 'не пройден'}**",
-        f"Доля direct среди match: {direct_share:.2%}",
-        f"Ошибок contrast: {contrast_errors}; ошибок no_match: {nomatch_errors}",
+        "## Три прогона",
         "",
-        f"QA_HYBRID_NUMBER_CHECK: `{str(settings.QA_HYBRID_NUMBER_CHECK).lower()}`",
-        f"Доля no_context/decision=none: {no_context if no_context is not None else 'n/a'}",
-        f"Среднее время запроса, мс: {total_ms if total_ms is not None else 'n/a'}",
-        f"Средняя фактическая/расчётная стоимость запроса, ₽: {cost['cost_rub']}",
-        f"Средняя сумма по бюджетному ledger, ₽: {cost['budget_rub']}",
-        f"Платных вызовов: {cost['calls']}; unknown стоимости: {cost['unknown']}",
-        "",
-        "## Непройденные тесты",
-        "",
+        "| Прогон | Пройдено | Доля direct | contrast | no_match | run_id | SHA | Итог |",
+        "|---|---:|---:|---:|---:|---|---|---|",
     ]
-    failed = [result for result in real if result.get("pass") is not True]
+    for index, item in enumerate(summaries, 1):
+        lines.append(
+            f"| {index} | {item['passed']}/{item['total']} | {item['direct_share']:.2%} | "
+            f"{item['contrast_errors']} | {item['nomatch_errors']} | `{item['run_id']}` | "
+            f"`{item['sha']}` | {'пройден' if item['accepted'] else 'не пройден'} |"
+        )
+    lines.extend(
+        [
+            "",
+            f"**Итог по худшему прогону: {worst['passed']} / {worst['total']}**",
+            f"**Порог 87/94 в каждом прогоне: {'пройден' if accepted else 'не пройден'}**",
+            f"Доля direct среди match в худшем прогоне: {worst['direct_share']:.2%}",
+            f"Ошибок contrast: {worst['contrast_errors']}; ошибок no_match: {worst['nomatch_errors']}",
+            "",
+            f"Неустойчивых тестов: {len(unstable)}",
+        ]
+    )
+    if len(unstable) > 5:
+        lines.append("Неустойчивых тестов больше 5: сообщение владельцу, gate не меняется.")
+    lines.extend(["", "## Устойчивость", ""])
+    lines.append("| Тест | unstable | прогон 1 | прогон 2 | прогон 3 |")
+    lines.append("|---|---|---|---|---|")
+    for row in stability:
+        cells = []
+        for item in row["runs"]:
+            cells.append(
+                f"{item.get('decision')}/{item.get('qa_id')}/{item.get('reason')}/"
+                f"{'pass' if item.get('pass') else 'fail'}"
+                f"/confirm={item.get('confirm_qa_id') or '-'}:{item.get('confirm_scope') or '-'}"
+            )
+        while len(cells) < 3:
+            cells.append("нет")
+        lines.append(
+            f"| `{row['id']}` | {'unstable' if row['unstable'] else ''} | "
+            + " | ".join(cells)
+            + " |"
+        )
+    lines.extend(["", "## Непройденные тесты худшего прогона", ""])
+    failed = [result for result in worst["real"] if result.get("pass") is not True]
     if failed:
         lines.extend(
             f"- `{result.get('id')}`: decision={result.get('decision')}, got={result.get('got_id')}, reason={result.get('reason')}"
@@ -105,7 +255,7 @@ def run_quality(settings) -> int:
     lines.extend(
         [
             "",
-            "Порог 87/94 — учебный критерий приёмки ТЗ 1.3.2.",
+            "Порог 87/94 — учебный критерий приёмки. Итог считается по худшему из трёх прогонов.",
             "Стоимость unknown не считается фактическим нулём; для неё отдельно показан ledger-резерв.",
             "",
         ]
@@ -116,12 +266,15 @@ def run_quality(settings) -> int:
     (reports / "quality_gpt-6-luna.json").write_text(
         json.dumps(
             {
-                "run_id": run_id,
-                "passed": passed,
-                "total": len(real),
+                "sha": sha,
                 "accepted": accepted,
-                "results": results,
+                "runs": [
+                    {key: value for key, value in item.items() if key != "real"}
+                    for item in summaries
+                ],
+                "unstable": unstable,
                 "memory_isolation": "per_item",
+                "cache": "off",
             },
             ensure_ascii=False,
             default=str,

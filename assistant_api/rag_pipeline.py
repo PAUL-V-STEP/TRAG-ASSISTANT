@@ -527,6 +527,7 @@ class RAGPipeline:
                 "context_docs": documents,
                 "retrieved_docs": documents,
                 "context_units": [],
+                "selected_sections": [],
                 "events": [],
                 "reference_builder": None,
                 "section_incomplete": False,
@@ -652,6 +653,7 @@ class RAGPipeline:
             "context_docs": context_docs,
             "retrieved_docs": retrieved_docs,
             "context_units": context_units,
+            "selected_sections": list(ranking.sections),
             "context_units_count": len(context_units),
             "context_chars": sum(len(result.block) for result in results if result.added)
             + max(0, 2 * (len(context_units) - 1)),

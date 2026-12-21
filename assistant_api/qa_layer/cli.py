@@ -139,6 +139,11 @@ def cmd_build(settings, rebuild=False, dry_run=False):
         _output("изменений нет")
     else:
         _output(stats)
+    manifest_path = settings.resolve_path("QA_MANIFEST_FILE")
+    if manifest_path and manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        abbreviations = manifest.get("abbreviations") or []
+        _output("аббревиатуры:", ", ".join(abbreviations) if abbreviations else "нет")
     return 0
 
 
