@@ -187,6 +187,14 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("QA_VECTOR_QUERY_K", "int", 60, min_v=20, max_v=200),
     FieldSpec("QA_LEXICAL_WEIGHT", "float", 0.3, min_v=0.0, max_v=1.0),
     FieldSpec("QA_DIRECT_MAX_DISTANCE", "float", 0.12, min_v=0, max_v=1),
+    FieldSpec("QA_DIRECT_MODE", "enum", "confirmed", enum=("confirmed", "distance", "off")),
+    FieldSpec("QA_DIRECT_CONFIRM_MAX_DISTANCE", "float", 0.25, min_v=0, max_v=1),
+    FieldSpec("QA_CONFIRM_TOP_K", "int", 5, min_v=1, max_v=20),
+    FieldSpec("QA_CONFIRM_ANSWER_MAX_CHARS", "int", 1500, min_v=100, max_v=8000),
+    FieldSpec("QA_CONFIRM_TEMPERATURE", "float", 0.0, min_v=0, max_v=0),
+    FieldSpec("QA_CONFIRM_MAX_TOKENS", "int", 80, min_v=1, max_v=200),
+    FieldSpec("QA_DIRECT_REVIEW_FULL", "int", 200, min_v=1, max_v=100000),
+    FieldSpec("QA_DIRECT_REVIEW_SHARE", "float", 0.1, min_v=0, max_v=1),
     FieldSpec("QA_HYBRID_MAX_DISTANCE", "float", 0.25, min_v=0, max_v=1),
     FieldSpec("QA_MIN_MARGIN", "float", 0.03, min_v=0, max_v=1),
     FieldSpec("QA_REQUIRE_VERIFIED", "bool", True),
@@ -423,6 +431,8 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
         raise ConfigError(
             "REQUEST_LOG_ENABLED=false допускается только при нулевых бюджетах и квотах"
         )
+    if values["QA_DIRECT_CONFIRM_MAX_DISTANCE"] > values["QA_HYBRID_MAX_DISTANCE"]:
+        raise ConfigError("QA_DIRECT_CONFIRM_MAX_DISTANCE не больше QA_HYBRID_MAX_DISTANCE")
     if values["APP_PROFILE"] == "production":
         required = {
             "QA_LAYER_ENABLED": True,
@@ -441,6 +451,8 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
                 raise ConfigError(f"production требует {name}={expected!r}")
         if values["QA_TOOL_IGNORE_VERIFIED"]:
             raise ConfigError("production запрещает QA_TOOL_IGNORE_VERIFIED=true")
+        if values["QA_DIRECT_MODE"] == "distance":
+            raise ConfigError("production запрещает QA_DIRECT_MODE=distance")
         if values["BUDGET_DAILY_RUB"] <= 0 or values["BUDGET_MONTHLY_RUB"] <= 0:
             raise ConfigError("production требует положительные суточный и месячный бюджеты")
         if values["LOG_LEVEL"] == "DEBUG":

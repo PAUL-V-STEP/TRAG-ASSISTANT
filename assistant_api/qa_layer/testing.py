@@ -79,6 +79,7 @@ def run_tests(settings, runtime: QARuntime, llm_client=None, types=None, ignore_
                 ignore_verified=ignore_verified,
                 request_uuid=ctx.request_uuid,
                 origin=ctx.origin,
+                llm_client=llm_client,
             )
             passed = _eval(test, decision, nq)
             result = {

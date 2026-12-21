@@ -243,7 +243,12 @@ def cmd_ask(settings, question, generate=False):
         client.request_log.create_request(ctx, question)
         client._accounting.preflight(question, request_uuid=ctx.request_uuid, origin=ctx.origin)
     nq = normalize_query(question, mem, None, kbv, settings, request_uuid=ctx.request_uuid)
-    dec = rt.lookup(nq, ignore_verified=settings.QA_TOOL_IGNORE_VERIFIED, request_uuid=ctx.request_uuid)
+    dec = rt.lookup(
+        nq,
+        ignore_verified=settings.QA_TOOL_IGNORE_VERIFIED,
+        request_uuid=ctx.request_uuid,
+        llm_client=client,
+    )
     _output("standalone:", nq.standalone)
     _output("canonical:", nq.canonical)
     _output("decision:", dec.decision, dec.qa_id, dec.reason)
@@ -412,6 +417,10 @@ def main(argv=None):
     similarity.add_argument("--decision", choices=("false_positive", "fix"))
     similarity.add_argument("--by")
     similarity.add_argument("--note", default="")
+    direct = review_sub.add_parser("direct")
+    direct.add_argument("--since")
+    direct.add_argument("--from", dest="direct_from")
+    direct.add_argument("--by", default="")
     args = p.parse_args(argv)
 
     cli = {}
@@ -422,8 +431,8 @@ def main(argv=None):
     settings = load_settings(cli_overrides=cli)
 
     write_commands = {"build", "test", "ask", "clear", "stats", "calibrate", "manual", "verify", "disable", "invalidate", "unverify"}
-    is_write = (args.cmd in write_commands and not (args.cmd == "test" and args.no_build)) or (args.cmd == "review" and args.review_cmd in {"similarity", "recover"})
-    is_qa_read = args.cmd == "validate" or (args.cmd == "test" and args.no_build) or (args.cmd == "review" and args.review_cmd in {"export", "status"})
+    is_write = (args.cmd in write_commands and not (args.cmd == "test" and args.no_build)) or (args.cmd == "review" and args.review_cmd in {"similarity", "recover"}) or (args.cmd == "review" and args.review_cmd == "direct" and args.direct_from)
+    is_qa_read = args.cmd == "validate" or (args.cmd == "test" and args.no_build) or (args.cmd == "review" and args.review_cmd in {"export", "status"}) or (args.cmd == "review" and args.review_cmd == "direct" and not args.direct_from)
     if is_write:
         try:
             with ProcessLock(settings.data_dir(), args.cmd):
@@ -541,6 +550,16 @@ def _dispatch(args, settings):
                 args.by,
                 args.note,
             )
+            return 0
+        if args.review_cmd == "direct":
+            from assistant_api.qa_layer.direct_review import apply_direct_packet, export_direct_packet
+
+            if args.direct_from:
+                text = Path(args.direct_from).read_text(encoding="utf-8")
+                count = apply_direct_packet(settings, text, args.by or "")
+                _output(f"direct_reviewed: {count}")
+                return 0
+            _output(export_direct_packet(settings, args.since or "1970-01-01"))
             return 0
     return 1
 

@@ -694,6 +694,7 @@ class RAGPipeline:
                 nq,
                 request_uuid=ctx.request_uuid,
                 origin=ctx.origin,
+                llm_client=self.llm_client,
             )
             tracer.add(7, "qa_layer", f"decision={qa_dec.decision} {qa_dec.qa_id} {qa_dec.reason}")
         else:
@@ -711,6 +712,9 @@ class RAGPipeline:
                 "qa_decision": qa_dec.decision,
                 "qa_id": qa_dec.qa_id,
                 "qa_candidates": qa_dec.candidates,
+                "qa_direct_basis": qa_dec.qa_direct_basis,
+                "direct_band": qa_dec.direct_band,
+                "qa_reason": qa_dec.reason,
                 "ref_notices": [notice.as_dict() for notice in ref_notices],
                 "normalized": nq,
                 "model": self.model,
@@ -842,6 +846,9 @@ class RAGPipeline:
             "qa_decision": qa_dec.decision if qa_dec else None,
             "qa_id": qa_dec.qa_id if qa_dec else None,
             "qa_candidates": qa_dec.candidates if qa_dec else [],
+            "qa_direct_basis": getattr(qa_dec, "qa_direct_basis", None) if qa_dec else None,
+            "direct_band": getattr(qa_dec, "direct_band", None) if qa_dec else None,
+            "qa_reason": getattr(qa_dec, "reason", None) if qa_dec else None,
             "ref_notices": [notice.as_dict() for notice in ref_notices],
             "ref_marker_invalid": ref_marker_invalid,
             "retriever_query": search_text,

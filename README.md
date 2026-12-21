@@ -273,6 +273,16 @@ SQLite копируется через online backup. Перед копиров�
 .\.venv\Scripts\python.exe scripts\storage_report.py
 ```
 
+## Режим прямого ответа
+
+`QA_DIRECT_MODE=confirmed` — рабочий режим: прямой ответ выдаётся только после `qa_confirm` и только текстом проверенной записи. `distance` оставлен для сравнительных прогонов и в production запрещён. Аварийное отключение прямых ответов, без пересборки индекса:
+
+```powershell
+$env:QA_DIRECT_MODE = "off"
+```
+
+После отметки `false_direct` в пакете `qa_tool review direct` сводка 9.7 сообщает о нём. Переключение в `off` меняет только решение Q-A.
+
 ## Финальный Q-A прогон
 
 После построения `ready`-индекса и настройки ProxyAPI:

@@ -205,6 +205,7 @@ def test_signature_retains_base_fields_and_all_response_parameters(tmp_path):
     expected = {
         "index_version", "generation_model", "normalizer_model", "normalizer_version",
         "topic_guard_version",
+        "qa_direct_mode", "qa_confirm_prompt_version", "qa_confirm_top_k", "intent_rules_version",
         "prompt_version", "response_schema_version", "reasoning_effort", "temperature",
         "llm_max_tokens", "normalizer_max_tokens", "postprocessing_version",
         "qa_hybrid_version", "qa_hybrid_number_check", "qa_hybrid_draft_mode",

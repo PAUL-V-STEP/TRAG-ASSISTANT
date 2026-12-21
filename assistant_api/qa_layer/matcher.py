@@ -21,6 +21,12 @@ class QADecision:
     candidates: list[dict] = field(default_factory=list)
     skipped: bool = False
     verified_state: Optional[str] = None
+    needs_confirm: bool = False
+    direct_band: Optional[str] = None
+    qa_direct_basis: Optional[str] = None
+    confirm_qa_id: Optional[str] = None
+    confirm_scope: Optional[str] = None
+    confirm_intent: Optional[str] = None
 
 
 def stop_rules(text: str, out_of_corpus_units: list[str]) -> Optional[str]:
@@ -180,12 +186,46 @@ def decide(
         if n.split()[0] not in blob and n not in blob:
             nums_block_direct = True
 
-    # 1.7: исходные пороги и базовые ограничения direct сохраняются.
+    # 1.7: режим distance сохраняет пороги 1.4.8; confirmed и off обрабатываются ниже.
     decision = "none"
     reason = "above_hybrid"
-    if d1 <= settings.QA_DIRECT_MAX_DISTANCE and margin >= settings.QA_MIN_MARGIN and intent_ok and verified and not nums_block_direct:
+    direct_mode = getattr(settings, "QA_DIRECT_MODE", "confirmed")
+    confirm_limit = getattr(settings, "QA_DIRECT_CONFIRM_MAX_DISTANCE", settings.QA_HYBRID_MAX_DISTANCE)
+    direct_band = None
+    if d1 <= settings.QA_DIRECT_MAX_DISTANCE:
+        direct_band = "core"
+    elif d1 <= confirm_limit:
+        direct_band = "extended"
+    rules_intent = nq.intent
+    intent_allows_confirm = rules_intent == rec.get("intent") or rules_intent == "other"
+    slot_extra = _slot_extra(nq, rec)
+    standalone_ok = getattr(nq, "rewrite_source", "raw") != "fallback" and not nq.needs_clarification
+    confirm_ready = (
+        direct_mode == "confirmed"
+        and d1 <= confirm_limit
+        and margin >= settings.QA_MIN_MARGIN
+        and verified
+        and intent_allows_confirm
+        and not nums_block_direct
+        and not slot_extra
+        and standalone_ok
+    )
+    distance_direct = (
+        d1 <= settings.QA_DIRECT_MAX_DISTANCE
+        and margin >= settings.QA_MIN_MARGIN
+        and intent_ok
+        and verified
+        and not nums_block_direct
+    )
+    if direct_mode == "distance" and distance_direct:
         decision = "direct"
         reason = "within_direct"
+    elif direct_mode == "off" and distance_direct:
+        decision = "hybrid"
+        reason = "direct_off"
+    elif confirm_ready:
+        decision = "hybrid"
+        reason = "confirm_pending"
     elif d1 <= settings.QA_HYBRID_MAX_DISTANCE:
         if review_state in {"stale_record", "stale_sections"} and not verification_override:
             decision = "none"
@@ -196,10 +236,14 @@ def decide(
         else:
             decision = "hybrid"
             reason = "within_hybrid" if (verified or not settings.QA_REQUIRE_VERIFIED) else "draft-ai"
-            if not intent_ok:
+            if direct_mode == "confirmed" and not intent_allows_confirm:
+                reason = "intent_mismatch"
+            elif not intent_ok:
                 reason = "intent_mismatch"
             if nums_block_direct:
                 reason = "query_number"
+            elif slot_extra and direct_mode == "confirmed":
+                reason = "slot_extra"
             elif margin < 0:
                 reason = "rerank_inversion"
     if settings.QA_MODE == "hybrid_only" and decision == "direct":
@@ -250,4 +294,23 @@ def decide(
         reason=reason,
         candidates=candidates[:top_k],
         verified_state=review_state,
+        needs_confirm=confirm_ready and decision != "direct",
+        direct_band=direct_band if (confirm_ready or decision == "direct" or reason == "direct_off") else None,
+        qa_direct_basis="distance" if decision == "direct" and direct_mode == "distance" else None,
     )
+
+
+def _slot_extra(nq: NormalizedQuery, rec: dict) -> bool:
+    entities = nq.entities
+    for slot in ("period", "node", "part", "operation", "condition", "maintenance_level"):
+        value = getattr(entities, slot)
+        if not value:
+            continue
+        recorded = rec.get(slot)
+        if slot == "period":
+            periods = recorded if isinstance(recorded, list) else ([recorded] if recorded else [])
+            if value not in periods:
+                return True
+        elif not recorded or recorded != value:
+            return True
+    return False

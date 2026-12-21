@@ -252,7 +252,7 @@ class ProxyAPIClient:
         request_uuid: str | None = None,
         origin: str = "request",
     ) -> LLMResult:
-        if kind not in {"normalize", "generate"}:
+        if kind not in {"normalize", "generate", "qa_confirm"}:
             raise ValueError(f"Недопустимый kind chat-вызова: {kind}")
         selected_model = model or (
             self.settings.NORMALIZER_MODEL if kind == "normalize" else self.settings.LLM_MODEL
@@ -260,7 +260,11 @@ class ProxyAPIClient:
         tokens = max_completion_tokens or (
             self.settings.NORMALIZER_MAX_TOKENS
             if kind == "normalize"
-            else self.settings.LLM_MAX_TOKENS
+            else (
+                self.settings.QA_CONFIRM_MAX_TOKENS
+                if kind == "qa_confirm"
+                else self.settings.LLM_MAX_TOKENS
+            )
         )
         payload: dict[str, Any] = {
             "model": selected_model,

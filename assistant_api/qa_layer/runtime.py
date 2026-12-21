@@ -49,6 +49,7 @@ class QARuntime:
         ignore_verified=False,
         request_uuid: str | None = None,
         origin: str = "request",
+        llm_client=None,
     ) -> QADecision:
         if not self.settings.QA_LAYER_ENABLED or self.settings.QA_MODE == "off":
             return QADecision(decision="none", skipped=True, reason="disabled")
@@ -71,8 +72,54 @@ class QARuntime:
             d = h["distance"] if h["distance"] is not None else 1.0
             dist[qid] = min(dist.get(qid, 1.0), d)
         dec = decide(nq, self.records, dist, self.settings, ignore_verified=ignore_verified, out_units=units)
+        if dec.needs_confirm:
+            dec = self._confirm(nq, dec, llm_client, request_uuid, origin)
+        if self.settings.QA_MODE == "hybrid_only" and dec.decision == "direct":
+            dec.decision = "hybrid"
+            dec.reason = "hybrid_only"
+            dec.qa_direct_basis = None
+        if dec.candidates:
+            dec.candidates[0]["decision_reason"] = dec.reason
+            dec.candidates[0]["confirm_qa_id"] = dec.confirm_qa_id
+            dec.candidates[0]["confirm_scope"] = dec.confirm_scope
+            dec.candidates[0]["confirm_intent"] = dec.confirm_intent
         self._log(nq, dec, request_uuid)
         return dec
+
+    def _confirm(self, nq, dec: QADecision, llm_client, request_uuid, origin) -> QADecision:
+        from assistant_api.qa_layer.confirm import apply_confirm, confirm_messages, parse_confirm_reply
+
+        records = {record["id"]: record for record in self.records}
+        top_k = int(getattr(self.settings, "QA_CONFIRM_TOP_K", 5))
+        limit = int(getattr(self.settings, "QA_CONFIRM_ANSWER_MAX_CHARS", 1500))
+        candidates = dec.candidates[:top_k]
+        if llm_client is None:
+            return apply_confirm(dec, None, records, nq, hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE))
+        try:
+            result = llm_client.chat(
+                confirm_messages(nq, candidates, records, limit),
+                kind="qa_confirm",
+                max_completion_tokens=int(getattr(self.settings, "QA_CONFIRM_MAX_TOKENS", 80)),
+                temperature=float(getattr(self.settings, "QA_CONFIRM_TEMPERATURE", 0)),
+                request_uuid=request_uuid,
+                origin=origin,
+            )
+        except Exception as exc:
+            from assistant_api.errors import TRAGError
+            from assistant_api.llm_client import LLMError
+
+            if isinstance(exc, (TRAGError, LLMError)):
+                raise
+            return apply_confirm(dec, None, records, nq, hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE))
+        allowed = {item["qa_id"] for item in candidates}
+        reply = parse_confirm_reply(getattr(result, "content", "") or "", allowed)
+        return apply_confirm(
+            dec,
+            reply,
+            records,
+            nq,
+            hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE),
+        )
 
     def _log(self, nq, dec: QADecision, request_uuid=None):
         path = self.settings.resolve_path("QA_LOG_FILE")

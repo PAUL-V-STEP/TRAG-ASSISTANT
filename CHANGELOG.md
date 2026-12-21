@@ -1,5 +1,21 @@
 # История изменений
 
+## [Unreleased] — ТЗ 1.4.11, этап 2
+
+### Изменено
+
+- Рабочий режим прямого ответа — `QA_DIRECT_MODE=confirmed`. Прямой ответ выдаётся только после `qa_confirm` и только текстом записи-победителя.
+- `QA_DIRECT_MODE=distance` оставлен для сравнения с 1.4.8 и запрещён в production. `off` переводит бывший прямой ответ в hybrid без пересборки индекса.
+- В правила intent добавлены маркеры 5.11 и формулировки `qa_base.yaml`. `INTENT_RULES_VERSION=1`.
+- Журнал схемы 6 хранит `qa_direct_basis`, `direct_band`, `qa_reason` и поля `qa_confirm`.
+- Команда `qa_tool review direct` готовит пакет проверки. Сводка 9.7 показывает полосы `core`/`extended`, непросмотренные случаи и `false_direct`.
+
+### Промпт qa_confirm
+
+- Файл `assistant_api/prompts/qa_confirm_ru.txt`, `QA_CONFIRM_PROMPT_VERSION=1`.
+- SHA-256 черновика: `6368ee4a4fa840e4363aa1f6e7ae745b1fbb6e863fd5c8f1028c2c80fda60739`.
+- Текст ещё не утверждён владельцем. Утверждение нужно до этапа 5.
+
 ## [Unreleased] — ТЗ 1.4.11, этап 1
 
 ### Изменено

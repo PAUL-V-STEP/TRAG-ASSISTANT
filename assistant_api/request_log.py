@@ -21,7 +21,7 @@ from assistant_api.errors import (
 from assistant_api.llm_client import LLMAttempt, mask_sensitive
 
 logger = logging.getLogger(__name__)
-CURRENT_SCHEMA_VERSION = 5
+CURRENT_SCHEMA_VERSION = 6
 NO_CHARGE_STATUSES = {400, 401, 402, 403, 429}
 
 
@@ -47,6 +47,9 @@ CREATE TABLE IF NOT EXISTS requests (
     fallback_reason TEXT,
     depends_on_history INTEGER,
     topic_guard TEXT,
+    qa_direct_basis TEXT,
+    direct_band TEXT,
+    qa_reason TEXT,
     answer TEXT,
     ref_notices TEXT,
     status TEXT NOT NULL CHECK(status IN (
@@ -94,7 +97,7 @@ CREATE TABLE IF NOT EXISTS llm_calls (
     request_log_id INTEGER NOT NULL,
     ledger_id INTEGER,
     ts_utc TEXT NOT NULL,
-    kind TEXT NOT NULL CHECK(kind IN ('normalize', 'generate', 'embed_retrieval', 'embed_cache', 'embed_qa')),
+    kind TEXT NOT NULL CHECK(kind IN ('normalize', 'generate', 'qa_confirm', 'embed_retrieval', 'embed_cache', 'embed_qa')),
     attempt_no INTEGER NOT NULL,
     model TEXT NOT NULL,
     prompt_tokens INTEGER,
@@ -168,6 +171,9 @@ CREATE TABLE IF NOT EXISTS qa_candidates (
     rank_vector INTEGER,
     match_kind TEXT NOT NULL DEFAULT 'embedding',
     decision_reason TEXT,
+    confirm_qa_id TEXT,
+    confirm_scope TEXT,
+    confirm_intent TEXT,
     FOREIGN KEY(request_log_id) REFERENCES requests(id)
 );
 CREATE INDEX IF NOT EXISTS idx_qa_candidates_request ON qa_candidates(request_uuid);
@@ -322,6 +328,9 @@ _REQUEST_COLUMNS = {
     "fallback_reason": "TEXT",
     "depends_on_history": "INTEGER",
     "topic_guard": "TEXT",
+    "qa_direct_basis": "TEXT",
+    "direct_band": "TEXT",
+    "qa_reason": "TEXT",
     "answer": "TEXT",
     "ref_notices": "TEXT",
     "status": "TEXT DEFAULT 'in_progress'",
@@ -363,6 +372,9 @@ _QA_CANDIDATE_COLUMNS = {
     "lex_norm": "REAL",
     "rank_vector": "INTEGER",
     "decision_reason": "TEXT",
+    "confirm_qa_id": "TEXT",
+    "confirm_scope": "TEXT",
+    "confirm_intent": "TEXT",
 }
 
 _RETRIEVED_CHUNK_COLUMNS = {
@@ -401,6 +413,7 @@ class RequestLog:
             if version < CURRENT_SCHEMA_VERSION:
                 self._migrate_requests(conn)
             conn.executescript(_SCHEMA)
+            self._migrate_llm_call_kinds(conn)
             conn.execute(f"PRAGMA user_version={CURRENT_SCHEMA_VERSION}")
             conn.execute(
                 "INSERT OR IGNORE INTO paid_calls_block(id, active) VALUES (1, 0)"
@@ -421,7 +434,52 @@ class RequestLog:
                     conn.execute(f"ALTER TABLE qa_candidates ADD COLUMN {name} {definition}")
         if "retrieved_chunks" in tables:
             RequestLog._migrate_retrieved_chunks(conn)
+        RequestLog._migrate_llm_call_kinds(conn)
         # Расходные таблицы и агрегаты намеренно не удаляются и не пересоздаются.
+
+    @staticmethod
+    def _migrate_llm_call_kinds(conn: sqlite3.Connection) -> None:
+        row = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='llm_calls'"
+        ).fetchone()
+        if row is None or "qa_confirm" in (row[0] or ""):
+            return
+        conn.execute("ALTER TABLE llm_calls RENAME TO llm_calls_v5")
+        conn.execute(
+            """
+            CREATE TABLE llm_calls (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                request_uuid TEXT NOT NULL,
+                request_log_id INTEGER NOT NULL,
+                ledger_id INTEGER,
+                ts_utc TEXT NOT NULL,
+                kind TEXT NOT NULL CHECK(kind IN ('normalize', 'generate', 'qa_confirm', 'embed_retrieval', 'embed_cache', 'embed_qa')),
+                attempt_no INTEGER NOT NULL,
+                model TEXT NOT NULL,
+                prompt_tokens INTEGER,
+                completion_tokens INTEGER,
+                embedding_tokens INTEGER,
+                total_tokens INTEGER,
+                reasoning_effort TEXT,
+                reasoning_tokens INTEGER,
+                cost_rub REAL,
+                cost_source TEXT NOT NULL CHECK(cost_source IN ('actual', 'estimated', 'unknown')),
+                budget_amount_rub REAL,
+                latency_ms REAL,
+                http_status INTEGER,
+                error_type TEXT,
+                error_message TEXT,
+                finish_reason TEXT,
+                FOREIGN KEY(request_log_id) REFERENCES requests(id)
+            )
+            """
+        )
+        columns = [item[1] for item in conn.execute("PRAGMA table_info(llm_calls_v5)")]
+        shared = ", ".join(columns)
+        conn.execute(f"INSERT INTO llm_calls ({shared}) SELECT {shared} FROM llm_calls_v5")
+        conn.execute("DROP TABLE llm_calls_v5")
+        conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_llm_calls_ledger ON llm_calls(ledger_id)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_llm_calls_request ON llm_calls(request_uuid)")
 
     @staticmethod
     def _migrate_retrieved_chunks(conn: sqlite3.Connection) -> None:
@@ -726,7 +784,8 @@ class RequestLog:
             conn.execute(
                 """
                 UPDATE requests SET query_standalone=?, query_canonical=?, intent=?,
-                    rewrite_source=?, fallback_reason=?, depends_on_history=?, topic_guard=?, answer=?, ref_notices=?,
+                    rewrite_source=?, fallback_reason=?, depends_on_history=?, topic_guard=?,
+                    qa_direct_basis=?, direct_band=?, qa_reason=?, answer=?, ref_notices=?,
                     status=?, payment_reason=?, error_code=?, error_type=?, error_message=?,
                     answer_source=?, qa_id=?, cache_ref_request_uuid=?, kb_version=?, index_version=?,
                     llm_model=?, embedding_model=?, prompt_tokens=?, completion_tokens=?,
@@ -740,6 +799,7 @@ class RequestLog:
                     mask_sensitive(str(getattr(nq, "fallback_reason"))[:500], self._secrets) if getattr(nq, "fallback_reason", None) is not None else None,
                     int(getattr(nq, "depends_on_history", False)) if nq is not None else None,
                     getattr(nq, "topic_guard", None) if nq is not None else None,
+                    result.get("qa_direct_basis"), result.get("direct_band"), result.get("qa_reason"),
                     result.get("answer"), ref_payload, result["status"], result.get("payment_reason"), result.get("error_code"),
                     result.get("error_type"), mask_sensitive(result.get("error_message"), self._secrets) if result.get("error_message") is not None else None,
                     result.get("answer_source", "none"), result.get("qa_id"), result.get("cache_ref_request_uuid"),
@@ -804,8 +864,9 @@ class RequestLog:
                         INSERT INTO qa_candidates (
                             request_uuid, request_log_id, rank, qa_id, distance, d_eff,
                             emb_score, lex_score, combined_score, emb_norm, lex_norm,
-                            rank_vector, match_kind, decision_reason
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            rank_vector, match_kind, decision_reason,
+                            confirm_qa_id, confirm_scope, confirm_intent
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             context.request_uuid,
@@ -822,6 +883,9 @@ class RequestLog:
                             candidate.get("rank_vector"),
                             candidate.get("match_kind", "embedding"),
                             candidate.get("decision_reason"),
+                            candidate.get("confirm_qa_id"),
+                            candidate.get("confirm_scope"),
+                            candidate.get("confirm_intent"),
                         ),
                     )
 

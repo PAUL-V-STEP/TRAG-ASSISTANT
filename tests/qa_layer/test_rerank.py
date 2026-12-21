@@ -17,6 +17,7 @@ def settings(**overrides):
         "QA_MIN_MARGIN": 0.03,
         "QA_REQUIRE_VERIFIED": False,
         "QA_MODE": "full",
+        "QA_DIRECT_MODE": "distance",
         "QA_CANDIDATE_K": 20,
         "QA_VECTOR_QUERY_K": 60,
         "QA_LEXICAL_WEIGHT": 0.3,

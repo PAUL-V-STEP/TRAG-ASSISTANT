@@ -282,7 +282,18 @@ class AdminSummary:
                 f"first_event_utc: {current['first_event_utc'] or '—'}",
                 f"last_event_utc: {current['last_event_utc'] or '—'}",
                 f"Прирост: {delta} ({delta_note})",
+                self._direct_line(),
             ]
+        )
+
+    def _direct_line(self) -> str:
+        from assistant_api.qa_layer.direct_review import direct_summary
+
+        stats = direct_summary(self.settings)
+        flag = "есть" if stats["false_direct"] else "нет"
+        return (
+            f"Прямые ответы: core={stats['core']}, extended={stats['extended']}, "
+            f"непросмотренных={stats['unreviewed']}, false_direct={flag}"
         )
 
     def _admin_ids(self) -> list[int]:
