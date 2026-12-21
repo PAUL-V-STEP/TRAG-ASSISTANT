@@ -1,0 +1,310 @@
+# Черновик DEV для настройки после заморозки H2. Не утверждён владельцем.
+# H1 в набор не входит. Расстояния и ответы системы при подготовке не использовались.
+schema_version: 1
+status: draft
+approved_by: null
+approved_at: null
+used_for_tuning: true
+source: "черновик модели; новые формулировки, без вопросов журнала"
+
+questions:
+  - id: d001
+    question: "Какие три вида обслуживания названы для этой машины и чем они различаются по сроку?"
+    expected_decision: direct
+    expected_qa_id: qa001
+    facts: ["2 месяца", "250 ч", "два раза в год"]
+    label_note: "Полный ответ есть в qa001."
+  - id: d002
+    question: "Когда наступает очередное первое плановое обслуживание, если считать и месяцы, и часы гидросистемы?"
+    expected_decision: direct
+    expected_qa_id: qa002
+    facts: ["2 месяца", "250 ч"]
+    label_note: "Полный ответ есть в qa002."
+  - id: d003
+    question: "Если ориентироваться только на часы работы гидравлики, какое значение служит порогом для ТО-1?"
+    expected_decision: direct
+    expected_qa_id: qa003
+    facts: ["250 ч"]
+    label_note: "Полный ответ есть в qa003."
+  - id: d004
+    question: "В какие два сезона года назначают сезонное обслуживание этой машины?"
+    expected_decision: direct
+    expected_qa_id: qa004
+    facts: ["весной и осенью"]
+    label_note: "Полный ответ есть в qa004."
+  - id: d005
+    question: "Сколько минут занимает ежедневное обслуживание, если зимняя норма не применяется?"
+    expected_decision: direct
+    expected_qa_id: qa005
+    facts: ["25 мин"]
+    label_note: "Полный ответ есть в qa005."
+  - id: d006
+    question: "Какая зимняя и какая обычная нормы времени указаны для ежедневного обслуживания?"
+    expected_decision: direct
+    expected_qa_id: qa006
+    facts: ["50 мин", "25 мин"]
+    label_note: "Полный ответ есть в qa006."
+  - id: d007
+    question: "Какая полная норма времени указана для ТО-1 с разбивкой на собственные работы и ЕО?"
+    expected_decision: direct
+    expected_qa_id: qa007
+    facts: ["около 6 ч", "5,2 ч"]
+    label_note: "Полный ответ есть в qa007."
+  - id: d008
+    question: "Какая полная норма времени указана для СО с разбивкой на собственные работы и работы ТО-1?"
+    expected_decision: direct
+    expected_qa_id: qa008
+    facts: ["около 10 ч", "5,0 ч", "5,2 ч"]
+    label_note: "Полный ответ есть в qa008."
+  - id: d009
+    question: "Что именно входит в ежедневное обслуживание: подготовка, работы после смены и обработка фургона?"
+    expected_decision: direct
+    expected_qa_id: qa009
+    facts: ["подготовка автолифта к выезду", "обслуживание его после окончания работы", "внутри фургона"]
+    label_note: "Полный ответ есть в qa009."
+  - id: d010
+    question: "Какой полный перечень проверок выполняют, готовя автолифт к выезду?"
+    expected_decision: direct
+    expected_qa_id: qa010
+    facts: ["уровень антифриза в расширительном бачке", "уровень гидрожидкости в баке гидросистемы", "зеркало заднего вида"]
+    label_note: "Полный ответ есть в qa010."
+  - id: d011
+    question: "После пуска мотора какие механизмы, приборы и отсутствие течи входят в ежедневную проверку?"
+    expected_decision: direct
+    expected_qa_id: qa011
+    facts: ["работу двигателя по контрольным приборам", "работу заднего трапа", "работу проблескового маяка"]
+    label_note: "Полный ответ есть в qa011."
+  - id: d012
+    question: "Как прогревают рабочую жидкость гидросистемы, если температура воздуха отрицательная?"
+    expected_decision: direct
+    expected_qa_id: qa012
+    facts: ["не менее 15 мин"]
+    label_note: "Полный ответ есть в qa012."
+  - id: d013
+    question: "Сколько минимум должен работать насос без нагрузки, чтобы прогреть гидрожидкость?"
+    expected_decision: direct
+    expected_qa_id: qa013
+    facts: ["не менее 15 мин"]
+    label_note: "Полный ответ есть в qa013."
+  - id: d014
+    question: "Что делают с машиной, когда смена уже закончена: очистка, коррозия, проводка и батареи?"
+    expected_decision: direct
+    expected_qa_id: qa014
+    facts: ["очистить автолифт от пыли и грязи", "нет ли ржавчины в узлах и деталях"]
+    label_note: "Полный ответ есть в qa014."
+  - id: d015
+    question: "Какая рекомендованная частота мойки фургона и в каком случае её проводят каждый день?"
+    expected_decision: direct
+    expected_qa_id: qa015
+    facts: ["два-три раза в неделю", "ежедневно"]
+    label_note: "Полный ответ есть в qa015."
+  - id: d016
+    question: "Какие средства и принадлежности перечислены для санитарной уборки фургона?"
+    expected_decision: direct
+    expected_qa_id: qa016
+    facts: ["20–60 °C"]
+    label_note: "Полный ответ есть в qa016."
+  - id: d017
+    question: "Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?"
+    expected_decision: direct
+    expected_qa_id: qa017
+    facts: ["10 л", "50 мл"]
+    label_note: "Полный ответ есть в qa017."
+  - id: d018
+    question: "Какая температура чистой воды указана для ведра при уборке фургона?"
+    expected_decision: direct
+    expected_qa_id: qa018
+    facts: ["20–60 °C"]
+    label_note: "Полный ответ есть в qa018."
+  - id: d019
+    question: "В какой последовательности выполняют санитарную уборку внутри фургона?"
+    expected_decision: direct
+    expected_qa_id: qa019
+    facts: ["пылесосом", "потолок", "пол"]
+    label_note: "Полный ответ есть в qa019."
+  - id: d020
+    question: "Следует ли смывать моющий раствор со стен фургона после обработки?"
+    expected_decision: direct
+    expected_qa_id: qa020
+    facts: ["смывать и вытирать не нужно"]
+    label_note: "Полный ответ есть в qa020."
+  - id: d021
+    question: "Какой полный перечень работ выполняют при техническом обслуживании номер один?"
+    expected_decision: direct
+    expected_qa_id: qa021
+    facts: ["ультразвуковой ванне", "пресс-масленки", "следов электролита"]
+    label_note: "Полный ответ есть в qa021."
+  - id: d022
+    question: "Как обслуживают фильтроэлемент гидросистемы при ТО-1 и сколько часов это занимает?"
+    expected_decision: direct
+    expected_qa_id: qa022
+    facts: ["2 ч"]
+    label_note: "Полный ответ есть в qa022."
+  - id: d023
+    question: "Сколько часов заложено на прошприцовку пресс-масленок и смазку направляющих подъёмника?"
+    expected_decision: direct
+    expected_qa_id: qa023
+    facts: ["2 ч"]
+    label_note: "Полный ответ есть в qa023."
+  - id: d024
+    question: "Какая норма времени указана для обслуживания аккумуляторных батарей при ТО-1?"
+    expected_decision: direct
+    expected_qa_id: qa024
+    facts: ["1,2 ч"]
+    label_note: "Полный ответ есть в qa024."
+  - id: d025
+    question: "Перечислите сезонные операции автолифта вместе с их нормами времени."
+    expected_decision: direct
+    expected_qa_id: qa025
+    facts: ["0,3 ч", "1,2 ч", "один раз в год"]
+    label_note: "Полный ответ есть в qa025."
+  - id: d026
+    question: "Какая норма времени назначена на контроль затяжки резьбы при сезонном обслуживании?"
+    expected_decision: direct
+    expected_qa_id: qa026
+    facts: ["0,5 ч"]
+    label_note: "Полный ответ есть в qa026."
+  - id: d027
+    question: "Что осматривают у роликов стрелы пантографа при СО и сколько это занимает?"
+    expected_decision: direct
+    expected_qa_id: qa027
+    facts: ["0,5 ч"]
+    label_note: "Полный ответ есть в qa027."
+  - id: d028
+    question: "Что осматривают на передвижной и выдвижной площадках при СО и какая норма времени?"
+    expected_decision: direct
+    expected_qa_id: qa028
+    facts: ["0,3 ч"]
+    label_note: "Полный ответ есть в qa028."
+  - id: d029
+    question: "Что делают с окраской оборудования при СО и сколько времени на это отведено?"
+    expected_decision: direct
+    expected_qa_id: qa029
+    facts: ["2 ч"]
+    label_note: "Полный ответ есть в qa029."
+  - id: d030
+    question: "Что проверяют в электрооборудовании при СО, в том числе осенью, и какая норма времени?"
+    expected_decision: direct
+    expected_qa_id: qa030
+    facts: ["1,2 ч"]
+    label_note: "Полный ответ есть в qa030."
+  - id: d031
+    question: "Какие операции регламента имеют годовой срок выполнения?"
+    expected_decision: direct
+    expected_qa_id: qa031
+    facts: ["один раз в год", "0,5 ч"]
+    label_note: "Полный ответ есть в qa031."
+  - id: d032
+    question: "Какой многолетний срок установлен для снятия пальцев цилиндров подъёмника?"
+    expected_decision: direct
+    expected_qa_id: qa032
+    facts: ["один раз в три года"]
+    label_note: "Полный ответ есть в qa032."
+  - id: d033
+    question: "Как часто проводят техническое освидетельствование и указана ли его трудоёмкость?"
+    expected_decision: direct
+    expected_qa_id: qa033
+    facts: ["один раз в год"]
+    label_note: "Полный ответ есть в qa033."
+  - id: d034
+    question: "В каком порядке проверяют состояние гидрожидкости: проба, вода и загрязнение?"
+    expected_decision: direct
+    expected_qa_id: qa034
+    facts: ["0,5 %"]
+    label_note: "Полный ответ есть в qa034."
+  - id: d035
+    question: "Какой сводный набор ограничений действует для гидромасла: нагрев, вода, грязь и класс чистоты?"
+    expected_decision: direct
+    expected_qa_id: qa035
+    facts: ["80 °C", "0,5 %", "0,0032 %", "ГОСТ 17216-71"]
+    label_note: "Полный ответ есть в qa035."
+  - id: d036
+    question: "Выше какой температуры не должна подниматься рабочая температура гидрожидкости?"
+    expected_decision: direct
+    expected_qa_id: qa036
+    facts: ["80 °C"]
+    label_note: "Полный ответ есть в qa036."
+  - id: d037
+    question: "Какая наибольшая доля воды допускается в гидрожидкости?"
+    expected_decision: direct
+    expected_qa_id: qa037
+    facts: ["0,5 %"]
+    label_note: "Полный ответ есть в qa037."
+  - id: d038
+    question: "До какой доли массы допускается загрязнение гидромасла?"
+    expected_decision: direct
+    expected_qa_id: qa038
+    facts: ["0,0032 %"]
+    label_note: "Полный ответ есть в qa038."
+  - id: d039
+    question: "Какой класс чистоты по ГОСТ требуется для гидрожидкости поршневых насосов?"
+    expected_decision: direct
+    expected_qa_id: qa039
+    facts: ["12-му классу", "ГОСТ 17216-71"]
+    label_note: "Полный ответ есть в qa039."
+  - id: d040
+    question: "Как по пятну на промокательной бумаге понять, что гидрожидкость загрязнена?"
+    expected_decision: direct
+    expected_qa_id: qa040
+    facts: ["черный цвет"]
+    label_note: "Полный ответ есть в qa040."
+  - id: d041
+    question: "Можно ли эксплуатировать автолифт, если масло в баке ниже нижней метки мерного стекла?"
+    expected_decision: direct
+    expected_qa_id: qa041
+    facts: ["запрещается при уровне масла в баке ниже нижней метки на мерном стекле"]
+    label_note: "Полный ответ есть в qa041."
+  - id: d042
+    question: "По какому документу выполняют замену гидрожидкости и что делать, если жидкость загрязнена и её нечем очистить?"
+    expected_decision: direct
+    expected_qa_id: qa042
+    facts: ["гидравлической насосной установки", "нечем очистить"]
+    label_note: "Полный ответ есть в qa042."
+  - id: d043
+    question: "Какие действия запрещены при техническом обслуживании автолифта?"
+    expected_decision: direct
+    expected_qa_id: qa043
+    facts: ["без страхующих упоров", "подтягивать места соединений гидросистемы, находящейся под давлением"]
+    label_note: "Полный ответ есть в qa043."
+  - id: d044
+    question: "Разрешено ли уменьшить перечень обслуживания и какие виды работ всё равно обязательны?"
+    expected_decision: direct
+    expected_qa_id: qa044
+    facts: ["сокращать объемы работ", "по потребности"]
+    label_note: "Полный ответ есть в qa044."
+  - id: d045
+    question: "Кого допускают к обслуживанию автолифта и можно ли при этом присутствовать посторонним?"
+    expected_decision: direct
+    expected_qa_id: qa045
+    facts: ["сдавшие зачет", "посторонних лиц"]
+    label_note: "Полный ответ есть в qa045."
+  - id: d046
+    question: "В каком помещении проводят обслуживание и где фиксируют его выполнение?"
+    expected_decision: direct
+    expected_qa_id: qa046
+    facts: ["помещении с хорошим освещением", "в формуляре"]
+    label_note: "Полный ответ есть в qa046."
+  - id: d047
+    question: "Какую цель преследует регламентное обслуживание оборудования этой машины?"
+    expected_decision: direct
+    expected_qa_id: qa047
+    facts: ["в состоянии технической исправности и готовности к эксплуатации"]
+    label_note: "Полный ответ есть в qa047."
+  - id: d048
+    question: "По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?"
+    expected_decision: direct
+    expected_qa_id: qa048
+    facts: ["ATEGO 1518"]
+    label_note: "Полный ответ есть в qa048."
+  - id: d049
+    question: "Из полного перечня подготовки к выезду нужна только проверка исправности шин."
+    expected_decision: hybrid
+    expected_qa_id: qa010
+    facts: ["исправность пневматических шин"]
+    label_note: "Вопрос уже записи qa010."
+  - id: d050
+    question: "Сообщена ли в руководстве норма времени на техническое освидетельствование?"
+    expected_decision: direct
+    expected_qa_id: qa033
+    facts: ["Трудоемкость освидетельствования в документе не указана"]
+    label_note: "qa033 прямо отвечает, что трудоёмкость освидетельствования в документе не указана."
