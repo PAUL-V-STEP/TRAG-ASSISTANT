@@ -9,6 +9,7 @@
 - H1: факты 42/50, смена темы 0, ложный `direct` — `h039`. `decision_accuracy` 19/50, это не gate. Gate H1 не пройден. Отчёт: `reports/quality_holdout.md`.
 - H2: множество `E` = 24, меньше 35, gate решения не определён. Верных решений в `E` — 17 из 24, нужно 21. Факты 39/50. Ложных `direct` — 0. `out_of_band_share` = 52%. Итог не пройден. Отчёт: `reports/quality_h2.md`.
 - `qa_confirm` учитывается в тарифе как чат-вызов. Пороги и веса не менялись.
+- Разбор причин: `reports/acceptance_failure_20261221.md`. Sanitized-экспорт журнала после прогонов: `reports/runtime_logs/`.
 
 ## [Unreleased] — ТЗ 1.4.11, этап 4
 
