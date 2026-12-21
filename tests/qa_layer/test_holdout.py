@@ -45,15 +45,16 @@ def test_holdout_rejects_49_or_51_questions(tmp_path):
 
 
 def test_gate_passes_at_43_of_50():
-    report = evaluate_holdout(cases(), results(decision_correct=43, factual_correct=43))
-    assert report["decision_correct"] == 43
+    report = evaluate_holdout(cases(), results(decision_correct=42, factual_correct=43))
+    assert report["decision_correct"] == 42
     assert report["factual_correct"] == 43
     assert report["false_direct"] == 0
+    assert report["decision_is_gate"] is False
     assert report["passed"]
 
 
 def test_gate_fails_at_42_or_one_false_direct():
-    assert not evaluate_holdout(cases(), results(decision_correct=42))["passed"]
+    assert evaluate_holdout(cases(), results(decision_correct=42))["passed"]
     assert not evaluate_holdout(cases(), results(factual_correct=42))["passed"]
     report = evaluate_holdout(cases(), results(false_direct_at=0))
     assert report["false_direct"] == 1

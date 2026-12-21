@@ -41,7 +41,7 @@ from assistant_api.settings import load_settings
 
 logger = logging.getLogger(__name__)
 
-SPEC_VERSION = "1.4.8"
+SPEC_VERSION = "1.4.11"
 METRIC_NAMES = ("faithfulness", "context_precision")
 
 
@@ -269,11 +269,17 @@ def extract_context_verdicts(
         prompts = [
             traces[child_id]
             for child_id in _trace_field(metric, "children", [])
-            if _trace_field(traces[child_id], "name") == "context_precision"
+            if _trace_field(traces[child_id], "name") in {"context_precision", "context_precision_prompt"}
         ]
         if len(prompts) != len(case["contexts"]):
+            child_names = [
+                str(_trace_field(traces[child_id], "name"))
+                for child_id in _trace_field(metric, "children", [])
+            ]
             raise EvaluationIncompleteError(
-                f"Verdict/reason сохранены не для всех контекстов вопроса {case_index + 1}"
+                "Verdict/reason сохранены не для всех контекстов вопроса "
+                f"{case_index + 1}: контекстов {len(case['contexts'])}, "
+                f"prompt-trace {len(prompts)}, дети {child_names}"
             )
 
         case_verdicts = []

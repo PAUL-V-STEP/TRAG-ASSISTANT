@@ -56,7 +56,19 @@ def run_quality(settings) -> int:
     total_ms = sum(result.get("total_ms") or 0 for result in real) / len(real) if real else None
     no_context = sum(bool(result.get("no_context")) for result in real) / len(real) if real else None
     cost = _cost_summary(getattr(client, "request_log", None), run_id, len(real))
-    accepted = len(real) == 94 and passed >= 87
+    match = [result for result in real if result.get("type") == "match"]
+    direct_share = (
+        sum(result.get("decision") == "direct" for result in match) / len(match) if match else 0.0
+    )
+    contrast_errors = sum(result.get("type") == "contrast" and result.get("pass") is not True for result in real)
+    nomatch_errors = sum(result.get("type") == "no_match" and result.get("pass") is not True for result in real)
+    accepted = (
+        len(real) == 94
+        and passed >= 87
+        and direct_share >= float(settings.QA_TEST_MIN_DIRECT_SHARE)
+        and contrast_errors <= int(settings.QA_TEST_MAX_CONTRAST_ERRORS)
+        and nomatch_errors <= int(settings.QA_TEST_MAX_NOMATCH_ERRORS)
+    )
 
     lines = [
         "# Q-A качество TRAG — gpt-6-luna",
@@ -69,6 +81,8 @@ def run_quality(settings) -> int:
         "",
         f"**Пройдено: {passed} / {len(real)}**",
         f"**Порог 87/94: {'пройден' if accepted else 'не пройден'}**",
+        f"Доля direct среди match: {direct_share:.2%}",
+        f"Ошибок contrast: {contrast_errors}; ошибок no_match: {nomatch_errors}",
         "",
         f"QA_HYBRID_NUMBER_CHECK: `{str(settings.QA_HYBRID_NUMBER_CHECK).lower()}`",
         f"Доля no_context/decision=none: {no_context if no_context is not None else 'n/a'}",

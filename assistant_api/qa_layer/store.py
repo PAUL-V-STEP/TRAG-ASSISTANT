@@ -153,3 +153,22 @@ class QAStore:
             dist = (res.get("distances") or [[None]])[0][i]
             out.append({"id": vid, "qa_id": meta.get("qa_id"), "distance": dist, "meta": meta})
         return out
+
+    def min_distance(self, text: str, embed, qa_ids: list[str]) -> float | None:
+        """Минимальный distance по всем формулировкам указанных записей, без отсечения пула."""
+        if not qa_ids:
+            return None
+        try:
+            coll = self.client.get_collection(self.name)
+        except Exception:
+            return None
+        where = {"qa_id": qa_ids[0]} if len(qa_ids) == 1 else {"qa_id": {"$in": list(qa_ids)}}
+        got = coll.get(where=where, include=[])
+        count = len(got.get("ids") or [])
+        if count == 0:
+            return None
+        qe = embed(text)
+        res = coll.query(query_embeddings=[qe], n_results=count, where=where)
+        distances = (res.get("distances") or [[]])[0]
+        values = [float(item) for item in distances if item is not None]
+        return min(values) if values else None

@@ -56,7 +56,7 @@ class PriceBook:
             tokens = sum(self.count_text_tokens(str(text)) for text in payload["input"])
             rate = self._rate(model, "input_rub_per_million")
             return reserve_money(tokens * rate / 1_000_000 * safety_factor)
-        if kind in {"normalize", "generate"}:
+        if kind in {"normalize", "generate", "qa_confirm"}:
             input_tokens = self.chat_input_tokens(payload["messages"])
             output_tokens = int(payload["max_completion_tokens"])
             input_rate, output_rate = self._chat_rates(model, input_tokens)
@@ -82,7 +82,7 @@ class PriceBook:
                 return money(
                     embedding_tokens * self._rate(model, "input_rub_per_million") / 1_000_000
                 )
-            if kind in {"normalize", "generate"}:
+            if kind in {"normalize", "generate", "qa_confirm"}:
                 if prompt_tokens is None or completion_tokens is None:
                     return None
                 input_rate, output_rate = self._chat_rates(model, prompt_tokens)

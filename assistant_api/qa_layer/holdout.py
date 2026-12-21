@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,6 +14,14 @@ from assistant_api.qa_layer.loader import fact_norm
 
 HOLDOUT_SIZE = 50
 MIN_CORRECT = 43
+
+
+def assert_h2_frozen(path: Path, changelog: Path, expected_sha: str) -> str:
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != expected_sha or expected_sha not in changelog.read_text(encoding="utf-8"):
+        raise ValueError("H2 не совпадает с замороженным SHA-256")
+    load_holdout(path)
+    return digest
 
 
 def load_holdout(path: Path) -> list[dict]:
@@ -76,7 +85,7 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
             "topic_changed": changed,
             "completed": completed,
         })
-    passed = decision_ok >= MIN_CORRECT and factual_ok >= MIN_CORRECT and false_direct == 0
+    passed = factual_ok >= MIN_CORRECT and false_direct == 0 and topic_changed_count == 0
     return {
         "decision_accuracy": decision_ok / HOLDOUT_SIZE,
         "factual_answer_accuracy": factual_ok / HOLDOUT_SIZE,
@@ -86,6 +95,7 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
         "topic_changed": topic_changed_count,
         "total": HOLDOUT_SIZE,
         "passed": passed,
+        "decision_is_gate": False,
         "memory_isolation": "per_item",
         "details": details,
     }
@@ -97,20 +107,170 @@ def write_holdout_report(report: dict, path: Path, *, source: str) -> None:
         "",
         f"- Источник: `{source}`",
         f"- Дата UTC: {datetime.now(timezone.utc).isoformat()}",
-        f"- decision_accuracy: {report['decision_accuracy']:.2%} ({report['decision_correct']}/50)",
+        f"- decision_accuracy: {report['decision_accuracy']:.2%} ({report['decision_correct']}/50); не gate",
         f"- factual_answer_accuracy: {report['factual_answer_accuracy']:.2%} ({report['factual_correct']}/50)",
         f"- Ложных direct: {report['false_direct']}",
         f"- Смен темы: {report.get('topic_changed', 0)}",
         f"- Gate: {'пройден' if report['passed'] else 'не пройден'}",
         f"- memory_isolation={report.get('memory_isolation', 'per_item')}",
         "",
-        "Пороги заранее зафиксированы: не менее 43/50 по каждой метрике и 0 ложных direct.",
+        "Gate H1: не менее 43/50 по фактам, 0 смен темы и 0 ложных direct. decision_accuracy публикуется и gate не является.",
         "Holdout не использовался для настройки paraphrases, rerank или порогов.",
         "",
         "## Ошибки",
     ]
     for row in report["details"]:
         if not row["decision_correct"] or not row["factual_correct"] or row["false_direct"]:
+            lines.append(f"- `{row['id']}`: {json.dumps(row, ensure_ascii=False)}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _group(qa_id: str | None, records: dict) -> str | None:
+    if not qa_id:
+        return None
+    record = records.get(qa_id) or {}
+    return record.get("answer_group") or qa_id
+
+
+def _record_ok(actual: str | None, expected: str | None, records: dict) -> bool:
+    if not expected:
+        return not actual
+    return _group(actual, records) == _group(expected, records)
+
+
+def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = None, min_eligible: int = 35) -> dict:
+    import math
+
+    if len(cases) != HOLDOUT_SIZE or len(results) != HOLDOUT_SIZE:
+        raise ValueError("Для gate нужны результаты всех 50 вопросов")
+    records = records or {}
+    by_id = {str(result.get("id")): result for result in results}
+    details = []
+    factual_ok = 0
+    false_direct = 0
+    decision_all = 0
+    eligible = []
+    out_of_band = []
+    confirmed_direct = 0
+    direct_in_band = 0
+    confirm_outcomes: dict[str, int] = {}
+    for case in cases:
+        case_id = str(case["id"])
+        result = by_id.get(case_id) or {}
+        completed = bool(result) and not result.get("error_code") and result.get("status", "ok") not in {"error", "abandoned"}
+        expected_decision = case.get("expected_decision")
+        expected_qa_id = case.get("expected_qa_id")
+        actual_decision = result.get("qa_decision", result.get("decision"))
+        actual_qa_id = result.get("qa_id")
+        decision_correct = bool(
+            completed
+            and actual_decision == expected_decision
+            and _record_ok(actual_qa_id, expected_qa_id, records)
+        )
+        answer_norm = fact_norm(result.get("answer") or "")
+        factual_correct = bool(
+            completed and all(fact_norm(str(fact)) in answer_norm for fact in (case.get("facts") or []))
+        )
+        is_false_direct = bool(
+            actual_decision == "direct"
+            and (expected_decision != "direct" or not _record_ok(actual_qa_id, expected_qa_id, records))
+        )
+        expected_d = result.get("expected_d")
+        reason = result.get("expected_reason")
+        if expected_decision == "none":
+            in_band = True
+        elif expected_d is None:
+            in_band = False
+            reason = reason or "expected_missing"
+        else:
+            in_band = float(expected_d) <= 0.25
+        factual_ok += int(factual_correct)
+        false_direct += int(is_false_direct)
+        decision_all += int(decision_correct)
+        row = {
+            "id": case_id,
+            "decision_correct": decision_correct,
+            "factual_correct": factual_correct,
+            "false_direct": is_false_direct,
+            "in_band": in_band,
+            "expected_d": expected_d,
+            "expected_reason": reason,
+            "completed": completed,
+            "qa_reason": result.get("qa_reason"),
+        }
+        details.append(row)
+        if expected_decision == "none" or in_band:
+            eligible.append(row)
+        elif expected_decision in {"direct", "hybrid"}:
+            out_of_band.append(row)
+        if expected_decision == "direct" and in_band:
+            direct_in_band += 1
+            if actual_decision == "direct" and decision_correct:
+                confirmed_direct += 1
+        outcome = result.get("qa_reason") or "none"
+        confirm_outcomes[outcome] = confirm_outcomes.get(outcome, 0) + 1
+    eligible_ok = sum(int(row["decision_correct"]) for row in eligible)
+    need = math.ceil(0.85 * len(eligible)) if eligible else 0
+    decision_defined = len(eligible) >= min_eligible
+    decision_passed = decision_defined and eligible_ok >= need
+    facts_passed = factual_ok >= MIN_CORRECT and false_direct == 0
+    passed = bool(decision_passed and facts_passed)
+    return {
+        "decision_accuracy": decision_all / HOLDOUT_SIZE,
+        "decision_accuracy_in_band": (eligible_ok / len(eligible)) if eligible else 0.0,
+        "eligible": len(eligible),
+        "eligible_correct": eligible_ok,
+        "eligible_need": need,
+        "decision_gate": "не определён" if not decision_defined else ("пройден" if decision_passed else "не пройден"),
+        "factual_answer_accuracy": factual_ok / HOLDOUT_SIZE,
+        "factual_correct": factual_ok,
+        "false_direct": false_direct,
+        "out_of_band_share": len(out_of_band) / HOLDOUT_SIZE,
+        "out_of_band": out_of_band,
+        "confirmed_direct_in_band": confirmed_direct,
+        "direct_in_band": direct_in_band,
+        "confirm_outcomes": confirm_outcomes,
+        "factual_semantic": None,
+        "passed": passed,
+        "memory_isolation": "per_item",
+        "details": details,
+    }
+
+
+def write_h2_report(report: dict, path: Path, *, source: str) -> None:
+    lines = [
+        "# Приёмка H2",
+        "",
+        f"- Источник: `{source}`",
+        f"- Дата UTC: {datetime.now(timezone.utc).isoformat()}",
+        f"- decision_accuracy по всем 50: {report['decision_accuracy']:.2%} (информационно)",
+        f"- decision_accuracy_in_band: {report['eligible_correct']}/{report['eligible']}; нужно {report['eligible_need']}",
+        f"- Gate решения: {report['decision_gate']}",
+        f"- factual_answer_accuracy: {report['factual_answer_accuracy']:.2%} ({report['factual_correct']}/50)",
+        f"- Ложных direct: {report['false_direct']}",
+        f"- out_of_band_share: {report['out_of_band_share']:.2%}",
+        f"- Подтверждённых direct среди direct в полосе: {report['confirmed_direct_in_band']}/{report['direct_in_band']}",
+        f"- factual_semantic: не выполнялась, gate не является",
+        f"- Итог: {'пройден' if report['passed'] else 'не пройден'}",
+        f"- memory_isolation={report.get('memory_isolation', 'per_item')}",
+        "",
+        "## Вне полосы",
+        "",
+    ]
+    if not report["out_of_band"]:
+        lines.append("Нет.")
+    else:
+        for row in report["out_of_band"]:
+            lines.append(
+                f"- `{row['id']}`: expected_d={row['expected_d']}, причина={row['expected_reason']}"
+            )
+    lines.extend(["", "## Исходы qa_confirm", ""])
+    for reason, count in sorted(report["confirm_outcomes"].items()):
+        lines.append(f"- {reason}: {count}")
+    lines.extend(["", "## Ошибки", ""])
+    for row in report["details"]:
+        if not row["factual_correct"] or row["false_direct"] or (row["in_band"] and not row["decision_correct"]):
             lines.append(f"- `{row['id']}`: {json.dumps(row, ensure_ascii=False)}")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

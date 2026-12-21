@@ -168,7 +168,7 @@ def test_ragas_receives_explicit_judge_and_embeddings_and_complete_report(tmp_pa
     assert all(call[1]["session_id"].startswith("eval:") for call in pipeline.calls)
     report = (tmp_path / "reports" / "ragas_gpt-6-luna.md").read_text(encoding="utf-8")
     assert "0.8500" in report
-    assert "spec_version: `1.4.8`" in report
+    assert "spec_version: `1.4.11`" in report
     assert "index_version: `idx-eval`" in report
     assert "Expected-section hits: 5/5" in report
     assert "Все факты эталона: 5/5" in report

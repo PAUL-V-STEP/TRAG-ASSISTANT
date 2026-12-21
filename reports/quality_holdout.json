@@ -1,18 +1,19 @@
 {
-  "decision_accuracy": 0.26,
-  "factual_answer_accuracy": 0.82,
-  "decision_correct": 13,
-  "factual_correct": 41,
-  "false_direct": 0,
+  "decision_accuracy": 0.38,
+  "factual_answer_accuracy": 0.84,
+  "decision_correct": 19,
+  "factual_correct": 42,
+  "false_direct": 1,
   "topic_changed": 0,
   "total": 50,
   "passed": false,
+  "decision_is_gate": false,
   "memory_isolation": "per_item",
   "details": [
     {
       "id": "h001",
-      "decision_correct": false,
-      "factual_correct": false,
+      "decision_correct": true,
+      "factual_correct": true,
       "false_direct": false,
       "topic_changed": false,
       "completed": true
@@ -27,7 +28,7 @@
     },
     {
       "id": "h003",
-      "decision_correct": false,
+      "decision_correct": true,
       "factual_correct": true,
       "false_direct": false,
       "topic_changed": false,
@@ -147,7 +148,7 @@
     },
     {
       "id": "h018",
-      "decision_correct": false,
+      "decision_correct": true,
       "factual_correct": true,
       "false_direct": false,
       "topic_changed": false,
@@ -163,7 +164,7 @@
     },
     {
       "id": "h020",
-      "decision_correct": false,
+      "decision_correct": true,
       "factual_correct": true,
       "false_direct": false,
       "topic_changed": false,
@@ -187,7 +188,7 @@
     },
     {
       "id": "h023",
-      "decision_correct": false,
+      "decision_correct": true,
       "factual_correct": true,
       "false_direct": false,
       "topic_changed": false,
@@ -219,7 +220,7 @@
     },
     {
       "id": "h027",
-      "decision_correct": false,
+      "decision_correct": true,
       "factual_correct": true,
       "false_direct": false,
       "topic_changed": false,
@@ -227,7 +228,7 @@
     },
     {
       "id": "h028",
-      "decision_correct": false,
+      "decision_correct": true,
       "factual_correct": true,
       "false_direct": false,
       "topic_changed": false,
@@ -252,7 +253,7 @@
     {
       "id": "h031",
       "decision_correct": false,
-      "factual_correct": true,
+      "factual_correct": false,
       "false_direct": false,
       "topic_changed": false,
       "completed": true
@@ -276,7 +277,7 @@
     {
       "id": "h034",
       "decision_correct": false,
-      "factual_correct": false,
+      "factual_correct": true,
       "false_direct": false,
       "topic_changed": false,
       "completed": true
@@ -315,9 +316,9 @@
     },
     {
       "id": "h039",
-      "decision_correct": true,
+      "decision_correct": false,
       "factual_correct": true,
-      "false_direct": false,
+      "false_direct": true,
       "topic_changed": false,
       "completed": true
     },
