@@ -27,6 +27,7 @@ from assistant_api.kb import load_kb_text
 from assistant_api.llm_client import LLMError, ProxyAPIClient, mask_sensitive
 from assistant_api.normalization.history import DialogMemory
 from assistant_api.normalization.pipeline import normalize_query
+from assistant_api.normalization.topic_guard import extract_slots
 from assistant_api.normalization.state import update_state
 from assistant_api.process_lock import ProcessLock
 from assistant_api.qa_layer.responder import format_direct, hybrid_numbers_ok
@@ -38,6 +39,22 @@ from assistant_api.qa_layer.runtime import QARuntime
 from assistant_api.request_log import RequestLog
 from assistant_api.settings import get_settings
 from assistant_api.trace import Tracer
+
+
+def _topic_guard_event(nq, settings) -> dict | None:
+    if nq is None:
+        return None
+    original = getattr(nq, "input_fix", None)
+    original_text = getattr(original, "text", None) or getattr(nq, "cleaned", "") or ""
+    standalone = getattr(nq, "standalone", "") or ""
+    return {
+        "event": "topic_guard",
+        "value": getattr(nq, "topic_guard", "none"),
+        "reason": getattr(nq, "fallback_reason", None),
+        "rewrite_source": getattr(nq, "rewrite_source", None),
+        "original_slots": extract_slots(original_text, settings),
+        "standalone_slots": extract_slots(standalone, settings),
+    }
 
 EXTENDED_PROMPT = Path(__file__).resolve().parent / "prompts" / "generate_extended_ru.txt"
 logger = logging.getLogger(__name__)
@@ -150,10 +167,33 @@ class RAGPipeline:
             prompt_version=hashlib.sha256(EXTENDED_PROMPT.read_bytes()).hexdigest(),
         )
         self.memory = DialogMemory(self.settings)
+        self._session_memory: dict[str, DialogMemory] = {}
+        self._session_order: list[str] = []
         self.qa = QARuntime(self.settings, self.vector_store, self.kb_version)
         self.cache.qa_content_version = self.qa.qa_content_version
         self._request_counter = 0
         logger.info("TRAG Pipeline инициализирован")
+
+    def _memory_for(self, ctx: RequestContext) -> DialogMemory:
+        if ctx.memory is not None:
+            return ctx.memory
+        session_id = ctx.session_id or ""
+        memory = self._session_memory.get(session_id)
+        if memory is None:
+            memory = DialogMemory(self.settings)
+            self._session_memory[session_id] = memory
+            self._session_order.append(session_id)
+            limit = max(1, int(getattr(self.settings, "SESSION_MEMORY_MAX", 1000)))
+            while len(self._session_order) > limit:
+                old = self._session_order.pop(0)
+                dropped = self._session_memory.pop(old, None)
+                if dropped is self.memory:
+                    self.memory = DialogMemory(self.settings)
+        elif session_id in self._session_order:
+            self._session_order.remove(session_id)
+            self._session_order.append(session_id)
+        self.memory = memory
+        return memory
 
     def _cache_embedding(self, text: str, request_uuid=None, origin="request"):
         return self.vector_store._create_embedding(
@@ -298,7 +338,7 @@ class RAGPipeline:
         def operation():
             nq = normalize_query(
                 user_query,
-                ctx.memory or self.memory,
+                self._memory_for(ctx),
                 self.llm_client if use_llm else None,
                 self.kb_version,
                 self.settings,
@@ -619,7 +659,7 @@ class RAGPipeline:
 
     def _query_impl(self, user_query: str, use_cache: bool, ctx: RequestContext) -> Dict[str, Any]:
         tracer = ctx.tracer
-        memory = ctx.memory or self.memory
+        memory = self._memory_for(ctx)
         llm_attempts = []
         nq = normalize_query(
             user_query,
@@ -823,7 +863,7 @@ class RAGPipeline:
         qa_id=None,
         ref_notices=None,
     ):
-        memory = ctx.memory or self.memory
+        memory = self._memory_for(ctx)
         if nq.clarification_kind != "input_fix":
             memory.add_user(nq.input_fix.text, raw=nq.raw)
             memory.add_assistant(answer)
@@ -913,6 +953,7 @@ class RAGPipeline:
                 "ref_marker_invalid": result.get("ref_marker_invalid") or [],
                 "section_incomplete": bool(result.get("section_incomplete")),
                 "ts": datetime.now(timezone.utc).isoformat(),
+                "topic_guard": _topic_guard_event(nq, self.settings),
             }
             payload = json.dumps(rec, ensure_ascii=False)
             secrets = [

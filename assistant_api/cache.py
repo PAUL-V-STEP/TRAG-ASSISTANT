@@ -128,6 +128,7 @@ class RAGCache:
         qa_id: str | None = None,
     ) -> dict[str, Any]:
         del canonical  # Канонический вопрос хранится, но не блокирует semantic lookup.
+        from assistant_api.normalization.topic_guard import TOPIC_GUARD_VERSION
         from assistant_api.qa_layer.review import QA_SOURCE_HASH_VERSION, REVIEW_HASH_VERSION
 
         settings = self.settings
@@ -142,6 +143,7 @@ class RAGCache:
             "generation_model": self.generation_model,
             "normalizer_model": self.normalizer_model,
             "normalizer_version": settings.NORMALIZER_VERSION,
+            "topic_guard_version": TOPIC_GUARD_VERSION,
             "prompt_version": self.prompt_version,
             "response_schema_version": RESPONSE_SCHEMA_VERSION,
             "reasoning_effort": settings.LLM_REASONING_EFFORT,

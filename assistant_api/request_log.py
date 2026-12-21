@@ -21,7 +21,7 @@ from assistant_api.errors import (
 from assistant_api.llm_client import LLMAttempt, mask_sensitive
 
 logger = logging.getLogger(__name__)
-CURRENT_SCHEMA_VERSION = 4
+CURRENT_SCHEMA_VERSION = 5
 NO_CHARGE_STATUSES = {400, 401, 402, 403, 429}
 
 
@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS requests (
     rewrite_source TEXT,
     fallback_reason TEXT,
     depends_on_history INTEGER,
+    topic_guard TEXT,
     answer TEXT,
     ref_notices TEXT,
     status TEXT NOT NULL CHECK(status IN (
@@ -320,6 +321,7 @@ _REQUEST_COLUMNS = {
     "rewrite_source": "TEXT",
     "fallback_reason": "TEXT",
     "depends_on_history": "INTEGER",
+    "topic_guard": "TEXT",
     "answer": "TEXT",
     "ref_notices": "TEXT",
     "status": "TEXT DEFAULT 'in_progress'",
@@ -724,7 +726,7 @@ class RequestLog:
             conn.execute(
                 """
                 UPDATE requests SET query_standalone=?, query_canonical=?, intent=?,
-                    rewrite_source=?, fallback_reason=?, depends_on_history=?, answer=?, ref_notices=?,
+                    rewrite_source=?, fallback_reason=?, depends_on_history=?, topic_guard=?, answer=?, ref_notices=?,
                     status=?, payment_reason=?, error_code=?, error_type=?, error_message=?,
                     answer_source=?, qa_id=?, cache_ref_request_uuid=?, kb_version=?, index_version=?,
                     llm_model=?, embedding_model=?, prompt_tokens=?, completion_tokens=?,
@@ -737,6 +739,7 @@ class RequestLog:
                     getattr(nq, "rewrite_source", None),
                     mask_sensitive(str(getattr(nq, "fallback_reason"))[:500], self._secrets) if getattr(nq, "fallback_reason", None) is not None else None,
                     int(getattr(nq, "depends_on_history", False)) if nq is not None else None,
+                    getattr(nq, "topic_guard", None) if nq is not None else None,
                     result.get("answer"), ref_payload, result["status"], result.get("payment_reason"), result.get("error_code"),
                     result.get("error_type"), mask_sensitive(result.get("error_message"), self._secrets) if result.get("error_message") is not None else None,
                     result.get("answer_source", "none"), result.get("qa_id"), result.get("cache_ref_request_uuid"),

@@ -12,6 +12,17 @@ PRONOUNS = {
     "тот", "та", "те", "там", "туда", "здесь", "тут", "аналогично",
 }
 PAIRS = {("такой", "же"), ("то", "же"), ("тот", "же")}
+STOPWORDS = {
+    "а", "и", "но", "или", "да", "не", "ни", "что", "как", "где", "когда", "сколько", "скольки",
+    "какой", "какая", "какое", "какие", "каков", "какова", "каково", "ли", "это", "этот", "эта",
+    "в", "во", "на", "по", "для", "от", "до", "из", "к", "ко", "с", "со", "у", "о", "об", "при",
+    "за", "над", "под", "без", "про", "между", "же", "бы", "то", "еще", "ещё", "тогда", "также",
+    "нужно", "надо", "следует", "можно", "нельзя", "после", "перед", "во", "если", "либо",
+}
+_OPERATION_PREFIXES = (
+    "выполн", "провер", "промы", "смаз", "замен", "осмотр", "прогре", "контрол",
+    "слить", "долить", "очист", "делать", "сдела",
+)
 
 
 def needs_history(text: str, history: list | None, settings=None) -> tuple[bool, int | None]:
@@ -25,9 +36,31 @@ def needs_history(text: str, history: list | None, settings=None) -> tuple[bool,
     for i in range(len(tokens) - 1):
         if (tokens[i], tokens[i + 1]) in PAIRS:
             return True, 3
-    if not _has_subject_term(text, settings):
+    if not _has_subject_term(text, settings) and _is_elliptical(tokens, settings):
         return True, 4
     return False, 5
+
+
+def _short_token_limit(settings) -> int:
+    if settings is None:
+        return 4
+    return int(getattr(settings, "HISTORY_GATE_SHORT_TOKENS", 4))
+
+
+def _significant_tokens(tokens: list[str]) -> list[str]:
+    return [token for token in tokens if token not in STOPWORDS and token not in PRONOUNS and len(token) > 1]
+
+
+def _is_elliptical(tokens: list[str], settings=None) -> bool:
+    significant = _significant_tokens(tokens)
+    if len(significant) <= _short_token_limit(settings):
+        return True
+    has_operation = any(token.startswith(prefix) for token in significant for prefix in _OPERATION_PREFIXES)
+    has_noun = any(
+        len(token) >= 5 and not any(token.startswith(prefix) for prefix in _OPERATION_PREFIXES)
+        for token in significant
+    )
+    return not has_noun and not has_operation
 
 
 def _has_subject_term(text: str, settings=None) -> bool:

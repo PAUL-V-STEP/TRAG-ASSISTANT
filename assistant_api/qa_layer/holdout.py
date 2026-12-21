@@ -8,6 +8,7 @@ from pathlib import Path
 
 import yaml
 
+from assistant_api.normalization.topic_guard import topic_changed
 from assistant_api.qa_layer.loader import fact_norm
 
 HOLDOUT_SIZE = 50
@@ -33,6 +34,7 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
     decision_ok = 0
     factual_ok = 0
     false_direct = 0
+    topic_changed_count = 0
     for case in cases:
         case_id = str(case["id"])
         result = by_id.get(case_id)
@@ -62,11 +64,16 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
         decision_ok += int(decision_correct)
         factual_ok += int(factual_correct)
         false_direct += int(is_false_direct)
+        standalone = (result or {}).get("standalone")
+        changed = bool(standalone) and topic_changed(str(case.get("question") or ""), str(standalone))
+        if changed:
+            topic_changed_count += 1
         details.append({
             "id": case_id,
             "decision_correct": decision_correct,
             "factual_correct": factual_correct,
             "false_direct": is_false_direct,
+            "topic_changed": changed,
             "completed": completed,
         })
     passed = decision_ok >= MIN_CORRECT and factual_ok >= MIN_CORRECT and false_direct == 0
@@ -76,8 +83,10 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
         "decision_correct": decision_ok,
         "factual_correct": factual_ok,
         "false_direct": false_direct,
+        "topic_changed": topic_changed_count,
         "total": HOLDOUT_SIZE,
         "passed": passed,
+        "memory_isolation": "per_item",
         "details": details,
     }
 
@@ -91,7 +100,9 @@ def write_holdout_report(report: dict, path: Path, *, source: str) -> None:
         f"- decision_accuracy: {report['decision_accuracy']:.2%} ({report['decision_correct']}/50)",
         f"- factual_answer_accuracy: {report['factual_answer_accuracy']:.2%} ({report['factual_correct']}/50)",
         f"- Ложных direct: {report['false_direct']}",
+        f"- Смен темы: {report.get('topic_changed', 0)}",
         f"- Gate: {'пройден' if report['passed'] else 'не пройден'}",
+        f"- memory_isolation={report.get('memory_isolation', 'per_item')}",
         "",
         "Пороги заранее зафиксированы: не менее 43/50 по каждой метрике и 0 ложных direct.",
         "Holdout не использовался для настройки paraphrases, rerank или порогов.",

@@ -370,6 +370,7 @@ def write_report(
         f"Версия RAGAS: `{ragas.__version__}`",
         f"index_version: `{pipeline.index_version}`",
         f"Запуск eval: `{run_id}`",
+        "memory_isolation=per_item",
         "Набор: `EVALUATION_CASES` в `assistant_api/evaluate_ragas.py` (5 эталонных вопросов по исходнику ТО).",
         "",
         f"**Faithfulness: {avg_f:.4f}**  ",

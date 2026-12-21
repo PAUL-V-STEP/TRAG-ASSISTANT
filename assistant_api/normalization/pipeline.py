@@ -15,6 +15,7 @@ from assistant_api.normalization.input_fix import fix_input, is_confirm_reply
 from assistant_api.normalization.schema import DialogState, Entities, InputFix, NormalizedQuery
 from assistant_api.normalization.state import topic_switch_by_slots, update_state
 from assistant_api.normalization.text_clean import clean_text
+from assistant_api.normalization.topic_guard import topic_changed
 from assistant_api.normalization.validator import validate_rewrite
 from assistant_api.settings import get_settings
 
@@ -125,7 +126,7 @@ def normalize_query(
         else:
             data = res.data
             nq.standalone = data.get("standalone") or ifx.text
-            nq.depends_on_history = bool(data.get("depends_on_history", True))
+            nq.depends_on_history = gate
             nq.needs_clarification = bool(data.get("needs_clarification"))
             nq.clarification_question = data.get("clarification_question")
             if nq.needs_clarification:
@@ -137,9 +138,12 @@ def normalize_query(
                 " ".join(t["content"] for t in hist),
                 settings,
             )
+            if ok and topic_changed(ifx.text, nq.standalone, settings):
+                ok = False
+                reason = "topic_changed"
             if (
                 ok
-                and nq.depends_on_history
+                and gate
                 and not nq.needs_clarification
                 and not standalone_is_self_contained(nq.standalone, hist, settings)
             ):
@@ -203,14 +207,49 @@ def normalize_query(
 
 
 def _apply_fallback(nq, original: str, history: list[dict], state, reason: str, settings) -> None:
-    data = fallback_contextualize(original, history, state, settings)
-    nq.standalone = data["standalone"]
-    nq.rewrite_source = "fallback"
     nq.fallback_reason = reason
-    nq.depends_on_history = True
-    nq.needs_clarification = bool(data.get("needs_clarification"))
-    nq.clarification_question = data.get("clarification_question")
-    nq.clarification_kind = "reference" if nq.needs_clarification else None
+    nq.depends_on_history = bool(nq.history_gate)
+    independent, _ = needs_history(original, history, settings)
+    independent = not independent
+    if independent:
+        nq.standalone = original
+        nq.rewrite_source = "raw"
+        nq.depends_on_history = False
+        nq.needs_clarification = False
+        nq.clarification_question = None
+        nq.clarification_kind = None
+        nq.topic_guard = "raw_used"
+        nq.topic_switch = False
+        nq.topic_switch_source = "none"
+        return
+    data = fallback_contextualize(original, history, state, settings)
+    if data.get("needs_clarification"):
+        nq.standalone = data["standalone"]
+        nq.rewrite_source = "fallback"
+        nq.needs_clarification = True
+        nq.clarification_question = data.get("clarification_question")
+        nq.clarification_kind = "reference"
+        nq.topic_guard = "clarification"
+        nq.topic_switch = False
+        nq.topic_switch_source = "none"
+        return
+    standalone = data["standalone"]
+    if topic_changed(original, standalone, settings, fallback=True):
+        nq.standalone = original
+        nq.rewrite_source = "fallback"
+        nq.needs_clarification = True
+        nq.clarification_question = "Уточните, о каком объекте идёт речь."
+        nq.clarification_kind = "reference"
+        nq.topic_guard = "clarification"
+        nq.topic_switch = False
+        nq.topic_switch_source = "none"
+        return
+    nq.standalone = standalone
+    nq.rewrite_source = "fallback"
+    nq.needs_clarification = False
+    nq.clarification_question = None
+    nq.clarification_kind = None
+    nq.topic_guard = "fallback_limited"
     nq.topic_switch = False
     nq.topic_switch_source = "none"
 

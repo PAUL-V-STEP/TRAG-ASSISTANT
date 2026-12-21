@@ -100,10 +100,10 @@ def test_synthetic_v1_migration_preserves_requests_ledger_and_aggregates(stage3_
     log = RequestLog(settings, clock=fixed_clock)
     log.recover(empty_index_registry)
     with sqlite3.connect(path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 5
         request_columns = {row[1] for row in conn.execute("PRAGMA table_info(requests)")}
         assert {
-            "rewrite_source", "fallback_reason", "depends_on_history", "ref_notices",
+            "rewrite_source", "fallback_reason", "depends_on_history", "topic_guard", "ref_notices",
             "context_units_count", "context_chars",
         } <= request_columns
         assert conn.execute("SELECT status FROM requests WHERE request_uuid='old-request'").fetchone()[0] == "abandoned"

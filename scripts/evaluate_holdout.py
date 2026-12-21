@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from assistant_api.context import RequestContext
+from assistant_api.normalization.history import DialogMemory
 from assistant_api.process_lock import ProcessLock
 from assistant_api.qa_layer.holdout import evaluate_holdout, load_holdout, write_holdout_report
 from assistant_api.rag_pipeline import RAGPipeline
@@ -32,12 +34,19 @@ def main() -> int:
                 result = pipeline.query(
                     case["question"],
                     use_cache=False,
-                    source="eval",
-                    session_id=f"holdout:{case['id']}",
+                    context=RequestContext(
+                        request_no=len(results) + 1,
+                        session_id=f"holdout:{case['id']}",
+                        source="eval",
+                        memory=DialogMemory(settings),
+                    ),
                 )
             except Exception as exc:
                 result = {"status": "error", "error_code": "TRAG-901", "error_type": type(exc).__name__}
             result["id"] = case["id"]
+            normalized = result.get("normalized")
+            if normalized is not None:
+                result["standalone"] = getattr(normalized, "standalone", None)
             results.append(result)
     report = evaluate_holdout(cases, results)
     output = Path(args.output)

@@ -126,6 +126,8 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("NORMALIZER_TIMEOUT_S", "float", 6.0, min_v=1, max_v=30),
     FieldSpec("NORMALIZER_VERSION", "str", "3"),
     FieldSpec("HISTORY_TURNS", "int", 3, min_v=0, max_v=10),
+    FieldSpec("SESSION_MEMORY_MAX", "int", 1000, min_v=1, max_v=100000),
+    FieldSpec("HISTORY_GATE_SHORT_TOKENS", "int", 4, min_v=1, max_v=20),
     FieldSpec("HISTORY_ANSWER_MAX_CHARS", "int", 500, min_v=100, max_v=5000),
     FieldSpec("REWRITE_MAX_RATIO", "float", 4.0, min_v=1, max_v=10),
     FieldSpec("FUZZY_CUTOFF", "int", 88, min_v=50, max_v=100),
