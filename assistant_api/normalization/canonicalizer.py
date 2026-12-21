@@ -32,27 +32,39 @@ NUMBER_UNIT = re.compile(
 )
 
 
+class MorphAnalyzerUnavailable(RuntimeError):
+    """pymorphy3 обязателен: без него запуск и лемматизация запрещены."""
+
+
 @lru_cache(maxsize=1)
 def _morph():
     try:
         import pymorphy3
-
+    except ImportError as exc:
+        raise MorphAnalyzerUnavailable(
+            "Для запуска нужен pymorphy3. Установите зависимости из requirements.lock."
+        ) from exc
+    try:
         return pymorphy3.MorphAnalyzer()
-    except Exception:
-        return None
+    except Exception as exc:
+        raise MorphAnalyzerUnavailable(
+            "pymorphy3 установлен, но морфологический анализатор не запустился."
+        ) from exc
+
+
+def require_morph():
+    """Проверяет pymorphy3 при старте процесса. Отсутствие пакета — ошибка."""
+    return _morph()
 
 
 @lru_cache(maxsize=4096)
 def lemmatize_token(token: str) -> str:
     morph = _morph()
     t = fold_yo(token).lower()
-    if not morph:
+    parsed = morph.parse(t)
+    if not parsed:
         return t
-    try:
-        p = morph.parse(t)[0]
-        return fold_yo(p.normal_form)
-    except Exception:
-        return t
+    return fold_yo(parsed[0].normal_form)
 
 
 def canonicalize(

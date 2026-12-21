@@ -1,10 +1,10 @@
 # Holdout Q-A
 
 - Источник: `C:\Users\PVSte\cli-practice\TRAG-ASSISTANT\assistant_api\data\qa\qa_holdout.yaml`
-- Дата UTC: 2026-12-21T11:45:44.678653+00:00
+- Дата UTC: 2026-12-21T14:09:06.029110+00:00
 - decision_accuracy: 38.00% (19/50); не gate
 - factual_answer_accuracy: 84.00% (42/50)
-- Ложных direct: 1
+- Ложных direct: 0
 - Смен темы: 0
 - Gate: не пройден
 - memory_isolation=per_item
@@ -34,13 +34,13 @@ Holdout не использовался для настройки paraphrases, r
 - `h024`: {"id": "h024", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
 - `h025`: {"id": "h025", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
 - `h026`: {"id": "h026", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
+- `h027`: {"id": "h027", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
 - `h029`: {"id": "h029", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
 - `h030`: {"id": "h030", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
-- `h031`: {"id": "h031", "decision_correct": false, "factual_correct": false, "false_direct": false, "topic_changed": false, "completed": true}
+- `h031`: {"id": "h031", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
 - `h032`: {"id": "h032", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
 - `h033`: {"id": "h033", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
-- `h034`: {"id": "h034", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
+- `h034`: {"id": "h034", "decision_correct": false, "factual_correct": false, "false_direct": false, "topic_changed": false, "completed": true}
 - `h035`: {"id": "h035", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
 - `h036`: {"id": "h036", "decision_correct": false, "factual_correct": true, "false_direct": false, "topic_changed": false, "completed": true}
-- `h039`: {"id": "h039", "decision_correct": false, "factual_correct": true, "false_direct": true, "topic_changed": false, "completed": true}
 - `h040`: {"id": "h040", "decision_correct": false, "factual_correct": false, "false_direct": false, "topic_changed": false, "completed": true}

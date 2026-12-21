@@ -73,6 +73,9 @@ class RAGPipeline:
         llm_client: ProxyAPIClient | None = None,
     ):
         self.settings = settings or get_settings()
+        from assistant_api.normalization.canonicalizer import require_morph
+
+        require_morph()
         if self.settings.source_of("RETRIEVER_TOP_K") != "default":
             logger.warning("RETRIEVER_TOP_K устарел; используется CONTEXT_UNITS_K")
         self.model = self.settings.LLM_MODEL or model

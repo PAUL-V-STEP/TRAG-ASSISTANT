@@ -13,10 +13,10 @@
     {
       "id": "h2-01",
       "decision_correct": false,
-      "factual_correct": true,
+      "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.3054829239845276,
+      "expected_d": 0.30548107624053955,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -82,10 +82,10 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.26971435546875,
+      "expected_d": 0.2696363925933838,
       "expected_reason": null,
       "completed": true,
-      "qa_reason": "above_hybrid"
+      "qa_reason": "no_candidates"
     },
     {
       "id": "h2-12",
@@ -104,7 +104,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.3803475499153137,
+      "expected_d": 0.38039278984069824,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -118,7 +118,7 @@
       "expected_d": 0.4470402002334595,
       "expected_reason": null,
       "completed": true,
-      "qa_reason": "above_hybrid"
+      "qa_reason": "no_candidates"
     },
     {
       "id": "h2-15",
@@ -148,7 +148,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.3486554026603699,
+      "expected_d": 0.34868061542510986,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -159,7 +159,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.37446367740631104,
+      "expected_d": 0.37435412406921387,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -167,10 +167,10 @@
     {
       "id": "h2-24",
       "decision_correct": false,
-      "factual_correct": false,
+      "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.2516965866088867,
+      "expected_d": 0.251725971698761,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "confirm_other"
@@ -181,7 +181,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.36216312646865845,
+      "expected_d": 0.36214494705200195,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -203,7 +203,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.45675039291381836,
+      "expected_d": 0.45669233798980713,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -214,7 +214,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.44490957260131836,
+      "expected_d": 0.4449446201324463,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -269,7 +269,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.38277971744537354,
+      "expected_d": 0.38276195526123047,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -300,13 +300,13 @@
   "confirmed_direct_in_band": 7,
   "direct_in_band": 13,
   "confirm_outcomes": {
-    "above_hybrid": 32,
+    "above_hybrid": 30,
     "confirmed": 7,
     "slot_extra": 6,
+    "no_candidates": 2,
     "confirm_other": 2,
     "intent_mismatch": 1,
-    "confirm_reject": 1,
-    "confirm_scope": 1
+    "confirm_reject": 2
   },
   "factual_semantic": null,
   "passed": false,
@@ -315,10 +315,10 @@
     {
       "id": "h2-01",
       "decision_correct": false,
-      "factual_correct": true,
+      "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.3054829239845276,
+      "expected_d": 0.30548107624053955,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -329,7 +329,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": true,
-      "expected_d": 0.24891245365142822,
+      "expected_d": 0.2487856149673462,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "confirmed"
@@ -351,7 +351,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": true,
-      "expected_d": 0.18526428937911987,
+      "expected_d": 0.1852802038192749,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "slot_extra"
@@ -417,7 +417,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": true,
-      "expected_d": 0.2318241000175476,
+      "expected_d": 0.23174238204956055,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "slot_extra"
@@ -428,10 +428,10 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.26971435546875,
+      "expected_d": 0.2696363925933838,
       "expected_reason": null,
       "completed": true,
-      "qa_reason": "above_hybrid"
+      "qa_reason": "no_candidates"
     },
     {
       "id": "h2-12",
@@ -450,7 +450,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.3803475499153137,
+      "expected_d": 0.38039278984069824,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -464,7 +464,7 @@
       "expected_d": 0.4470402002334595,
       "expected_reason": null,
       "completed": true,
-      "qa_reason": "above_hybrid"
+      "qa_reason": "no_candidates"
     },
     {
       "id": "h2-15",
@@ -494,7 +494,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": true,
-      "expected_d": 0.20818227529525757,
+      "expected_d": 0.20724385976791382,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "confirmed"
@@ -527,7 +527,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.3486554026603699,
+      "expected_d": 0.34868061542510986,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -538,7 +538,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.37446367740631104,
+      "expected_d": 0.37435412406921387,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -549,7 +549,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": true,
-      "expected_d": 0.1251004934310913,
+      "expected_d": 0.12510013580322266,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "confirmed"
@@ -568,10 +568,10 @@
     {
       "id": "h2-24",
       "decision_correct": false,
-      "factual_correct": false,
+      "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.2516965866088867,
+      "expected_d": 0.251725971698761,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "confirm_other"
@@ -582,7 +582,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.36216312646865845,
+      "expected_d": 0.36214494705200195,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -593,7 +593,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": true,
-      "expected_d": 0.1663547158241272,
+      "expected_d": 0.1664334535598755,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "slot_extra"
@@ -615,7 +615,7 @@
       "factual_correct": false,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.45675039291381836,
+      "expected_d": 0.45669233798980713,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -648,7 +648,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.44490957260131836,
+      "expected_d": 0.4449446201324463,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -684,7 +684,7 @@
       "expected_d": 0.17700016498565674,
       "expected_reason": null,
       "completed": true,
-      "qa_reason": "confirm_scope"
+      "qa_reason": "confirm_reject"
     },
     {
       "id": "h2-35",
@@ -714,7 +714,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": false,
-      "expected_d": 0.38277971744537354,
+      "expected_d": 0.38276195526123047,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "above_hybrid"
@@ -747,7 +747,7 @@
       "factual_correct": true,
       "false_direct": false,
       "in_band": true,
-      "expected_d": 0.17576348781585693,
+      "expected_d": 0.17567676305770874,
       "expected_reason": null,
       "completed": true,
       "qa_reason": "slot_extra"

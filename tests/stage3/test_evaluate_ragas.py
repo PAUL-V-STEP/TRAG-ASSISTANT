@@ -8,6 +8,7 @@ from assistant_api.errors import EvaluationIncompleteError
 from assistant_api.evaluate_ragas import (
     EVALUATION_CASES,
     JudgeUsageCollector,
+    _matches_expected_section,
     build_openai_judge,
     run_evaluation,
     validated_metrics,
@@ -179,6 +180,29 @@ def test_ragas_receives_explicit_judge_and_embeddings_and_complete_report(tmp_pa
     assert "openai-test-key" not in report
     assert "малая выборка" in report
     assert "не является независимой" in report
+
+
+REAL_SECTION_PATH = (
+    "Автолифт АЛ 3У-М6 › 4. Техническое обслуживание › "
+    "4.3. Виды и периодичность технического обслуживания › "
+    "4.3.1. Перечень видов технического обслуживания"
+)
+
+
+def test_expected_section_matches_real_index_path_with_trailing_period():
+    document = {
+        "section_id": "fcd9c0f74368",
+        "metadata": {"section_path": REAL_SECTION_PATH},
+    }
+    assert _matches_expected_section(document, "4.3.1")
+    assert not _matches_expected_section(document, "4.3.2")
+    neighbor = {
+        "section_id": "aaaaaaaaaaaa",
+        "metadata": {
+            "section_path": "Автолифт АЛ 3У-М6 › 4. Техническое обслуживание › 4.3.10. Соседний раздел"
+        },
+    }
+    assert not _matches_expected_section(neighbor, "4.3.1")
 
 
 def test_nan_infinite_or_missing_metric_means_incomplete(tmp_path):

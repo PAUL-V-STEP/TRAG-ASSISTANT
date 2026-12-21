@@ -1,25 +1,28 @@
 # Q-A качество TRAG — gpt-6-luna
 
-Дата UTC: 2026-12-21T11:32:15.890812+00:00
+Дата UTC: 2026-12-21T14:02:19.071025+00:00
 Модель: `openai/gpt-6-luna`, reasoning_effort=`none`
 index_version: `a7a044118a60`
-Запуск: `af6e1781-24d8-43bb-8613-2f888bac8a3f`
+Запуск: `06da0db6-0eae-4aee-bb5b-f5cd2a25a74b`
 memory_isolation=per_item
 
-**Пройдено: 93 / 94**
-**Порог 87/94: пройден**
-Доля direct среди match: 60.00%
-Ошибок contrast: 0; ошибок no_match: 0
+**Пройдено: 90 / 94**
+**Порог 87/94: не пройден**
+Доля direct среди match: 52.00%
+Ошибок contrast: 1; ошибок no_match: 0
 
 QA_HYBRID_NUMBER_CHECK: `true`
-Доля no_context/decision=none: 0.18085106382978725
-Среднее время запроса, мс: 1332.0321606303703
-Средняя фактическая/расчётная стоимость запроса, ₽: 0.015741489361702127
-Средняя сумма по бюджетному ledger, ₽: 0.015741489361702127
-Платных вызовов: 144; unknown стоимости: 0
+Доля no_context/decision=none: 0.20212765957446807
+Среднее время запроса, мс: 1187.0013446859184
+Средняя фактическая/расчётная стоимость запроса, ₽: 0.014531914893617022
+Средняя сумма по бюджетному ledger, ₽: 0.014531914893617022
+Платных вызовов: 139; unknown стоимости: 0
 
 ## Непройденные тесты
 
+- `t004`: decision=hybrid, got=qa025, reason=confirm_switch
+- `t014`: decision=none, got=None, reason=above_hybrid
+- `c08b`: decision=hybrid, got=qa015, reason=slot_extra
 - `dg3`: decision=none, got=None, reason=above_hybrid
 
 Порог 87/94 — учебный критерий приёмки ТЗ 1.3.2.

@@ -125,6 +125,10 @@ def fix_input(
     morph=None,
 ) -> InputFix:
     settings = settings or get_settings()
+    if morph is None:
+        from assistant_api.normalization.canonicalizer import require_morph
+
+        morph = require_morph()
     if not settings.INPUT_FIX_ENABLED:
         cleaned = clean_text(text)
         return InputFix(action="none", text=cleaned)

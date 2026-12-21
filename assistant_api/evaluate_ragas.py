@@ -135,8 +135,9 @@ def _matches_expected_section(document: Mapping[str, Any], prefix: str) -> bool:
         metadata.get("section_id"),
         metadata.get("section_path"),
     )
-    # Границы исключают ложное совпадение, например 4.3.1 с 4.3.10.
-    pattern = re.compile(rf"(?<![\d.]){re.escape(prefix)}(?![\d.])")
+    # Заголовок в индексе имеет вид «4.3.1. Перечень…»: точка после номера
+    # входит в путь. 4.3.1 не должен совпасть с 4.3.10 или 4.3.1.2.
+    pattern = re.compile(rf"(?<![\d.]){re.escape(prefix)}(?!\d)(?!\.\d)")
     return any(pattern.search(str(value or "")) for value in values)
 
 
