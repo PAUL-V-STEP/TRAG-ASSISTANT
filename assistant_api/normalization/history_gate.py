@@ -47,4 +47,8 @@ def _has_subject_term(text: str, settings=None) -> bool:
                 fl = lemmatize_token(f)
                 if f in toks or f.replace("-", "") in toks or fl in lemmas:
                     return True
+                # Без внешнего морфологического анализатора учитываем
+                # словоформы с суффиксом: «автолифта» → «автолифт».
+                if len(f) >= 5 and any(t.startswith(f) for t in toks):
+                    return True
     return False

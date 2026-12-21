@@ -21,6 +21,7 @@ STOP = {
     "а", "но", "или", "ли", "же", "бы", "как", "что", "какой", "какая", "какие", "какое",
     "каков", "какова", "этот", "эта", "это", "при", "без", "над", "под", "после", "перед",
     "автолифт", "ал", "3у-м6", "ал-3у-м6",
+    "сколько", "часах", "часов", "минут", "занимает", "займет",
 }
 
 ABBR_EXACT = {"ео", "со", "то-1", "ком", "акб", "гост"}
@@ -165,17 +166,27 @@ def canonicalize(
     neg_flag = "neg" if neg else "-"
 
     residual_parts = []
-    if not (ent.operation or ent.part or ent.parameter):
-        for i, lemma in enumerate(lemmas):
-            if used[i]:
-                continue
-            if lemma in STOP or lemma.isdigit() or len(lemma) < 3:
-                continue
-            residual_parts.append(lemma)
-        # topic (ТО, …) не заполняет слоты, но должен различать «что такое ТО?» и «что такое АЛ?»
-        for term in found:
-            if term.type == "topic":
-                residual_parts.append(fold_yo(term.canonical).lower())
+    covered_roots = set()
+    for term in found:
+        if term.type not in {"level", "topic", "parameter", "condition", "product", "node"}:
+            continue
+        for form in all_surface_forms(term):
+            for token in tokenize(form):
+                lemma = lemmatize_token(token)
+                if len(lemma) >= 5:
+                    covered_roots.add(lemma[:5])
+    for i, lemma in enumerate(lemmas):
+        if used[i]:
+            continue
+        if lemma in STOP or lemma.isdigit() or len(lemma) < 3:
+            continue
+        if len(lemma) >= 5 and lemma[:5] in covered_roots:
+            continue
+        residual_parts.append(lemma)
+    # Topic сохраняет различие даже при заполненных operation/part/parameter.
+    for term in found:
+        if term.type == "topic":
+            residual_parts.append(fold_yo(term.canonical).lower())
     residual = ",".join(sorted(set(residual_parts))) if residual_parts else "-"
 
     period = ent.period or "-"

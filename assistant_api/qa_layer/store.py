@@ -9,6 +9,9 @@ import chromadb
 
 from assistant_api.normalization.canonicalizer import canonicalize
 from assistant_api.qa_layer.loader import load_qa_base
+from assistant_api.qa_layer.document import DocumentParts
+from assistant_api.qa_layer.review import verified_state
+from assistant_api.kb import load_kb_text
 
 
 def record_hash(rec: dict) -> str:
@@ -56,7 +59,7 @@ class QAStore:
         added = updated = 0
         docs, ids, embs, metas = [], [], [], []
         for rec in records:
-            if rec.get("status") == "disabled":
+            if rec.get("status") in {"disabled", "invalid"}:
                 continue
             rh = record_hash(rec)
             texts = [rec["question"], *(rec.get("paraphrases") or [])]
@@ -121,6 +124,15 @@ class QAStore:
             "hashes": {r["id"]: record_hash(r) for r in records},
             "out_of_corpus_units": ["МПа", "Н·м"],
         }
+        document = DocumentParts.parse(load_kb_text(self.settings)[0])
+        states = [verified_state(record, document) for record in records]
+        base_path = self.settings.resolve_path("QA_BASE_FILE")
+        manifest["verified_count"] = states.count("verified")
+        manifest["stale_count"] = states.count("stale_record") + states.count("stale_sections")
+        manifest["disabled_count"] = states.count("disabled")
+        manifest["invalid_count"] = states.count("invalid")
+        manifest["unverified_count"] = len(states) - manifest["verified_count"] - manifest["disabled_count"] - manifest["invalid_count"]
+        manifest["qa_base_sha256"] = hashlib.sha256(base_path.read_bytes()).hexdigest()
         mpath = self.settings.resolve_path("QA_MANIFEST_FILE")
         mpath.parent.mkdir(parents=True, exist_ok=True)
         mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

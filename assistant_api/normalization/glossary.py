@@ -161,7 +161,7 @@ def all_surface_forms(term: GlossaryTerm) -> list[str]:
 
 
 def subject_terms(terms: list[GlossaryTerm]) -> list[GlossaryTerm]:
-    return [t for t in terms if t.type in {"node", "level", "operation", "part", "topic"}]
+    return [t for t in terms if t.type in {"node", "level", "operation", "part", "topic", "product"}]
 
 
 def parse_kb_glossary(kb_text: str) -> list[GlossaryTerm]:

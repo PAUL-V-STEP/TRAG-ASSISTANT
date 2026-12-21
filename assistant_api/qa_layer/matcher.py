@@ -3,8 +3,9 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Optional
 
+from assistant_api.normalization.canonicalizer import lemmatize_token
 from assistant_api.normalization.schema import NormalizedQuery
 from assistant_api.normalization.text_clean import fold_yo, tokenize
 
@@ -19,6 +20,7 @@ class QADecision:
     reason: Optional[str] = None
     candidates: list[dict] = field(default_factory=list)
     skipped: bool = False
+    verified_state: Optional[str] = None
 
 
 def stop_rules(text: str, out_of_corpus_units: list[str]) -> Optional[str]:
@@ -47,6 +49,32 @@ def _overlap(query: str, rec: dict) -> float:
     return best
 
 
+def _lemma_overlap(query: str, rec: dict) -> float:
+    q = {lemmatize_token(t) for t in tokenize(query or "")}
+    if not q:
+        return 0.0
+    best = 0.0
+    for text in [rec.get("question") or "", *(rec.get("paraphrases") or [])]:
+        s = {lemmatize_token(t) for t in tokenize(text)}
+        if s:
+            best = max(best, len(q & s) / len(q | s))
+    return best
+
+
+def _lexical_score(nq: NormalizedQuery, rec: dict) -> float:
+    """Леммы плюс различающие operation/part/condition, в диапазоне 0..1."""
+    overlap = _lemma_overlap(nq.standalone or nq.raw, rec)
+    comparisons = []
+    for slot in ("operation", "part", "condition"):
+        expected = getattr(nq.entities, slot)
+        if expected:
+            comparisons.append(rec.get(slot) == expected)
+    if not comparisons:
+        return overlap
+    slot_match = sum(comparisons) / len(comparisons)
+    return min(1.0, 0.8 * overlap + 0.2 * slot_match)
+
+
 def slots_ok(nq: NormalizedQuery, rec: dict) -> tuple[bool, str]:
     e = nq.entities
     if e.maintenance_level and rec.get("maintenance_level") and e.maintenance_level != rec.get("maintenance_level"):
@@ -64,6 +92,14 @@ def slots_ok(nq: NormalizedQuery, rec: dict) -> tuple[bool, str]:
     return True, "ok"
 
 
+def _minmax(values: list[float]) -> list[float]:
+    lo = min(values)
+    hi = max(values)
+    if hi == lo:
+        return [0.0] * len(values)
+    return [(x - lo) / (hi - lo) for x in values]
+
+
 def decide(
     nq: NormalizedQuery,
     records: list[dict],
@@ -76,76 +112,142 @@ def decide(
         reason = stop_rules(nq.standalone or nq.raw, out_units or [])
         if reason:
             return QADecision(decision="none", reason=reason)
-    by_id = {r["id"]: r for r in records if r.get("status") != "disabled"}
-    cands = []
-    for rec in by_id.values():
-        ok, why = slots_ok(nq, rec)
-        d = distances.get(rec["id"])
-        if nq.canonical and rec.get("_canonical") == nq.canonical and ok:
-            d = 0.0
-        if d is None:
-            continue
-        overlap = _overlap(nq.standalone or nq.raw, rec)
-        if not ok:
-            cands.append(
+
+    # 1.2: vector hits агрегируются до уникальных записей и ограничиваются пулом.
+    by_id = {r["id"]: r for r in records if r.get("status") not in {"disabled", "invalid"}}
+    ranked = sorted(
+        ((distances[rid], rid) for rid in by_id if distances.get(rid) is not None),
+        key=lambda item: (item[0], item[1]),
+    )
+    candidate_k = getattr(settings, "QA_CANDIDATE_K", 20)
+    pool = []
+    for raw_distance, rid in ranked[:candidate_k]:
+        pool.append({"record": by_id[rid], "raw_distance": raw_distance, "d_eff": raw_distance})
+
+    # 1.3: только действительно уникальный canonical получает d_eff=0.
+    canonical_ids = [
+        rid for rid, rec in by_id.items() if nq.canonical and rec.get("_canonical") == nq.canonical
+    ]
+    canonical_unique_id = canonical_ids[0] if len(canonical_ids) == 1 else None
+    if canonical_unique_id:
+        existing = next((c for c in pool if c["record"]["id"] == canonical_unique_id), None)
+        if existing is None:
+            pool.append(
                 {
-                    "qa_id": rec["id"],
-                    "d": d,
-                    "slots_ok": False,
-                    "fail": why,
-                    "group": rec.get("answer_group") or rec["id"],
-                    "overlap": overlap,
+                    "record": by_id[canonical_unique_id],
+                    "raw_distance": distances.get(canonical_unique_id),
+                    "d_eff": 0.0,
                 }
             )
-            continue
-        cands.append(
-            {
-                "qa_id": rec["id"],
-                "d": d,
-                "slots_ok": True,
-                "group": rec.get("answer_group") or rec["id"],
-                "overlap": overlap,
-            }
-        )
-    ok_cands = [c for c in cands if c["slots_ok"]]
-    ok_cands.sort(key=lambda x: (x["d"], -x["overlap"]))
-    if not ok_cands:
-        return QADecision(decision="none", reason="no_candidates", candidates=cands)
-    best = ok_cands[0]
-    others = [c for c in ok_cands if c["group"] != best["group"]]
-    margin = (others[0]["d"] - best["d"]) if others else math.inf
-    rec = by_id[best["qa_id"]]
-    d1 = best["d"]
-    verified = rec.get("verified_by") not in (None, "draft-ai") or ignore_verified or not settings.QA_REQUIRE_VERIFIED
+        else:
+            existing["d_eff"] = 0.0
+
+    # 1.4: конфликтующие slots удаляются до rerank.
+    pool = [c for c in pool if slots_ok(nq, c["record"])[0]]
+    if not pool:
+        return QADecision(decision="none", reason="no_candidates")
+
+    # 1.5: lexical/embedding rerank.
+    emb_norm = _minmax([1.0 - c["d_eff"] for c in pool])
+    lex_norm = _minmax([_lexical_score(nq, c["record"]) for c in pool])
+    lexical_weight = getattr(settings, "QA_LEXICAL_WEIGHT", 0.3)
+    embedding_weight = 1.0 - lexical_weight
+    for i, candidate in enumerate(pool):
+        candidate["emb_score"] = 1.0 - candidate["d_eff"]
+        candidate["lex_score"] = _lexical_score(nq, candidate["record"])
+        candidate["emb_norm"] = emb_norm[i]
+        candidate["lex_norm"] = lex_norm[i]
+        candidate["combined_score"] = embedding_weight * emb_norm[i] + lexical_weight * lex_norm[i]
+    pool.sort(key=lambda c: (-c["combined_score"], c["d_eff"], c["record"]["id"]))
+
+    # 1.6: победитель и margin по d_eff между answer groups.
+    best = pool[0]
+    best_group = best["record"].get("answer_group") or best["record"]["id"]
+    other_distances = [
+        c["d_eff"] for c in pool if (c["record"].get("answer_group") or c["record"]["id"]) != best_group
+    ]
+    margin = min(other_distances) - best["d_eff"] if other_distances else math.inf
+    rec = best["record"]
+    d1 = best["d_eff"]
+
+    review_state = rec.get("_verified_state") or "draft"
+    verification_override = ignore_verified or not settings.QA_REQUIRE_VERIFIED
+    verified = (review_state == "verified") or verification_override
     intent_ok = rec.get("intent") == nq.intent
-    # numbers in query
     nums_block_direct = False
     blob = " ".join([rec.get("question", ""), " ".join(rec.get("paraphrases") or []), rec.get("answer", "")])
     for n in nq.entities.numbers:
         if n.split()[0] not in blob and n not in blob:
             nums_block_direct = True
+
+    # 1.7: исходные пороги и базовые ограничения direct сохраняются.
     decision = "none"
     reason = "above_hybrid"
     if d1 <= settings.QA_DIRECT_MAX_DISTANCE and margin >= settings.QA_MIN_MARGIN and intent_ok and verified and not nums_block_direct:
         decision = "direct"
         reason = "within_direct"
     elif d1 <= settings.QA_HYBRID_MAX_DISTANCE:
-        decision = "hybrid"
-        reason = "within_hybrid" if (verified or not settings.QA_REQUIRE_VERIFIED) else "draft-ai"
-        if not intent_ok:
-            reason = "intent_mismatch"
-        if nums_block_direct:
-            reason = "query_number"
-    mode = settings.QA_MODE
-    if mode == "hybrid_only" and decision == "direct":
+        if review_state in {"stale_record", "stale_sections"} and not verification_override:
+            decision = "none"
+            reason = review_state
+        elif not verified and settings.QA_REQUIRE_VERIFIED and getattr(settings, "QA_HYBRID_DRAFT_MODE", "exclude") == "exclude":
+            decision = "none"
+            reason = "draft_excluded"
+        else:
+            decision = "hybrid"
+            reason = "within_hybrid" if (verified or not settings.QA_REQUIRE_VERIFIED) else "draft-ai"
+            if not intent_ok:
+                reason = "intent_mismatch"
+            if nums_block_direct:
+                reason = "query_number"
+            elif margin < 0:
+                reason = "rerank_inversion"
+    if settings.QA_MODE == "hybrid_only" and decision == "direct":
         decision = "hybrid"
         reason = "hybrid_only"
+
+    # 1.8: в отчёт попадают кандидаты после rerank, а не исходный nearest-порядок.
+    vector_ranks = {
+        c["record"]["id"]: rank for rank, c in enumerate(
+            sorted(pool, key=lambda x: (x["raw_distance"] if x["raw_distance"] is not None else 1.0, x["record"]["id"])),
+            1,
+        )
+    }
+    candidates = []
+    for rank, candidate in enumerate(pool, 1):
+        rid = candidate["record"]["id"]
+        match_kind = "canonical_unique" if rid == canonical_unique_id else (
+            "hybrid" if rank != vector_ranks[rid] else "embedding"
+        )
+        candidates.append(
+            {
+                "qa_id": rid,
+                "distance": candidate["raw_distance"],
+                "d": candidate["d_eff"],
+                "d_eff": candidate["d_eff"],
+                "raw_distance": candidate["raw_distance"],
+                "emb_score": candidate["emb_score"],
+                "lex_score": candidate["lex_score"],
+                "combined_score": candidate["combined_score"],
+                "emb_norm": candidate["emb_norm"],
+                "lex_norm": candidate["lex_norm"],
+                "rank_vector": vector_ranks[rid],
+                "rank": rank,
+                "match_kind": match_kind,
+                "slots_ok": True,
+                "group": candidate["record"].get("answer_group") or rid,
+                "overlap": _overlap(nq.standalone or nq.raw, candidate["record"]),
+                "decision_reason": reason if rid == rec["id"] else None,
+            }
+        )
+    top_k = getattr(settings, "QA_TOP_K", getattr(settings, "TRACE_SHOW_CANDIDATES", 5))
     return QADecision(
         decision=decision,
-        qa_id=best["qa_id"] if decision != "none" else None,
+        qa_id=rec["id"] if decision != "none" else None,
         record=rec if decision != "none" else None,
         d1=d1,
         margin=None if margin is math.inf else margin,
         reason=reason,
-        candidates=cands[: settings.TRACE_SHOW_CANDIDATES],
+        candidates=candidates[:top_k],
+        verified_state=review_state,
     )

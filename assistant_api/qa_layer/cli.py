@@ -34,6 +34,16 @@ def _boot():
     return get_settings(reload=True)
 
 
+def _pending_read_error(settings) -> bool:
+    from assistant_api.qa_layer.commands import _pending_operations
+
+    pending = _pending_operations(settings)
+    if pending:
+        _output(f"ERR незавершённая операция {pending[0].get('op_id')}; выполните review recover")
+        return True
+    return False
+
+
 def cmd_config(settings):
     for name, val, src in settings.as_table(
         [n for n in setting_names() if n.startswith("QA_") or n.startswith("BATCH_")]
@@ -41,14 +51,54 @@ def cmd_config(settings):
         _output(f"{name:32} {val!s:40} {src}")
 
 
-def cmd_validate(settings):
+def cmd_validate(settings, strict=False, ids=None):
+    if _pending_read_error(settings):
+        return 1
     text, path, _ = load_kb_text(settings)
-    errors, warns, _ = validate_qa(settings, text, path.name)
+    selected = set(ids or [])
+    errors, warns, report = validate_qa(settings, text, path.name, strict=strict, ids=selected or None)
     for e in errors:
-        _output("ERR", e)
+        _output(e)
     for w in warns:
-        _output("WARN", w)
+        _output(w)
     _output(f"ошибок: {len(errors)}, предупреждений: {len(warns)}")
+    reports_dir = settings.resolve_path("QA_REPORTS_DIR")
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    payload = {
+        **report,
+        "strict": bool(strict or settings.QA_VALIDATE_STRICT),
+        "ids": sorted(selected),
+        "errors": errors,
+        "warnings": warns,
+        "errors_count": len(errors),
+        "warnings_count": len(warns),
+    }
+    (reports_dir / f"validation_{stamp}.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    states = report.get("verified_states") or {}
+    md = [
+        "# Валидация qa_base.yaml",
+        "",
+        f"- Записей: {report.get('records', 0)}",
+        f"- Ошибок: {len(errors)}",
+        f"- Предупреждений: {len(warns)}",
+        f"- kb_version: `{report.get('kb_version')}`",
+        f"- SHA-256: `{report.get('qa_base_sha256')}`",
+        f"- Strict: `{payload['strict']}`",
+        "",
+        "## Ошибки",
+        *(errors or ["Нет"]),
+        "",
+        "## Предупреждения",
+        *(warns or ["Нет"]),
+        "",
+        "## Состояние записей",
+        *(f"- `{rid}`: {state}" for rid, state in sorted(states.items())),
+        "",
+    ]
+    (reports_dir / f"validation_{stamp}.md").write_text("\n".join(md), encoding="utf-8")
     return 1 if errors else 0
 
 
@@ -155,7 +205,25 @@ def cmd_test(settings, ignore_verified=False, types=None, as_json=False):
     out.write_text(json.dumps({"summary": summary, "results": results}, ensure_ascii=False, default=str, indent=2), encoding="utf-8")
     match = summary.get("match") or {"n": 1, "ok": 0}
     rate = match["ok"] / match["n"] if match["n"] else 1
-    if rate < settings.QA_TEST_FAIL_UNDER_MATCH:
+    real_match = [row for row in results if row.get("type") == "match" and row.get("status") != "skipped"]
+    direct_count = sum(row.get("decision") == "direct" for row in real_match)
+    direct_rate = direct_count / len(real_match) if real_match else 1
+    contrast_errors = sum(
+        row.get("pass") is False for row in results if row.get("type") == "contrast"
+    )
+    no_match_errors = sum(
+        row.get("pass") is False for row in results if row.get("type") == "no_match"
+    )
+    _output(
+        f"direct: {direct_count}/{len(real_match)} ({direct_rate:.1%}); "
+        f"contrast errors: {contrast_errors}; no_match errors: {no_match_errors}"
+    )
+    if (
+        rate < settings.QA_TEST_FAIL_UNDER_MATCH
+        or direct_rate < settings.QA_TEST_MIN_DIRECT_SHARE
+        or contrast_errors > settings.QA_TEST_MAX_CONTRAST_ERRORS
+        or no_match_errors > settings.QA_TEST_MAX_NOMATCH_ERRORS
+    ):
         return 1
     return 0
 
@@ -181,8 +249,12 @@ def cmd_ask(settings, question, generate=False):
     _output("decision:", dec.decision, dec.qa_id, dec.reason)
     for c in dec.candidates:
         _output(" cand", c)
+    ref_notices = []
     if dec.decision == "direct":
-        _output(format_direct(dec))
+        from assistant_api.external_docs import qa_record_notices
+
+        ref_notices = qa_record_notices(dec.record, settings)
+        _output(format_direct(dec, ref_notices=ref_notices))
     if client.request_log:
         client.request_log.finalize(
             ctx,
@@ -192,6 +264,7 @@ def cmd_ask(settings, question, generate=False):
                 "answer_source": "none",
                 "normalized": nq,
                 "qa_candidates": dec.candidates,
+                "ref_notices": [notice.as_dict() for notice in ref_notices],
             },
         )
     return 0
@@ -284,11 +357,14 @@ def main(argv=None):
     p.add_argument("--quiet", action="store_true")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("config")
-    sub.add_parser("validate")
+    val = sub.add_parser("validate")
+    val.add_argument("--strict", action="store_true")
+    val.add_argument("--ids")
     b = sub.add_parser("build")
     b.add_argument("--rebuild", action="store_true")
     b.add_argument("--dry-run", action="store_true")
     t = sub.add_parser("test")
+    t.add_argument("--no-build", action="store_true")
     t.add_argument("--ignore-verified", action="store_true")
     t.add_argument("--type")
     t.add_argument("--mode")
@@ -309,8 +385,33 @@ def main(argv=None):
     ex.add_argument("--out")
     sub.add_parser("manual")
     v = sub.add_parser("verify")
-    v.add_argument("id")
-    v.add_argument("--by", required=True)
+    v.add_argument("id", nargs="?")
+    v.add_argument("--by")
+    v.add_argument("--from", dest="review_from")
+    v.add_argument("--ids")
+    v.add_argument("--adopt", action="store_true")
+    v.add_argument("--note", default="")
+    for name, reason in (("disable", "note"), ("invalidate", "reason"), ("unverify", "reason")):
+        command = sub.add_parser(name)
+        command.add_argument("id")
+        command.add_argument("--by", required=True)
+        command.add_argument("--reason", required=(name != "disable"))
+        command.add_argument("--note", required=(name != "unverify"))
+    review = sub.add_parser("review")
+    review_sub = review.add_subparsers(dest="review_cmd", required=True)
+    review_export = review_sub.add_parser("export")
+    review_export.add_argument("--ids")
+    review_export.add_argument("--batch", type=int)
+    review_export.add_argument("--unverified-only", action="store_true")
+    review_export.add_argument("--similarity", action="store_true")
+    review_sub.add_parser("status")
+    review_sub.add_parser("recover")
+    similarity = review_sub.add_parser("similarity")
+    similarity.add_argument("similarity_key", nargs="?")
+    similarity.add_argument("--from", dest="similarity_from")
+    similarity.add_argument("--decision", choices=("false_positive", "fix"))
+    similarity.add_argument("--by")
+    similarity.add_argument("--note", default="")
     args = p.parse_args(argv)
 
     cli = {}
@@ -320,9 +421,21 @@ def main(argv=None):
         cli["QA_TESTS_FILE"] = args.tests
     settings = load_settings(cli_overrides=cli)
 
-    if args.cmd in {"build", "test", "ask", "clear", "stats", "calibrate", "manual"}:
+    write_commands = {"build", "test", "ask", "clear", "stats", "calibrate", "manual", "verify", "disable", "invalidate", "unverify"}
+    is_write = (args.cmd in write_commands and not (args.cmd == "test" and args.no_build)) or (args.cmd == "review" and args.review_cmd in {"similarity", "recover"})
+    is_qa_read = args.cmd == "validate" or (args.cmd == "test" and args.no_build) or (args.cmd == "review" and args.review_cmd in {"export", "status"})
+    if is_write:
         try:
-            with ProcessLock(settings.data_dir(), "batch"):
+            with ProcessLock(settings.data_dir(), args.cmd):
+                with ProcessLock(settings.data_dir(), args.cmd, "trag.qa.lock"):
+                    configure_logging(settings)
+                    return _dispatch(args, settings)
+        except DataDirectoryLocked as exc:
+            _output(str(exc), file=sys.stderr)
+            return 75
+    if is_qa_read:
+        try:
+            with ProcessLock(settings.data_dir(), args.cmd, "trag.qa.lock"):
                 configure_logging(settings)
                 return _dispatch(args, settings)
         except DataDirectoryLocked as exc:
@@ -336,7 +449,7 @@ def _dispatch(args, settings):
     if args.cmd == "config":
         return cmd_config(settings)
     if args.cmd == "validate":
-        return cmd_validate(settings)
+        return cmd_validate(settings, strict=args.strict, ids=args.ids.split(",") if args.ids else None)
     if args.cmd == "build":
         return cmd_build(settings, rebuild=args.rebuild, dry_run=args.dry_run)
     if args.cmd == "test":
@@ -367,8 +480,68 @@ def _dispatch(args, settings):
     if args.cmd == "manual":
         return cmd_manual(settings)
     if args.cmd == "verify":
-        _output("verify: проставьте verified_by вручную или через точечную замену YAML")
+        from assistant_api.qa_layer import commands
+        if args.review_from:
+            commands.verify_from(
+                settings,
+                Path(args.review_from),
+                ids=set(args.ids.split(",")) if args.ids else None,
+                by=args.by,
+            )
+            return 0
+        if args.adopt and args.id and args.by:
+            commands.adopt_record(settings, args.id, args.by, args.note)
+            return 0
+        _output("verify требует --from <review.md> или <id> --adopt --by <имя>")
+        return 1
+    if args.cmd == "disable":
+        from assistant_api.qa_layer.commands import disable_record
+        disable_record(settings, args.id, args.by, args.note)
         return 0
+    if args.cmd == "invalidate":
+        from assistant_api.qa_layer.commands import invalidate_record
+        invalidate_record(settings, args.id, args.by, args.reason, args.note)
+        return 0
+    if args.cmd == "unverify":
+        from assistant_api.qa_layer.commands import unverify_record
+        unverify_record(settings, args.id, args.by, args.reason)
+        return 0
+    if args.cmd == "review":
+        from assistant_api.qa_layer import commands
+        if args.review_cmd in {"status", "export"} and _pending_read_error(settings):
+            return 1
+        if args.review_cmd == "status":
+            _output(commands.review_status(settings))
+            return 0
+        if args.review_cmd == "recover":
+            commands.review_recover(settings)
+            return 0
+        if args.review_cmd == "export":
+            if args.similarity:
+                _output(commands.similarity_export(settings))
+            else:
+                _output(
+                    commands.review_export(
+                        settings,
+                        ids=args.ids.split(",") if args.ids else None,
+                        batch=args.batch,
+                        unverified_only=args.unverified_only,
+                    )
+                )
+            return 0
+        if args.review_cmd == "similarity":
+            if args.similarity_from:
+                return commands.review_similarity_from(settings, Path(args.similarity_from), args.by)
+            if not all((args.similarity_key, args.decision, args.by)):
+                return 1
+            commands.review_similarity(
+                settings,
+                args.similarity_key,
+                args.decision,
+                args.by,
+                args.note,
+            )
+            return 0
     return 1
 
 

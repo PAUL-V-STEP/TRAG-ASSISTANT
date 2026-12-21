@@ -49,7 +49,14 @@ def finalize_ok(log, context, **overrides):
         "status": "ok",
         "answer": "Ответ",
         "answer_source": "rag",
-        "normalized": SimpleNamespace(standalone="Вопрос", canonical="вопрос", intent="procedure"),
+        "normalized": SimpleNamespace(
+            standalone="Вопрос",
+            canonical="вопрос",
+            intent="procedure",
+            rewrite_source="fallback",
+            fallback_reason="dependent_standalone",
+            depends_on_history=True,
+        ),
         "context_docs": [{"id": "chunk-1", "distance": 0.2, "similarity": 0.8}],
         "qa_candidates": [{"qa_id": "qa-1", "d": 0.2}],
         "index_version": "index-1",
@@ -82,6 +89,9 @@ def test_request_lifecycle_and_atomic_children(request_log, context):
         assert row["prompt_tokens"] == 10
         assert row["embedding_tokens"] is None
         assert row["cost_rub"] == 0.2
+        assert row["rewrite_source"] == "fallback"
+        assert row["fallback_reason"] == "dependent_standalone"
+        assert row["depends_on_history"] == 1
         assert conn.execute("SELECT COUNT(*) FROM retrieved_chunks").fetchone()[0] == 1
         assert conn.execute("SELECT COUNT(*) FROM qa_candidates").fetchone()[0] == 1
         daily = conn.execute("SELECT * FROM spend_daily").fetchone()
@@ -91,6 +101,49 @@ def test_request_lifecycle_and_atomic_children(request_log, context):
         adjustment = conn.execute("SELECT * FROM spend_adjustments").fetchone()
         assert adjustment["old_budget_rub"] == 0.3
         assert adjustment["new_budget_rub"] == 0.2
+
+
+def test_finalize_persists_notices_context_units_and_rerank_fields(request_log, context):
+    request_log.create_request(context, "Вопрос")
+    finalize_ok(
+        request_log,
+        context,
+        ref_notices=[{"notice_identity": "doc:appendix-3", "doc_id": "appendix-3", "n": None, "source": "qa_record"}],
+        ref_marker_invalid=[2],
+        context_units_count=1,
+        context_chars=120,
+        context_units=[{
+            "unit_rank": 1, "section_id": "section-1", "mode": "whole",
+            "part_from": 1, "part_to": 2, "parts_total": 2, "chars": 120,
+            "section_score": 0.8, "partial": False,
+        }],
+        context_docs=[{
+            "chunk_id": "chunk-1", "distance": 0.2, "similarity": 0.8,
+            "section_id": "section-1", "section_part_no": 1,
+            "in_pool": False, "rank": None,
+        }],
+        qa_candidates=[{
+            "qa_id": "qa001", "raw_distance": 0.1, "d_eff": 0.1,
+            "emb_score": 0.9, "lex_score": 0.7, "combined_score": 0.84,
+            "emb_norm": 1.0, "lex_norm": 0.5, "rank_vector": 2,
+            "rank": 1, "match_kind": "hybrid", "decision_reason": "rerank_inversion",
+        }],
+    )
+    with sqlite3.connect(request_log.db_path) as conn:
+        conn.row_factory = sqlite3.Row
+        request = conn.execute("SELECT * FROM requests").fetchone()
+        assert '"doc:appendix-3"' in request["ref_notices"]
+        assert '"invalid_markers":[2]' in request["ref_notices"]
+        assert request["context_units_count"] == 1
+        assert request["context_chars"] == 120
+        chunk = conn.execute("SELECT * FROM retrieved_chunks").fetchone()
+        assert chunk["rank"] is None and chunk["in_pool"] == 0
+        unit = conn.execute("SELECT * FROM context_units").fetchone()
+        assert unit["section_id"] == "section-1" and unit["part_to"] == 2
+        candidate = conn.execute("SELECT * FROM qa_candidates").fetchone()
+        assert candidate["match_kind"] == "hybrid"
+        assert candidate["decision_reason"] == "rerank_inversion"
+        assert candidate["rank_vector"] == 2
 
 
 def test_daily_limit_is_checked_in_same_transaction(stage3_settings, fixed_clock, context):

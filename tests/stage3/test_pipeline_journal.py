@@ -247,6 +247,29 @@ def test_mandatory_journal_failure_blocks_all_paid_calls(monkeypatch, tmp_path):
     assert store.searches == []
 
 
+def test_finalize_failure_retries_once_blocks_answer_and_removes_new_cache(monkeypatch, tmp_path):
+    chat = FakeEndpoint(chat_response())
+    embeddings = FakeEndpoint(embed_response())
+    pipeline, _ = build_pipeline(monkeypatch, tmp_path, chat, embeddings)
+    calls = []
+
+    def fail_finalize(*args):
+        calls.append(args)
+        raise sqlite3.OperationalError("finalize unavailable")
+
+    monkeypatch.setattr(pipeline.request_log, "finalize", fail_finalize)
+    result = pipeline.query("Вопрос")
+    assert result["error_code"] == "TRAG-401"
+    assert result["status"] == "error"
+    assert result["request_log_finalized"] is False
+    assert len(calls) == 2
+    assert pipeline.cache.count() == 0
+    with sqlite3.connect(pipeline.request_log.db_path) as conn:
+        assert conn.execute("SELECT status FROM requests").fetchone()[0] == "in_progress"
+        incident = conn.execute("SELECT kind, request_uuid FROM incidents").fetchone()
+        assert incident == ("finalize_failed", result["request_uuid"])
+
+
 def test_trace_and_jsonl_mask_secrets(monkeypatch, tmp_path):
     chat = FakeEndpoint(chat_response())
     embeddings = FakeEndpoint(embed_response())

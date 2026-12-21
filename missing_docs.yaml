@@ -1,0 +1,40 @@
+version: 1
+abbreviations:
+  акб: аккумуляторная батарея
+  рэ: руководство по эксплуатации
+  то и иэ: техническое описание и инструкция по эксплуатации
+transliteration:
+  мерседес: mercedes
+  бенц: benz
+  атего: atego
+documents:
+  - doc_id: atego-1518-re
+    title: Руководство по эксплуатации автомобиля шасси Mercedes-Benz Atego 1518
+    status: missing
+    aliases:
+      - руководство по эксплуатации шасси Мерседес Бенц Атего
+    verified_by: "Степанов П.В."
+  - doc_id: hydro-pump-re
+    title: Руководство по эксплуатации гидравлической насосной установки
+    status: missing
+    aliases: []
+    verified_by: "Степанов П.В."
+  - doc_id: battery-instruction
+    title: Инструкция по обслуживанию аккумуляторных батарей
+    status: missing
+    aliases: [инструкция по обслуживанию АКБ]
+    verified_by: "Степанов П.В."
+  - doc_id: vehicle-to-ie
+    title: Техническое описание и инструкция по эксплуатации автомобиля
+    status: missing
+    aliases: []
+    verified_by: "Степанов П.В."
+  - doc_id: appendix-3
+    title: Приложение 3 к руководству по ТО автолифта АЛ 3У-М6
+    status: missing
+    aliases: []
+    verified_by: "Степанов П.В."
+overrides:
+  - section_path_contains: "4.3.5"
+    ref_key: руков экспл
+    doc_id: hydro-pump-re

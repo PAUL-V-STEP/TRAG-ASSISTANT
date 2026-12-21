@@ -23,6 +23,7 @@ from telegram.ext import (
     filters,
 )
 
+from assistant_api.admin_summary import AdminSummary
 from assistant_api.balance import BalanceMonitor
 from assistant_api.context import RequestContext
 from assistant_api.errors import unavailable_message
@@ -62,6 +63,21 @@ def split_telegram_message(text: str, limit: int = TELEGRAM_MESSAGE_LIMIT) -> li
             remaining = remaining[boundary + 2:]
         parts.append(part)
     parts.append(remaining)
+    service_prefixes = ("Примечание.", "Источник:", "проверенный ответ", "по руководству", "из кеша")
+    while len(parts) > 1 and parts[-1].startswith(service_prefixes):
+        tail = parts.pop()
+        previous = parts.pop()
+        if len(previous) + 2 + len(tail) <= limit:
+            parts.append(previous + "\n\n" + tail)
+            continue
+        head_limit = limit - len(tail) - 2
+        boundary = previous.rfind("\n\n", 0, head_limit)
+        if boundary <= 0:
+            boundary = head_limit
+        head = previous[:boundary]
+        moved = previous[boundary:].lstrip("\n")
+        parts.append(head)
+        parts.append(moved + "\n\n" + tail)
     return parts
 
 
@@ -154,6 +170,12 @@ class TelegramBotService:
         disk_guard = getattr(pipeline, "disk_guard", None)
         if disk_guard:
             disk_guard.notifier = self.enqueue_notification
+        self.pipeline.index_alert_notifier = self.enqueue_notification
+        self.admin_summary = AdminSummary(
+            settings,
+            lambda: self.pipeline.index_version,
+            clock=clock,
+        )
         self._queue: asyncio.Queue = asyncio.Queue()
         self._worker: asyncio.Task | None = None
 
@@ -178,6 +200,8 @@ class TelegramBotService:
         self.notifications.put(message)
 
     async def on_startup(self) -> None:
+        for message in getattr(self.pipeline, "startup_notifications", []):
+            self.enqueue_notification(message)
         disk_guard = getattr(self.pipeline, "disk_guard", None)
         if disk_guard and disk_guard.state != "normal":
             self.enqueue_notification(
@@ -200,6 +224,20 @@ class TelegramBotService:
         alerts = getattr(self.pipeline, "budget_alerts", None)
         if alerts:
             await asyncio.to_thread(alerts.check_restoration)
+
+    async def admin_summary_job(self, context) -> None:
+        loop = asyncio.get_running_loop()
+
+        def send_sync(admin_id: int, text: str) -> None:
+            future = asyncio.run_coroutine_threadsafe(
+                context.bot.send_message(chat_id=admin_id, text=text),
+                loop,
+            )
+            future.result()
+
+        await asyncio.to_thread(
+            lambda: self.admin_summary.run_once(send_fn=send_sync)
+        )
 
     async def flush_notifications(self, context) -> None:
         while True:
@@ -542,6 +580,12 @@ def build_application(settings, pipeline: RAGPipeline, service: TelegramBotServi
                 interval=settings.DISK_CHECK_INTERVAL_S,
                 first=settings.DISK_CHECK_INTERVAL_S,
                 name="trag-disk-check",
+            )
+            application.job_queue.run_repeating(
+                service.admin_summary_job,
+                interval=60,
+                first=1,
+                name="trag-admin-summary",
             )
             application.job_queue.run_daily(
                 service.budget_restoration_job,

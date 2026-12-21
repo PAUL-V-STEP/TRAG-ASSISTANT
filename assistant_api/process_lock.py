@@ -15,10 +15,10 @@ class DataDirectoryLocked(RuntimeError):
 
 
 class ProcessLock:
-    def __init__(self, data_dir: str | Path, mode: str) -> None:
+    def __init__(self, data_dir: str | Path, mode: str, filename: str = "trag.run.lock") -> None:
         self.data_dir = Path(data_dir)
         self.mode = mode
-        self.path = self.data_dir / "trag.run.lock"
+        self.path = self.data_dir / filename
         self._file: Any = None
 
     def acquire(self) -> "ProcessLock":

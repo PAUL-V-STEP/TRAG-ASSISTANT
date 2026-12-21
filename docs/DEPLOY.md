@@ -63,6 +63,7 @@ sudo -u trag /opt/trag-assistant/.venv/bin/python -m pip check
 
 ```dotenv
 APP_MODE=telegram
+APP_PROFILE=production
 TRAG_DATA_DIR=/var/lib/trag-assistant
 PROXYAPI_API_KEY=заполнить_локально
 PROXYAPI_BASE_URL=https://api.proxyapi.ru/v1
@@ -89,6 +90,21 @@ BUDGET_DAILY_RUB=100
 BUDGET_MONTHLY_RUB=1000
 PRICE_SAFETY_FACTOR=1.2
 DISPLAY_TZ=Europe/Moscow
+ADMIN_SUMMARY_ENABLED=true
+ADMIN_SUMMARY_TIME=09:00
+
+QA_LAYER_ENABLED=true
+QA_MODE=full
+QA_REQUIRE_VERIFIED=true
+QA_VALIDATE_STRICT=true
+QA_TOOL_IGNORE_VERIFIED=false
+QA_HYBRID_DRAFT_MODE=exclude
+CHUNKER_VERSION=2
+RETRIEVER_VERSION=2
+ASSEMBLY_VERSION=1
+REF_NOTICE_VERSION=1
+REFS_REQUIRE_MAPPED=true
+REF_EXPAND_ENABLED=false
 
 TG_BOT_TOKEN=заполнить_локально
 TG_ADMIN_IDS=заполнить_числовой_id
@@ -130,7 +146,7 @@ sudo -u trag /tmp/trag-test-venv/bin/python -m pytest tests -q
 sudo rm -rf /tmp/trag-test-venv
 ```
 
-Исходный сбой `GateTests.test_list_to_types_standalone` должен быть рассмотрен отдельно: он не считается успешной приёмкой. Не устанавливайте test venv в `/opt/trag-assistant` и не оставляйте его после прогона.
+Все тесты текущей версии, включая `GateTests.test_list_to_types_standalone` и тесты 65–174, должны завершиться успешно. Не устанавливайте test venv в `/opt/trag-assistant` и не оставляйте его после прогона.
 
 ## 6. Построение индекса
 
@@ -205,6 +221,8 @@ sudo systemctl start trag-bot
 
 Обновление не удаляет и не перемещает журнал, Chroma, реестр, кеш и `.env`. Автоматическая пересборка индекса при `git pull` запрещена. При смене компонентов `index_version` выполните отдельную согласованную пересборку при остановленной службе.
 
+После `git pull` сверьте SHA-256 `qa_base.yaml` и `missing_docs.yaml` с фактическими путями и хешами в `app.log`. Версионируемые входные файлы остаются в `/opt/trag-assistant` и не копируются в `/var/lib/trag-assistant`. Если изменился `missing_docs.yaml`, остановите службу и явно пересоберите текущий индекс: обычного `git pull` для обновления `external_refs.doc_id` недостаточно.
+
 ## 11. Ежедневный backup
 
 Установка timer:
@@ -220,6 +238,8 @@ sudo systemctl list-timers trag-backup.timer
 
 `run-backup.sh` останавливает службу только если она работала, получает `ProcessLock` через `scripts/backup.py` и возвращает службу в исходное состояние. SQLite копируется через online backup; Chroma — при остановленной записи.
 
+Копия собирается во временном каталоге и публикуется только после проверки SHA-256 всех файлов из `manifest.json`. Для текущего `pipeline.jsonl` фиксируются identity и отсечка до снимка SQLite; при ротации процедура повторяется не более трёх раз. Ротированные gzip-части копируются инкрементально. Повреждённые JSONL-строки сохраняются и группируются по `damage_key` без публикации их текста в уведомлениях. Trace копируется только для запросов не в состоянии `in_progress`. Несогласованность JSONL и `requests`, нехватка места или ошибка хеша не даёт опубликованной копии и создаёт incident.
+
 Перед копией проверяются критический диск и свободное место. При нехватке копия не создается, администратор уведомляется. Хранятся 7 daily-копий и monthly-копии на 1-е число бессрочно.
 
 Ручной запуск:
@@ -228,7 +248,7 @@ sudo systemctl list-timers trag-backup.timer
 sudo systemctl start trag-backup.service
 ```
 
-Старые месячные копии администратор периодически переносит с VPS вручную. Внешнее хранилище в версии 1.3.2 не автоматизируется.
+Старые месячные копии администратор периодически переносит с VPS вручную. Внешнее хранилище в версии 1.4.8 не автоматизируется.
 
 ## 12. Проверка восстановления
 

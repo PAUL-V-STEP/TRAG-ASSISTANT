@@ -41,6 +41,11 @@ def main() -> int:
     usage = shutil.disk_usage(settings.data_dir())
     report = {
         "bytes": {name: path_size(path) for name, path in paths.items()},
+        "jsonl_rotated_bytes": sum(
+            path_size(item)
+            for item in paths["pipeline_jsonl"].parent.glob(f"{paths['pipeline_jsonl'].stem}-*.jsonl.gz")
+        ) if paths["pipeline_jsonl"] else 0,
+        "trace_directory_bytes": path_size(paths["trace"].parent) if paths["trace"] else 0,
         "disk": {
             "total": usage.total,
             "used": usage.used,

@@ -100,8 +100,61 @@ def test_synthetic_v1_migration_preserves_requests_ledger_and_aggregates(stage3_
     log = RequestLog(settings, clock=fixed_clock)
     log.recover(empty_index_registry)
     with sqlite3.connect(path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        request_columns = {row[1] for row in conn.execute("PRAGMA table_info(requests)")}
+        assert {
+            "rewrite_source", "fallback_reason", "depends_on_history", "ref_notices",
+            "context_units_count", "context_chars",
+        } <= request_columns
         assert conn.execute("SELECT status FROM requests WHERE request_uuid='old-request'").fetchone()[0] == "abandoned"
         assert conn.execute("SELECT budget_amount_rub FROM spend_ledger WHERE id=1").fetchone()[0] == 0.2
         assert conn.execute("SELECT budget_rub, actual_rub FROM spend_daily").fetchone() == (0.2, 0.2)
         assert conn.execute("SELECT budget_rub FROM spend_monthly").fetchone()[0] == 0.2
+
+
+def test_v3_migration_preserves_chunks_and_allows_assembly_rows(stage3_settings):
+    settings = stage3_settings()
+    path = settings.resolve_path("REQUEST_LOG_DB")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(path) as conn:
+        conn.executescript(
+            """
+            CREATE TABLE requests (
+                id INTEGER PRIMARY KEY, request_uuid TEXT UNIQUE, ts_utc TEXT,
+                status TEXT, created_utc TEXT
+            );
+            INSERT INTO requests VALUES (1, 'old', '2026-01-01T00:00:00+00:00', 'ok', '2026-01-01T00:00:00+00:00');
+            CREATE TABLE retrieved_chunks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                request_uuid TEXT NOT NULL,
+                request_log_id INTEGER NOT NULL,
+                rank INTEGER NOT NULL,
+                chunk_id TEXT NOT NULL,
+                distance REAL,
+                similarity REAL,
+                used_in_prompt INTEGER NOT NULL
+            );
+            INSERT INTO retrieved_chunks VALUES (1, 'old', 1, 1, 'chunk-old', 0.2, 0.8, 1);
+            CREATE TABLE qa_candidates (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                request_uuid TEXT NOT NULL,
+                request_log_id INTEGER NOT NULL,
+                rank INTEGER NOT NULL,
+                qa_id TEXT,
+                distance REAL,
+                match_kind TEXT NOT NULL DEFAULT 'embedding'
+            );
+            PRAGMA user_version=3;
+            """
+        )
+    RequestLog(settings)
+    with sqlite3.connect(path) as conn:
+        rank_info = next(row for row in conn.execute("PRAGMA table_info(retrieved_chunks)") if row[1] == "rank")
+        assert rank_info[3] == 0
+        assert conn.execute("SELECT chunk_id, in_pool FROM retrieved_chunks").fetchone() == ("chunk-old", 1)
+        conn.execute(
+            "INSERT INTO retrieved_chunks (request_uuid, request_log_id, rank, chunk_id, used_in_prompt, in_pool) VALUES ('old', 1, NULL, 'assembly', 1, 0)"
+        )
+        qa_columns = {row[1] for row in conn.execute("PRAGMA table_info(qa_candidates)")}
+        assert {"d_eff", "emb_score", "lex_score", "combined_score", "emb_norm", "lex_norm", "rank_vector", "decision_reason"} <= qa_columns
+        assert conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='context_units'").fetchone()

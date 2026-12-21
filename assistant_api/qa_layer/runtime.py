@@ -5,6 +5,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from assistant_api.qa_layer.loader import load_qa_base
+from assistant_api.qa_layer.document import DocumentParts
+from assistant_api.qa_layer.review import qa_content_version, verified_state
+from assistant_api.kb import load_kb_text
 from assistant_api.qa_layer.matcher import QADecision, decide
 from assistant_api.qa_layer.store import QAStore
 from assistant_api.normalization.canonicalizer import canonicalize
@@ -19,7 +22,11 @@ class QARuntime:
         self.records = []
         self.manifest = {}
         self.stale = False
+        text, _, _ = load_kb_text(settings)
+        self.document = DocumentParts.parse(text)
+        self.qa_content_version = ""
         self._load()
+        self.qa_content_version = qa_content_version(self.records, self.document)
 
     def _load(self):
         mpath = self.settings.resolve_path("QA_MANIFEST_FILE")
@@ -34,6 +41,7 @@ class QARuntime:
             for r in self.records:
                 can = canonicalize(r["question"], kb_version=self.kb_version, settings=self.settings)
                 r["_canonical"] = can["canonical"]
+                r["_verified_state"] = verified_state(r, self.document)
 
     def lookup(
         self,
@@ -55,7 +63,7 @@ class QARuntime:
                 request_uuid=request_uuid,
                 origin=origin,
             ),
-            self.settings.QA_TOP_K,
+            getattr(self.settings, "QA_VECTOR_QUERY_K", 60),
         )
         dist = {}
         for h in hits:
@@ -83,6 +91,7 @@ class QARuntime:
             "d1": dec.d1,
             "margin": dec.margin,
             "reason": dec.reason,
+            "verified_state": dec.verified_state,
             "step_id": 7,
             "kb_version": self.kb_version,
             "candidates": dec.candidates,

@@ -31,8 +31,16 @@ def detect_intent(text: str) -> tuple[Intent, str]:
         or has_phrase("не более", "не менее", "не меньше", "не выше", "не ниже")
         or has_tokens("выше", "ниже")
     )
+    if has_phrase("дорогам общего пользования", "городские дороги"):
+        return "other", "rules:road_usage"
+    if has_phrase("сколько всего видов", "сколько видов"):
+        return "other", "rules:count_types"
     if qty and limit:
         return "parameter_value", "rules:0"
+    if has_phrase("какая температура", "какой процент", "какой класс", "предельные показатели"):
+        return "parameter_value", "rules:explicit_parameter"
+    if has_phrase("через какое время", "весной и осенью", "ежегодн"):
+        return "periodicity", "rules:explicit_periodicity"
 
     last_word = ""
     stripped = low.rstrip(" ?!.")
@@ -42,7 +50,7 @@ def detect_intent(text: str) -> tuple[Intent, str]:
     if (
         has_prefix(("запрещ", "опасн"))
         or has_tokens("нельзя")
-        or has_phrase("можно ли", "допускается ли", "разрешается ли")
+        or has_phrase("можно ли", "может ли", "допускается ли", "разрешается ли")
         or last_word in {"можно", "нельзя"}
     ):
         return "safety", "rules:1"
@@ -59,7 +67,7 @@ def detect_intent(text: str) -> tuple[Intent, str]:
     if (
         has_tokens("сколько", "какова", "каков", "норма", "трудоемкость", "пропорция")
         or has_prefix(("максимальн",))
-        or has_phrase("какая норма", "до скольки", "какую температуру")
+        or has_phrase("какая норма", "до скольки", "какую температуру", "минимальное время", "минимальная длительность")
     ):
         return "parameter_value", "rules:4"
 
@@ -75,6 +83,16 @@ def detect_intent(text: str) -> tuple[Intent, str]:
             "какие работы",
             "что входит",
             "кто допускается",
+            "из каких частей",
+            "состоит",
+            "какие уровни",
+            "что проверить",
+            "какой инвентарь",
+            "что мыть",
+            "смывать",
+            "перечень работ",
+            "в каком журнале",
+            "почему",
         )
     ):
         return "procedure", "rules:6"

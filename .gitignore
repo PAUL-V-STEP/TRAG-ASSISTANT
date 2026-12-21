@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 env/*.env
+!env/production.env
 *.pem
 
 # Виртуальное окружение
@@ -27,6 +28,9 @@ data/chroma_db/
 *.sqlite
 *.sqlite3
 trag.run.lock
+trag.qa.lock
+assistant_api/data/qa/qa_base.yaml.bak
+assistant_api/data/qa/qa_base.yaml.tmp-*
 
 # Логи, trace и выгрузки
 logs/*.csv

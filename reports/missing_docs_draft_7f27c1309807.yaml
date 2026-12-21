@@ -1,0 +1,475 @@
+version: 1
+kb_version: 7f27c1309807
+groups:
+- ref_key: гост 15150 79 работ при темпе окруж среды от 40 до 40 c скоро ветра у повер
+    земли не более 20 мс
+  references:
+  - ref_no: 1
+    section_id: 1404e484270a
+    kind: external
+    char_start: 459
+    char_end: 589
+    ref_text: по ГОСТ 15150-79 для работы при температуре окружающей среды от −40
+      до +40 °C и скорости ветра у поверхности земли не более 20 м/с
+    ref_key: гост 15150 79 работ при темпе окруж среды от 40 до 40 c скоро ветра у
+      повер земли не более 20 мс
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: гост 17216 71
+  references:
+  - ref_no: 7
+    section_id: 15d2ad7134b4
+    kind: external
+    char_start: 14306
+    char_end: 14322
+    ref_text: по ГОСТ 17216-71
+    ref_key: гост 17216 71
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: инстр обслу аккум батар
+  references:
+  - ref_no: 4
+    section_id: be89f0e24857
+    kind: external
+    char_start: 11281
+    char_end: 11376
+    ref_text: согласно инструкции по обслуживанию аккумуляторных батарей (документ
+      отсутствует в базе знаний)
+    ref_key: инстр обслу аккум батар
+    doc_id: battery-instruction
+    map_source: title
+    target_section_id: null
+- ref_key: п 4.1.4
+  references:
+  - ref_no: 37
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 22981
+    char_end: 22989
+    ref_text: п. 4.1.4
+    ref_key: п 4.1.4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: п 4.2.2
+  references:
+  - ref_no: 22
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 19784
+    char_end: 19792
+    ref_text: п. 4.2.2
+    ref_key: п 4.2.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: п 4.3.2
+  references:
+  - ref_no: 11
+    section_id: e2cae0883496
+    kind: nav
+    char_start: 16884
+    char_end: 16892
+    ref_text: п. 4.3.2
+    ref_key: п 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 12
+    section_id: e2cae0883496
+    kind: nav
+    char_start: 17053
+    char_end: 17061
+    ref_text: п. 4.3.2
+    ref_key: п 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 25
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 20415
+    char_end: 20423
+    ref_text: п. 4.3.2
+    ref_key: п 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 35
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 22511
+    char_end: 22519
+    ref_text: п. 4.3.2
+    ref_key: п 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 39
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 23370
+    char_end: 23378
+    ref_text: п. 4.3.2
+    ref_key: п 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 40
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 23648
+    char_end: 23656
+    ref_text: п. 4.3.2
+    ref_key: п 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 41
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 23820
+    char_end: 23828
+    ref_text: п. 4.3.2
+    ref_key: п 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: п 4.3.3
+  references:
+  - ref_no: 33
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 22151
+    char_end: 22159
+    ref_text: п. 4.3.3
+    ref_key: п 4.3.3
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 34
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 22338
+    char_end: 22346
+    ref_text: п. 4.3.3
+    ref_key: п 4.3.3
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: п 4.3.4
+  references:
+  - ref_no: 21
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 19584
+    char_end: 19592
+    ref_text: п. 4.3.4
+    ref_key: п 4.3.4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 24
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 20240
+    char_end: 20248
+    ref_text: п. 4.3.4
+    ref_key: п 4.3.4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 36
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 22772
+    char_end: 22780
+    ref_text: п. 4.3.4
+    ref_key: п 4.3.4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: п 4.3.5
+  references:
+  - ref_no: 14
+    section_id: e2cae0883496
+    kind: nav
+    char_start: 17317
+    char_end: 17325
+    ref_text: п. 4.3.5
+    ref_key: п 4.3.5
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 32
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 21982
+    char_end: 21990
+    ref_text: п. 4.3.5
+    ref_key: п 4.3.5
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: п 4.3.6
+  references:
+  - ref_no: 30
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 21528
+    char_end: 21536
+    ref_text: п. 4.3.6
+    ref_key: п 4.3.6
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: пп 4.1.5
+  references:
+  - ref_no: 18
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 18591
+    char_end: 18600
+    ref_text: пп. 4.1.5
+    ref_key: пп 4.1.5
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: пп 4.2.2
+  references:
+  - ref_no: 27
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 20822
+    char_end: 20831
+    ref_text: пп. 4.2.2
+    ref_key: пп 4.2.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: пп 4.3.1
+  references:
+  - ref_no: 8
+    section_id: e2cae0883496
+    kind: nav
+    char_start: 16104
+    char_end: 16113
+    ref_text: пп. 4.3.1
+    ref_key: пп 4.3.1
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 9
+    section_id: e2cae0883496
+    kind: nav
+    char_start: 16347
+    char_end: 16356
+    ref_text: пп. 4.3.1
+    ref_key: пп 4.3.1
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 10
+    section_id: e2cae0883496
+    kind: nav
+    char_start: 16615
+    char_end: 16624
+    ref_text: пп. 4.3.1
+    ref_key: пп 4.3.1
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: пп 4.3.1 4.3.4
+  references:
+  - ref_no: 38
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 23173
+    char_end: 23188
+    ref_text: пп. 4.3.1–4.3.4
+    ref_key: пп 4.3.1 4.3.4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: пп 4.3.2
+  references:
+  - ref_no: 19
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 19064
+    char_end: 19073
+    ref_text: пп. 4.3.2
+    ref_key: пп 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 20
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 19315
+    char_end: 19324
+    ref_text: пп. 4.3.2
+    ref_key: пп 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 23
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 20022
+    char_end: 20031
+    ref_text: пп. 4.3.2
+    ref_key: пп 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 26
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 20611
+    char_end: 20620
+    ref_text: пп. 4.3.2
+    ref_key: пп 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 28
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 21083
+    char_end: 21092
+    ref_text: пп. 4.3.2
+    ref_key: пп 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 29
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 21324
+    char_end: 21333
+    ref_text: пп. 4.3.2
+    ref_key: пп 4.3.2
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: пп 4.3.3
+  references:
+  - ref_no: 31
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 21782
+    char_end: 21791
+    ref_text: пп. 4.3.3
+    ref_key: пп 4.3.3
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: прило 3
+  references:
+  - ref_no: 5
+    section_id: 1659e3736b78
+    kind: external
+    char_start: 12216
+    char_end: 12274
+    ref_text: (см. Приложение 3; приложение 3 отсутствует в базе знаний)
+    ref_key: прило 3
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: разд 4
+  references:
+  - ref_no: 13
+    section_id: e2cae0883496
+    kind: nav
+    char_start: 17308
+    char_end: 17315
+    ref_text: разд. 4
+    ref_key: разд 4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 15
+    section_id: e2cae0883496
+    kind: nav
+    char_start: 17553
+    char_end: 17560
+    ref_text: разд. 4
+    ref_key: разд 4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 16
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 18162
+    char_end: 18169
+    ref_text: разд. 4
+    ref_key: разд 4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+  - ref_no: 17
+    section_id: bbfbb45eaea3
+    kind: nav
+    char_start: 18354
+    char_end: 18361
+    ref_text: разд. 4
+    ref_key: разд 4
+    doc_id: null
+    map_source: none
+    target_section_id: null
+- ref_key: руков экспл автом шасси merce benz atego 1518
+  references:
+  - ref_no: 2
+    section_id: 3342c7a0ed07
+    kind: external
+    char_start: 2358
+    char_end: 2475
+    ref_text: согласно «Руководству по эксплуатации автомобиля шасси Мерседес Бенц
+      ATEGO 1518» (документ отсутствует в базе знаний)
+    ref_key: руков экспл автом шасси merce benz atego 1518
+    doc_id: atego-1518-re
+    map_source: title
+    target_section_id: null
+- ref_key: руков экспл гидра насос устан
+  references:
+  - ref_no: 6
+    section_id: 366bd234d6a3
+    kind: external
+    char_start: 13247
+    char_end: 13356
+    ref_text: согласно «Руководству по эксплуатации» гидравлической насосной установки
+      (документ отсутствует в базе знаний)
+    ref_key: руков экспл гидра насос устан
+    doc_id: hydro-pump-re
+    map_source: title
+    target_section_id: null
+- ref_key: техни описа инстр экспл автом
+  references:
+  - ref_no: 3
+    section_id: fecbce1a8075
+    kind: external
+    char_start: 4041
+    char_end: 4150
+    ref_text: согласно «Техническому описанию и инструкции по эксплуатации автомобиля»
+      (документ отсутствует в базе знаний)
+    ref_key: техни описа инстр экспл автом
+    doc_id: vehicle-to-ie
+    map_source: title
+    target_section_id: null
+merge_suggestions:
+- first: п 4.2.2
+  second: пп 4.2.2
+  score: 93.33333333333333
+- first: п 4.3.2
+  second: пп 4.3.2
+  score: 93.33333333333333
+- first: п 4.3.3
+  second: пп 4.3.3
+  score: 93.33333333333333
+- first: пп 4.3.1
+  second: пп 4.3.1 4.3.4
+  score: 100.0

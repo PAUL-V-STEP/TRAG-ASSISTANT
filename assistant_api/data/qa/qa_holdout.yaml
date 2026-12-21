@@ -1,0 +1,264 @@
+# Замороженный holdout, утверждён владельцем 20.12.2026. Не использовать для настройки.
+# Изменение состава требует нового решения владельца и новой версии набора.
+schema_version: 1
+status: approved
+approved_by: "Степанов П.В."
+approved_at: 2026-12-20
+used_for_tuning: false
+source: "AI draft; состав проверен и утверждён владельцем"
+composition:
+  direct: 30
+  hybrid: 10
+  none: 10
+
+questions:
+  - id: h001
+    question: "Какие категории технического обслуживания предусмотрены для этого автолифта?"
+    expected_decision: direct
+    expected_qa_id: qa001
+    facts: ["ежедневное техническое обслуживание (ЕО)", "техническое обслуживание № 1 (ТО-1)", "сезонное техническое обслуживание (СО)"]
+  - id: h002
+    question: "Какой промежуток времени допускается между плановыми ТО-1?"
+    expected_decision: direct
+    expected_qa_id: qa002
+    facts: ["2 месяца", "250 ч"]
+  - id: h003
+    question: "При какой наработке гидравлики наступает ТО-1, если не учитывать два месяца?"
+    expected_decision: direct
+    expected_qa_id: qa003
+    facts: ["250 ч"]
+  - id: h004
+    question: "В какие сезоны выполняют сезонное обслуживание автолифта?"
+    expected_decision: direct
+    expected_qa_id: qa004
+    facts: ["весной", "осенью"]
+  - id: h005
+    question: "Какая длительность обычного ежедневного обслуживания без зимней поправки?"
+    expected_decision: direct
+    expected_qa_id: qa005
+    facts: ["25 мин"]
+  - id: h006
+    question: "Какая норма времени для ЕО в холодный сезон?"
+    expected_decision: direct
+    expected_qa_id: qa006
+    facts: ["50 мин", "25 мин"]
+  - id: h007
+    question: "Какое время занимает полный комплекс ТО-1 вместе с ежедневными операциями?"
+    expected_decision: direct
+    expected_qa_id: qa007
+    facts: ["около 6 ч", "5,2 ч", "25 мин", "50 мин"]
+  - id: h008
+    question: "Какое время требуется для сезонного ТО с учётом работ ТО-1?"
+    expected_decision: direct
+    expected_qa_id: qa008
+    facts: ["около 10 ч", "5,0 ч", "5,2 ч"]
+  - id: h009
+    question: "Что выполняют при ежедневном обслуживании до рейса и после него?"
+    expected_decision: direct
+    expected_qa_id: qa009
+    facts: ["подготовка автолифта к выезду", "обслуживание его после окончания работы", "внутри фургона"]
+  - id: h010
+    question: "Что необходимо контролировать перед отправкой автолифта на перрон?"
+    expected_decision: direct
+    expected_qa_id: qa010
+    facts: ["уровень масла в картере двигателя", "уровень антифриза в расширительном бачке", "уровень гидрожидкости в баке гидросистемы", "исправность пневматических шин"]
+  - id: h011
+    question: "Что контролируют после запуска мотора при ежедневном обслуживании?"
+    expected_decision: direct
+    expected_qa_id: qa011
+    facts: ["работу двигателя по контрольным приборам", "работу генератора", "работу проблескового маяка"]
+  - id: h012
+    question: "Как поступить с гидрожидкостью при отрицательной температуре перед эксплуатацией?"
+    expected_decision: direct
+    expected_qa_id: qa012
+    facts: ["не менее 15 мин"]
+  - id: h013
+    question: "Какой минимум времени насос работает без нагрузки для прогрева жидкости?"
+    expected_decision: direct
+    expected_qa_id: qa013
+    facts: ["не менее 15 мин"]
+  - id: h014
+    question: "Какие действия завершают ежедневное обслуживание после работы?"
+    expected_decision: direct
+    expected_qa_id: qa014
+    facts: ["очистить автолифт от пыли и грязи", "произвести наружный осмотр узлов и механизмов", "проверить состояние электрических проводов и разъемов", "проверить крепление аккумуляторных батарей и надежность контактов наконечников и выводов батарей"]
+  - id: h015
+    question: "Как определяется необходимость санитарной обработки фургона по неделям?"
+    expected_decision: direct
+    expected_qa_id: qa015
+    facts: ["два-три раза в неделю", "ежедневно"]
+  - id: h016
+    question: "Какие принадлежности и температура воды нужны для санитарной обработки кузова?"
+    expected_decision: direct
+    expected_qa_id: qa016
+    facts: ["20–60 °C"]
+  - id: h017
+    question: "Какое количество Магос Унидем требуется на ведро с 10 л теплой воды?"
+    expected_decision: direct
+    expected_qa_id: qa017
+    facts: ["10 л", "50 мл"]
+  - id: h018
+    question: "До какой температуры допускается нагрев чистой воды для уборки фургона?"
+    expected_decision: direct
+    expected_qa_id: qa018
+    facts: ["20–60 °C"]
+  - id: h019
+    question: "Как последовательно выполнять санитарную уборку от удаления мусора до обработки пола?"
+    expected_decision: direct
+    expected_qa_id: qa019
+    facts: ["50 мл", "10 л"]
+  - id: h020
+    question: "Требуется ли вытирать или ополаскивать поверхность после обработки моющим раствором?"
+    expected_decision: direct
+    expected_qa_id: qa020
+    facts: ["Обработанную поверхность смывать и вытирать не нужно"]
+  - id: h021
+    question: "Какие операции выполняют при первом плановом техническом обслуживании?"
+    expected_decision: direct
+    expected_qa_id: qa021
+    facts: ["произвести ежедневное техническое обслуживание (ЕО)", "снять и промыть в ультразвуковой ванне фильтроэлемент гидросистемы", "прошприцевать пресс-масленки всех шарнирных соединений", "очистить аккумуляторные батареи от следов электролита", "документ отсутствует в базе знаний"]
+  - id: h022
+    question: "Какова норма времени на промывку фильтроэлемента гидросистемы?"
+    expected_decision: direct
+    expected_qa_id: qa022
+    facts: ["2 ч"]
+  - id: h023
+    question: "Какова норма времени на смазку шарниров и направляющих при ТО-1?"
+    expected_decision: direct
+    expected_qa_id: qa023
+    facts: ["2 ч"]
+  - id: h024
+    question: "Сколько времени предусмотрено на профилактику аккумуляторных батарей при ТО-1?"
+    expected_decision: direct
+    expected_qa_id: qa024
+    facts: ["1,2 ч"]
+  - id: h025
+    question: "Какие работы и нормы времени входят в сезонное обслуживание?"
+    expected_decision: direct
+    expected_qa_id: qa025
+    facts: ["5,2 ч", "0,5 ч", "0,3 ч", "2 ч", "1,2 ч"]
+  - id: h026
+    question: "Сколько времени отведено на проверку резьбовых соединений при СО?"
+    expected_decision: direct
+    expected_qa_id: qa026
+    facts: ["0,5 ч"]
+  - id: h027
+    question: "Какова трудоёмкость проверки подшипников роликов пантографа при сезонном ТО?"
+    expected_decision: direct
+    expected_qa_id: qa027
+    facts: ["0,5 ч"]
+  - id: h028
+    question: "Какая трудоёмкость у сезонного осмотра роликовых дорожек выдвижной площадки?"
+    expected_decision: direct
+    expected_qa_id: qa028
+    facts: ["0,3 ч"]
+  - id: h029
+    question: "Какова норма времени на восстановление повреждённой окраски при СО?"
+    expected_decision: direct
+    expected_qa_id: qa029
+    facts: ["2 ч"]
+  - id: h030
+    question: "Сколько времени отведено на обслуживание электроагрегатов и осеннюю проверку отопления?"
+    expected_decision: direct
+    expected_qa_id: qa030
+    facts: ["1,2 ч"]
+  - id: h031
+    question: "Какие операции выполняются в рамках СО с годовым интервалом?"
+    expected_decision: hybrid
+    expected_qa_id: qa031
+    facts: ["один раз в год", "0,5 ч"]
+  - id: h032
+    question: "Когда необходимо демонтировать и осмотреть пальцы крепления гидроцилиндров?"
+    expected_decision: hybrid
+    expected_qa_id: qa032
+    facts: ["один раз в три года"]
+  - id: h033
+    question: "Какой интервал установлен для технического освидетельствования автолифта?"
+    expected_decision: hybrid
+    expected_qa_id: qa033
+    facts: ["один раз в год"]
+  - id: h034
+    question: "Как отобрать пробу гидрожидкости и определить наличие воды и загрязнений?"
+    expected_decision: hybrid
+    expected_qa_id: qa034
+    facts: ["0,5 %"]
+  - id: h035
+    question: "Какие пределы температуры, воды, загрязнений и класса чистоты установлены для гидрожидкости?"
+    expected_decision: hybrid
+    expected_qa_id: qa035
+    facts: ["80 °C", "0,5 %", "0,0032 %", "12-му классу", "ГОСТ 17216-71"]
+  - id: h036
+    question: "Какой верхний температурный предел рабочей жидкости гидросистемы?"
+    expected_decision: hybrid
+    expected_qa_id: qa036
+    facts: ["80 °C"]
+  - id: h037
+    question: "Какое содержание воды в гидрожидкости считается предельно допустимым?"
+    expected_decision: hybrid
+    expected_qa_id: qa037
+    facts: ["0,5 %"]
+  - id: h038
+    question: "Какой предел массы загрязнений установлен для гидрожидкости?"
+    expected_decision: hybrid
+    expected_qa_id: qa038
+    facts: ["0,0032 %"]
+  - id: h039
+    question: "Какому классу по ГОСТ 17216-71 должна соответствовать жидкость для поршневых насосов?"
+    expected_decision: hybrid
+    expected_qa_id: qa039
+    facts: ["12-му классу", "ГОСТ 17216-71"]
+  - id: h040
+    question: "Как по результатам фильтрования через промокательную бумагу распознать загрязнение?"
+    expected_decision: hybrid
+    expected_qa_id: qa040
+    facts: ["0,0032 %"]
+  - id: h041
+    question: "Какую марку моторного масла следует использовать в двигателе шасси?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h042
+    question: "Какой момент затяжки требуется для болтов колёс?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h043
+    question: "Какое давление масла должно быть в двигателе?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h044
+    question: "Какое давление воздуха нужно поддерживать в шинах?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h045
+    question: "Какой каталожный номер имеет уплотнение гидроцилиндра?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h046
+    question: "Какая ёмкость установленных аккумуляторных батарей?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h047
+    question: "Какова максимальная грузоподъёмность рабочей платформы?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h048
+    question: "Какая модель гидравлического насоса установлена на автолифте?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h049
+    question: "Какой расход топлива у автолифта на 100 км?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []
+  - id: h050
+    question: "Какие операции выполняются при ТО-2?"
+    expected_decision: none
+    expected_qa_id: null
+    facts: []

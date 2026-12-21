@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from types import SimpleNamespace
 
 import pytest
@@ -13,7 +14,19 @@ from assistant_api.indexing import (
     index_components,
 )
 from assistant_api.llm_client import LLMAttempt, LLMError, LLMResult
+from assistant_api.section_chunking import (
+    chunk_canonical_sections,
+    parse_canonical_sections,
+)
 from assistant_api.settings import load_settings
+
+
+@pytest.fixture(autouse=True)
+def fake_report_tokenizer(monkeypatch):
+    monkeypatch.setattr(
+        "assistant_api.index_manager._token_count",
+        lambda text: len(text.split()),
+    )
 
 
 class FakeCollection:
@@ -33,6 +46,15 @@ class FakeCollection:
 
     def count(self):
         return len(self.ids)
+
+    def get(self, *, where=None, include=None):
+        where = where or {}
+        ids = [
+            chunk_id
+            for chunk_id, metadata in zip(self.ids, self.metadatas)
+            if all(metadata.get(key) == value for key, value in where.items())
+        ]
+        return {"ids": ids}
 
 
 class FakeChroma:
@@ -123,13 +145,28 @@ def ready_registry(tmp_path, settings, kb_version="kb"):
     registry = IndexRegistry(tmp_path / "registry.sqlite")
     components = index_components(settings, kb_version)
     index_version = registry.start_build(components)
-    chunks = chunk_canonical_text(
-        source_text(),
-        source_path="manual.txt",
-        chunk_size=settings.CHUNK_SIZE,
-        overlap=settings.CHUNK_OVERLAP,
-    )
-    registry.save_chunks(index_version, chunks)
+    if settings.CHUNKER_VERSION == "2":
+        sections = parse_canonical_sections(
+            source_text(),
+            source_path="manual.txt",
+            section_context_prefix=settings.SECTION_CONTEXT_PREFIX,
+        )
+        chunks = chunk_canonical_sections(
+            source_text(),
+            source_path="manual.txt",
+            chunk_size=settings.CHUNK_SIZE,
+            overlap=settings.CHUNK_OVERLAP,
+            section_context_prefix=settings.SECTION_CONTEXT_PREFIX,
+        )
+    else:
+        sections = []
+        chunks = chunk_canonical_text(
+            source_text(),
+            source_path="manual.txt",
+            chunk_size=settings.CHUNK_SIZE,
+            overlap=settings.CHUNK_OVERLAP,
+        )
+    registry.save_chunks(index_version, chunks, sections=sections)
     registry.mark_ready(index_version, len(chunks))
     return registry, components, index_version
 
@@ -274,3 +311,107 @@ def test_dimension_mismatch_leaves_version_unusable(tmp_path):
     _, index_version = manager.expected("kb")
     assert registry.get_version(index_version)["status"] == "building"
     assert len(registry.calls(index_version)) == 1
+
+
+def test_v2_metadata_embedding_text_report_and_missing_docs_hash(tmp_path):
+    missing_docs = tmp_path / "missing_docs.yaml"
+    missing_docs.write_text("version: 1\n", encoding="utf-8")
+    settings = settings_for(
+        tmp_path,
+        CHUNK_OVERLAP=20,
+        MISSING_DOCS_FILE=str(missing_docs),
+    )
+    registry = IndexRegistry(tmp_path / "registry.sqlite")
+    chroma = FakeChroma()
+    llm = FakeLLM()
+    manager = IndexManager(settings, llm, registry=registry, chroma_client=chroma)
+    source = "1. ГЛАВА\n\n" + "а" * 100 + "\n\nКороткий хвост."
+
+    manager.rebuild(source, tmp_path / "manual.txt", "kb")
+    _, index_version = manager.expected("kb")
+    chunks = chunk_canonical_sections(
+        source,
+        source_path="manual.txt",
+        chunk_size=120,
+        overlap=20,
+    )
+    collection = chroma.collections[index_collection_name(index_version)]
+
+    assert len(chunks) == 2
+    assert sum(llm.calls, []) == [chunk.embedding_text for chunk in chunks]
+    assert collection.documents == [chunk.text for chunk in chunks]
+    rows = registry.chunks(index_version)
+    metadata_fields = (
+        "section_id",
+        "section_no",
+        "section_part_no",
+        "section_parts_total",
+        "section_char_start",
+        "section_char_end",
+        "section_norm_sha256",
+        "section_path",
+        "section_kind",
+        "char_start",
+        "char_end",
+        "text_sha256",
+        "embedding_text_sha256",
+    )
+    for row, metadata, chunk in zip(rows, collection.metadatas, chunks):
+        for field in metadata_fields:
+            assert row[field] == metadata[field] == getattr(chunk, field)
+    sections = registry.sections(index_version)
+    assert len(sections) == 1
+    assert sections[0]["parts_total"] == 2
+    assert sections[0]["section_title"] == "1. ГЛАВА"
+    assert registry.get_version(index_version)["missing_docs_sha256"] == hashlib.sha256(
+        missing_docs.read_bytes()
+    ).hexdigest()
+
+    assert manager.last_report_path == tmp_path / "reports" / f"index_{index_version}.md"
+    report = manager.last_report_path.read_text(encoding="utf-8")
+    assert "| section_no | section_id | section_path | chars | parts_total | режим |" in report
+    assert "| position | chunk_id | section_part_no/parts_total | chars | tokens |" in report
+    assert "| 0 |" in report and "| 1 |" in report
+    assert "1/2" in report and "2/2" in report
+    assert "- Разделов: 1" in report
+    assert "- Частей: 2" in report
+
+
+def test_open_ready_rejects_incomplete_chroma_section(tmp_path):
+    settings = settings_for(tmp_path)
+    registry = IndexRegistry(tmp_path / "registry.sqlite")
+    chroma = FakeChroma()
+    manager = IndexManager(settings, FakeLLM(), registry=registry, chroma_client=chroma)
+    manager.rebuild(source_text(), tmp_path / "manual.txt", "kb")
+    _, index_version = manager.expected("kb")
+    collection = chroma.collections[index_collection_name(index_version)]
+    collection.metadatas[0]["section_id"] = "missing-section"
+
+    with pytest.raises(IndexConsistencyError, match="Требуется --rebuild-index"):
+        manager.open_ready("kb")
+
+
+def test_chunker_v1_remains_supported_without_section_metadata(tmp_path):
+    settings = settings_for(tmp_path, CHUNKER_VERSION="1")
+    registry = IndexRegistry(tmp_path / "registry.sqlite")
+    chroma = FakeChroma()
+    llm = FakeLLM()
+    manager = IndexManager(settings, llm, registry=registry, chroma_client=chroma)
+
+    manager.rebuild(source_text(), tmp_path / "manual.txt", "kb")
+    _, index_version = manager.expected("kb")
+    expected = chunk_canonical_text(
+        source_text(),
+        source_path="manual.txt",
+        chunk_size=120,
+        overlap=0,
+    )
+    collection = chroma.collections[index_collection_name(index_version)]
+
+    assert collection.ids == [chunk.chunk_id for chunk in expected]
+    assert collection.documents == [chunk.text for chunk in expected]
+    assert sum(llm.calls, []) == [chunk.text for chunk in expected]
+    assert "section_id" not in collection.metadatas[0]
+    assert registry.sections(index_version) == []
+    assert registry.chunks(index_version)[0]["section_id"] is None
+    assert manager.open_ready("kb").collection is collection

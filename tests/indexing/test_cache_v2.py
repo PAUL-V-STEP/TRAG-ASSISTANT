@@ -183,3 +183,54 @@ def test_cache_key_canonicalizes_signature_field_order():
     second = make_cache_key("hash", {"a": "текст", "b": 2})
     assert first == second
     assert make_cache_key("hash", {"a": "другой", "b": 2}) != first
+
+
+def test_hybrid_decision_qa_id_and_notices_are_signed_and_preserved(tmp_path):
+    cache = cache_for(tmp_path)
+    cache.qa_content_version = "content-v1"
+    notices = [{"notice_identity": "doc:one", "doc_id": "one", "n": None, "source": "qa_record"}]
+    put(cache, qa_decision="hybrid", qa_id="qa001", ref_notices=notices)
+    assert get(cache) is None
+    assert get(cache, qa_decision="hybrid", qa_id="qa002") is None
+    hit = get(cache, qa_decision="hybrid", qa_id="qa001")
+    assert hit["answer"] == "Ответ"
+    assert hit["ref_notices"] == notices
+    cache.qa_content_version = "content-v2"
+    assert get(cache, qa_decision="hybrid", qa_id="qa001") is None
+
+
+def test_signature_retains_base_fields_and_all_response_parameters(tmp_path):
+    cache = cache_for(tmp_path)
+    signature = cache._signature("canonical", "procedure", "гидросистема", "ТО-1", "hybrid", "qa001")
+    expected = {
+        "index_version", "generation_model", "normalizer_model", "normalizer_version",
+        "prompt_version", "response_schema_version", "reasoning_effort", "temperature",
+        "llm_max_tokens", "normalizer_max_tokens", "postprocessing_version",
+        "qa_hybrid_version", "qa_hybrid_number_check", "qa_hybrid_draft_mode",
+        "qa_content_version", "review_hash_version", "qa_source_hash_version",
+        "qa_mode", "qa_require_verified", "qa_direct_max_distance",
+        "qa_hybrid_max_distance", "qa_min_margin", "qa_lexical_weight",
+        "qa_embedding_weight", "qa_candidate_k", "qa_vector_query_k",
+        "qa_decision", "qa_id", "retriever_version", "assembly_version",
+        "context_units_k", "context_max_chars", "context_min_unit_chars",
+        "section_max_chars", "section_window_radius", "ref_expand_enabled",
+        "ref_units_k", "ref_notice_version", "ref_notice_max",
+        "ref_notice_fallback_ratio", "missing_docs_sha256", "retriever_candidate_k",
+        "retriever_lexical_k", "retriever_semantic_weight", "retriever_lexical_weight",
+        "retriever_mmr_lambda", "retriever_bm25_k1", "retriever_bm25_b",
+        "intent", "node", "maintenance_level",
+    }
+    assert set(signature) == expected
+    assert signature["qa_decision"] == "hybrid"
+    assert signature["qa_id"] == "qa001"
+
+
+def test_missing_docs_catalog_hash_changes_signature(tmp_path):
+    settings = settings_for(tmp_path, MISSING_DOCS_FILE=str(tmp_path / "missing.yaml"))
+    catalog = tmp_path / "missing.yaml"
+    catalog.write_text("documents: []\n", encoding="utf-8")
+    cache = cache_for(tmp_path, settings=settings)
+    put(cache)
+    assert get(cache) is not None
+    catalog.write_text("documents: []\n# changed\n", encoding="utf-8")
+    assert get(cache) is None

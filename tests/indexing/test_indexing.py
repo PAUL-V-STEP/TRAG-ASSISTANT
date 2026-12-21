@@ -124,9 +124,11 @@ def test_index_version_changes_for_every_component():
         "provider": "other",
         "embedding_model_canonical": "other-embedding",
         "embedding_dimensions": 1024,
-        "CHUNKER_VERSION": "2",
+        "CHUNKER_VERSION": "1",
         "chunk_size": 600,
         "overlap": 50,
+        "section_context_prefix": "",
+        "REF_EXTRACT_VERSION": 2,
     }
     for key, value in changes.items():
         changed = {**base, key: value}

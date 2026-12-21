@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS cache_v2 (
     embedding TEXT,
     answer TEXT NOT NULL,
     answer_source TEXT NOT NULL,
+    ref_notices TEXT,
     context TEXT,
     created_utc TEXT NOT NULL,
     cache_ttl_s INTEGER NOT NULL,
@@ -95,6 +96,7 @@ class RAGCache:
         self.generation_model = generation_model or self.settings.LLM_MODEL
         self.normalizer_model = normalizer_model or self.settings.NORMALIZER_MODEL
         self.semantic_threshold = self.settings.SEMANTIC_CACHE_MIN_SIMILARITY
+        self.qa_content_version = ""
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
@@ -107,6 +109,9 @@ class RAGCache:
     def _init_db(self) -> None:
         with self._connect() as conn:
             conn.executescript(_SCHEMA)
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(cache_v2)")}
+            if "ref_notices" not in columns:
+                conn.execute("ALTER TABLE cache_v2 ADD COLUMN ref_notices TEXT")
             version = conn.execute("PRAGMA user_version").fetchone()[0]
             if version == 0:
                 conn.execute("PRAGMA user_version=2")
@@ -119,24 +124,68 @@ class RAGCache:
         intent: str | None,
         node: str | None,
         maintenance_level: str | None,
+        qa_decision: str | None = None,
+        qa_id: str | None = None,
     ) -> dict[str, Any]:
         del canonical  # Канонический вопрос хранится, но не блокирует semantic lookup.
+        from assistant_api.qa_layer.review import QA_SOURCE_HASH_VERSION, REVIEW_HASH_VERSION
+
+        settings = self.settings
+        missing_path = settings.resolve_path("MISSING_DOCS_FILE")
+        missing_sha256 = (
+            hashlib.sha256(missing_path.read_bytes()).hexdigest()
+            if missing_path and missing_path.exists()
+            else None
+        )
         return {
             "index_version": self.index_version,
             "generation_model": self.generation_model,
             "normalizer_model": self.normalizer_model,
-            "normalizer_version": self.settings.NORMALIZER_VERSION,
+            "normalizer_version": settings.NORMALIZER_VERSION,
             "prompt_version": self.prompt_version,
             "response_schema_version": RESPONSE_SCHEMA_VERSION,
-            "reasoning_effort": self.settings.LLM_REASONING_EFFORT,
-            "temperature": self.settings.LLM_TEMPERATURE,
-            "llm_max_tokens": self.settings.LLM_MAX_TOKENS,
-            "normalizer_max_tokens": self.settings.NORMALIZER_MAX_TOKENS,
-            "retriever_top_k": self.settings.RETRIEVER_TOP_K,
+            "reasoning_effort": settings.LLM_REASONING_EFFORT,
+            "temperature": settings.LLM_TEMPERATURE,
+            "llm_max_tokens": settings.LLM_MAX_TOKENS,
+            "normalizer_max_tokens": settings.NORMALIZER_MAX_TOKENS,
             "postprocessing_version": POSTPROCESSING_VERSION,
-            "qa_hybrid_version": (
-                f"{QA_HYBRID_VERSION}:number_check={int(self.settings.QA_HYBRID_NUMBER_CHECK)}"
-            ),
+            "qa_hybrid_version": QA_HYBRID_VERSION,
+            "qa_hybrid_number_check": settings.QA_HYBRID_NUMBER_CHECK,
+            "qa_hybrid_draft_mode": getattr(settings, "QA_HYBRID_DRAFT_MODE", "exclude"),
+            "qa_content_version": self.qa_content_version,
+            "review_hash_version": REVIEW_HASH_VERSION,
+            "qa_source_hash_version": QA_SOURCE_HASH_VERSION,
+            "qa_mode": settings.QA_MODE,
+            "qa_require_verified": settings.QA_REQUIRE_VERIFIED,
+            "qa_direct_max_distance": settings.QA_DIRECT_MAX_DISTANCE,
+            "qa_hybrid_max_distance": settings.QA_HYBRID_MAX_DISTANCE,
+            "qa_min_margin": settings.QA_MIN_MARGIN,
+            "qa_lexical_weight": settings.QA_LEXICAL_WEIGHT,
+            "qa_embedding_weight": 1 - settings.QA_LEXICAL_WEIGHT,
+            "qa_candidate_k": settings.QA_CANDIDATE_K,
+            "qa_vector_query_k": settings.QA_VECTOR_QUERY_K,
+            "qa_decision": qa_decision or "none",
+            "qa_id": qa_id or "",
+            "retriever_version": getattr(settings, "RETRIEVER_VERSION", 2),
+            "assembly_version": getattr(settings, "ASSEMBLY_VERSION", 1),
+            "context_units_k": getattr(settings, "CONTEXT_UNITS_K", 3),
+            "context_max_chars": getattr(settings, "CONTEXT_MAX_CHARS", 6000),
+            "context_min_unit_chars": getattr(settings, "CONTEXT_MIN_UNIT_CHARS", 300),
+            "section_max_chars": getattr(settings, "SECTION_MAX_CHARS", 2000),
+            "section_window_radius": getattr(settings, "SECTION_WINDOW_RADIUS", 1),
+            "ref_expand_enabled": getattr(settings, "REF_EXPAND_ENABLED", False),
+            "ref_units_k": getattr(settings, "REF_UNITS_K", 1),
+            "ref_notice_version": getattr(settings, "REF_NOTICE_VERSION", 1),
+            "ref_notice_max": getattr(settings, "REF_NOTICE_MAX", 2),
+            "ref_notice_fallback_ratio": getattr(settings, "REF_NOTICE_FALLBACK_RATIO", 80),
+            "missing_docs_sha256": missing_sha256,
+            "retriever_candidate_k": getattr(settings, "RETRIEVER_CANDIDATE_K", 20),
+            "retriever_lexical_k": getattr(settings, "RETRIEVER_LEXICAL_K", 20),
+            "retriever_semantic_weight": getattr(settings, "RETRIEVER_SEMANTIC_WEIGHT", 0.7),
+            "retriever_lexical_weight": getattr(settings, "RETRIEVER_LEXICAL_WEIGHT", 0.3),
+            "retriever_mmr_lambda": getattr(settings, "RETRIEVER_MMR_LAMBDA", 0.75),
+            "retriever_bm25_k1": 1.5,
+            "retriever_bm25_b": 0.75,
             "intent": intent or "",
             "node": node or "",
             "maintenance_level": maintenance_level or "",
@@ -177,6 +226,8 @@ class RAGCache:
         canonical: str | None = None,
         request_uuid: str | None = None,
         origin: str = "request",
+        qa_decision: str | None = None,
+        qa_id: str | None = None,
     ) -> Optional[Dict[str, Any]]:
         del cache_key, canonicalization  # Старый ключ и схема не участвуют в cache_v2.
         normalized = self._normalized_query(query, standalone)
@@ -188,6 +239,8 @@ class RAGCache:
             slots.get("intent"),
             slots.get("node"),
             slots.get("maintenance_level"),
+            qa_decision,
+            qa_id,
         )
         signature_json = canonical_json(signature)
         qh = query_hash(normalized)
@@ -250,6 +303,10 @@ class RAGCache:
             context = json.loads(row["context"]) if row["context"] else None
         except json.JSONDecodeError:
             context = None
+        try:
+            ref_notices = json.loads(row["ref_notices"]) if row["ref_notices"] else []
+        except json.JSONDecodeError:
+            ref_notices = []
         return {
             "query": row["query"],
             "answer": row["answer"],
@@ -260,6 +317,7 @@ class RAGCache:
             "match_type": match_type,
             "similarity": similarity,
             "answer_source": row["answer_source"],
+            "ref_notices": ref_notices,
             "cache_ref_request_uuid": row["cache_ref_request_uuid"],
             "index_version": row["index_version"],
             "cache_key": row["cache_key"],
@@ -282,6 +340,9 @@ class RAGCache:
         cache_ref_request_uuid: str | None = None,
         request_uuid: str | None = None,
         origin: str = "request",
+        qa_decision: str | None = None,
+        qa_id: str | None = None,
+        ref_notices: list | None = None,
     ) -> str | None:
         del cache_key  # Старый одно-query_hash ключ намеренно не используется.
         if status != "ok" or not cost_accounted:
@@ -289,7 +350,7 @@ class RAGCache:
         normalized = self._normalized_query(query, standalone)
         if not normalized:
             return None
-        signature = self._signature(canonical, intent, node, maintenance_level)
+        signature = self._signature(canonical, intent, node, maintenance_level, qa_decision, qa_id)
         qh = query_hash(normalized)
         full_key = make_cache_key(qh, signature)
         embedding_json = None
@@ -314,10 +375,10 @@ class RAGCache:
                     prompt_version, response_schema_version, reasoning_effort,
                     temperature, postprocessing_version, qa_hybrid_version,
                     canonical, intent, node, maintenance_level, embedding,
-                    answer, answer_source, context, created_utc,
+                    answer, answer_source, ref_notices, context, created_utc,
                     cache_ttl_s, semantic_ttl_s, cache_ref_request_uuid
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                          ?, ?, ?, ?, ?, ?, ?)
+                          ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     full_key,
@@ -341,6 +402,7 @@ class RAGCache:
                     embedding_json,
                     answer,
                     answer_source,
+                    json.dumps(ref_notices, ensure_ascii=False) if ref_notices else None,
                     json.dumps(context, ensure_ascii=False) if context else None,
                     utc_now().isoformat(),
                     self.settings.CACHE_TTL_S,
@@ -349,6 +411,14 @@ class RAGCache:
                 ),
             )
         return full_key
+
+    def discard_request(self, request_uuid: str) -> None:
+        """Удаляет только новую запись незавершённого запроса, не затрагивая старые hits."""
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM cache_v2 WHERE cache_ref_request_uuid=?",
+                (request_uuid,),
+            )
 
     def clear(self) -> None:
         with self._connect() as conn:

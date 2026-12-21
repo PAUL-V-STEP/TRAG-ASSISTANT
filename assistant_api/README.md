@@ -32,9 +32,9 @@
 
 ## 1. Назначение
 
-Ассистент отвечает на вопросы по техническому обслуживанию автолифта АЛ 3У-М6. Источник знаний — один текстовый файл (`DATA_FILE`), разбитый на чанки и проиндексированный в Chroma. Перед поиском вопрос проходит нормализацию: исправление раскладки и регистра, восстановление контекста из истории, канонический вид. Часть вопросов закрывается проверенными ответами (уровень Q-A).
+Ассистент отвечает на вопросы по техническому обслуживанию автолифта АЛ 3У-М6. Источник знаний — один текстовый файл (`DATA_FILE`), разделённый на смысловые разделы и их части, проиндексированные в Chroma и SQLite-реестре. Перед поиском вопрос проходит нормализацию: исправление раскладки и регистра, восстановление контекста из истории, канонический вид. Часть вопросов закрывается проверенными ответами (уровень Q-A).
 
-`direct` отдаёт текст из `qa_base.yaml` без генерации. Записи с `verified_by: draft-ai` при `QA_REQUIRE_VERIFIED=true` дают максимум `hybrid`: проверенный ответ идёт в промпт, LLM всё равно вызывается.
+`direct` отдаёт текст из `qa_base.yaml` без генерации только после актуальной ручной проверки. Непроверенная запись в production исключается из Q-A; в development-режиме `labeled` она может использоваться в `hybrid` только как явно помеченная непроверенная справка.
 
 ## 2. Схема обработки запроса
 
@@ -58,7 +58,7 @@
   │     direct → [11]
   [8] cache             query_hash → cache_key → семантика
   │     hit → [11]
-  [9] retrieval         чанки по standalone
+  [9] retrieval         semantic+BM25 → MMR разделов → сборка C1–C6
   [10] LLM request      generate_extended_ru.txt
   [11] answer           ответ, update_state, история, кэш, лог
 ```
@@ -116,7 +116,7 @@ Fallback на текст [2], если пропало число или отри
 
 Лемматизация (`pymorphy3`), глоссарий, `rapidfuzz` (`FUZZY_CUTOFF`). Intent правилами (0 предельное значение → 7 `other`). Период: «два раза в год» → `2/год`; вопросительные формы значения не дают.
 
-`canonical` — слоты через `|`; `cache_key = sha256(NORMALIZER_VERSION | kb_version | canonical)`. Сейчас `NORMALIZER_VERSION=2`.
+`canonical` — слоты через `|`; `cache_key = sha256(NORMALIZER_VERSION | kb_version | canonical)`. Сейчас `NORMALIZER_VERSION=3`.
 
 ### [7] Уровень Q-A
 
@@ -207,7 +207,7 @@ $env:ENV_FILE="env/debug.env"; .\venv_py311\Scripts\python.exe -m assistant_api.
 
 Полная таблица — `env.example` (из `settings.py` скриптом `scripts/gen_env_docs.py`).
 
-Типичные значения для консоли: `QA_LAYER_ENABLED=true`, `QA_MODE=full`, `QA_REQUIRE_VERIFIED=true`, `QA_TOP_K=15`, `NORMALIZER_VERSION=2`.
+Типичные значения для консоли: `QA_LAYER_ENABLED=true`, `QA_MODE=full`, `QA_REQUIRE_VERIFIED=true`, `QA_TOP_K=15`, `NORMALIZER_VERSION=3`.
 
 ## 7. Запуск
 
@@ -261,13 +261,71 @@ $env:ENV_FILE="env/debug.env"; .\venv_py311\Scripts\python.exe -m assistant_api.
 
 Файл `CACHE_DIR/cache__<index_version>.db`, таблица `cache_v2`. Старые `api_rag_cache.db`, `rag_cache.db` и записи прежней таблицы `cache` не читаются и не мигрируются.
 
+Полная подпись включает модель и версию нормализации, prompt, `index_version`, retrieval/assembly, лимиты контекста, внешние документы, Q-A thresholds и `qa_content_version`. Для `hybrid` дополнительно учитываются `qa_decision` и `qa_id`; такие ответы кешируются наравне с `rag`. `direct` в кеш не попадает. Ответ с любым событием `section_incomplete` не кешируется.
+
 Очистка: команда `clear` в консоли или удаление файла БД. Подбор порога: `python scripts/eval_cache_threshold.py`. Полное отключение: `EXACT_CACHE_ENABLED=false` и `SEMANTIC_CACHE_ENABLED=false`.
 
 ## 9. Уровень Q-A
 
-- Добавление: `qa_base.yaml` → `validate` → `build` → `test`. Перефразировки **не** копировать из `qa_tests.yaml`.
-- Проверка человеком: `qa_tool verify <id> --by "Фамилия"`; до этого максимум `hybrid`.
-- Устаревание: смена `DATA_FILE` меняет `kb_version`, слой отключается до `build`.
+`direct` выдаётся только для записи с актуальными `verified_hash` и `verified_sections`. В production непроверенные записи исключаются (`QA_HYBRID_DRAFT_MODE=exclude`); режим `labeled` предназначен только для разработки и явно помечает справку как непроверенную.
+
+### Формат базы Q-A (`qa_base.yaml`)
+
+| Поле | Назначение и допустимые значения |
+|---|---|
+| `id` | Уникальный `qaNNN`; повторно не используется |
+| `question` | Основная формулировка вопроса |
+| `paraphrases` | Список формулировок того же смысла; копии тестов и holdout запрещены |
+| `answer` | Ответ только по указанным частям руководства |
+| `source` | Номера пунктов, `Раздел N. Общие положения` или `Глоссарий: <термин>` |
+| `source_note` | Необязательное пояснение выбора источника |
+| `intent` | `procedure`, `parameter_value`, `periodicity`, `safety`, `parts`, `fault_diagnosis`, `other` |
+| `node` | `гидросистема`, `подъемный механизм`, `фургон`, `электрооборудование`, `шасси`, `площадки`, `опоры` или `null` |
+| `maintenance_level` | `ЕО`, `ТО-1`, `СО` или `null` |
+| `condition` | `зима`, `сильное загрязнение` или `null` |
+| `period` | Канонический интервал/частота, список таких значений или `null` |
+| `answer_group` | Необязательная группа содержательно одинаковых ответов |
+| `facts` | Дословные факты, присутствующие и в ответе, и в источнике |
+| `derived` | Список `{value, terms, unit, round_to}` для вычисленных итогов |
+| `external_doc_ids` | Подтверждённые проверяющим `doc_id` из `missing_docs.yaml` |
+| `tags` | Свободные метки, не влияющие на поиск |
+| `status` | `active`, `disabled`, `invalid` |
+| `invalid_reason` | Для `invalid`: `no_source`, `not_in_document`, `external_document`, `contradicts_document` |
+| `review_note` | Комментарий проверяющего; обязателен для `disabled` и `invalid` |
+| `verified_by`, `verified_at` | Проверяющий из `reviewers.yaml` и дата; у новой записи `draft-ai` и `null` |
+| `verified_hash`, `verified_sections` | Отпечатки записи и источников; заполняет только `qa_tool` |
+
+Шаблон новой записи:
+
+```yaml
+- id: qa051
+  question: "Вопрос по руководству?"
+  paraphrases: []
+  answer: "Ответ с фактами из указанного пункта."
+  source: ["4.3.2"]
+  intent: parameter_value
+  node: null
+  maintenance_level: null
+  condition: null
+  period: null
+  facts: ["дословная фраза из ответа и пункта"]
+  tags: []
+  status: active
+  verified_by: draft-ai
+  verified_at: null
+```
+
+Ошибочная запись сохраняется в базе с `status: invalid`, `invalid_reason` и `review_note`; `answer_group` удаляется, а связанные match-тесты переводятся в `no_match` командой `invalidate`.
+
+### Проверка и добавление записи
+
+1. Скопировать шаблон, присвоить следующий свободный `id`, заполнить `answer`, `source` и `facts` по тексту.
+2. Выполнить `qa_tool validate` и устранить ошибки.
+3. Сформировать пакет: `qa_tool review export --ids qa051`. Проверяющий заполняет решение, все 13 пунктов контрольного списка и комментарий.
+4. Применить пакет: `qa_tool verify --from reports/qa/review/review_<дата>_<N>.md --ids qa051`. Утилита записывает `verified_by`, `verified_at`, `verified_hash` и `verified_sections`; вручную отпечатки не заполняются.
+5. Выполнить `qa_tool build` и `qa_tool test`.
+
+Дополнительные команды: `disable`, `invalidate`, `unverify`, `review status`, `review recover`, `review export --similarity`, `review similarity`. Для исторических записей допускается только строго ограниченный `verify <id> --adopt --by "<имя>" --note "<текст>"`. Изменение ответа, источника или руководства делает отпечаток устаревшим и требует повторной проверки.
 
 ## 10. Глоссарий, белый список и версии
 
@@ -283,6 +341,7 @@ $env:ENV_FILE="env/debug.env"; .\venv_py311\Scripts\python.exe -m assistant_api.
 | Нормализация | `python scripts/eval_normalization.py` (`QA_LAYER_ENABLED=false`) | `reports/` |
 | Порог кэша | `python scripts/eval_cache_threshold.py` | `reports/` |
 | Q-A | `python scripts/qa_tool test --ignore-verified` | `reports/qa/` |
+| Holdout | `python scripts/evaluate_holdout.py` (только после утверждения состава) | `reports/quality_holdout.md` |
 | Свои вопросы | `python -m assistant_api.batch --input …` | `reports/batch/` |
 
 Качество RAG оценивать при выключенном Q-A: часть эталонов входит в базу Q-A.
@@ -294,7 +353,10 @@ $env:ENV_FILE="env/debug.env"; .\venv_py311\Scripts\python.exe -m assistant_api.
 | `ТО автолифта АЛ 3У-М6 — версия для RAG V3.txt` | `DATA_FILE`, 38 строк `[глоссарий]`, без `[вопрос-ответ]` |
 | `assistant_api/data/qa/qa_base.yaml` | 50 записей Q-A |
 | `assistant_api/data/qa/qa_tests.yaml` | автотесты Q-A |
-| `env.example`, `.env`, `env/*.env` | переменные |
+| `assistant_api/data/qa/qa_holdout.yaml` | замороженный holdout из 50 вопросов; создаётся после утверждения состава владельцем |
+| `assistant_api/data/qa/reviewers.yaml`, `review_log.jsonl` | проверяющие и append-only журнал решений |
+| `missing_docs.yaml` | проверенный каталог внешних документов |
+| `env.example`, `.env`, `env/production.env` | переменные и безопасный production-шаблон |
 | `docs/ТЗ-RAG-AL.md` | техническое задание |
 | `docs/normalization_plan.md` | этап 0: исходное состояние кода |
 | `docs/diagrams/*.png` | схемы блоков и этапов |

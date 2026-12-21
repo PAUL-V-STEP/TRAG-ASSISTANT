@@ -1,0 +1,361 @@
+{
+  "decision_accuracy": 0.24,
+  "factual_answer_accuracy": 0.76,
+  "decision_correct": 12,
+  "factual_correct": 38,
+  "false_direct": 0,
+  "total": 50,
+  "passed": false,
+  "details": [
+    {
+      "id": "h001",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h002",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h003",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h004",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h005",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h006",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h007",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h008",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h009",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h010",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h011",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h012",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h013",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h014",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h015",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h016",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h017",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h018",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h019",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h020",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h021",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h022",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h023",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h024",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h025",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h026",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h027",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h028",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h029",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h030",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h031",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h032",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h033",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h034",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h035",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h036",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h037",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h038",
+      "decision_correct": false,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h039",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h040",
+      "decision_correct": false,
+      "factual_correct": false,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h041",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h042",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h043",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h044",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h045",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h046",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h047",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h048",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h049",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    },
+    {
+      "id": "h050",
+      "decision_correct": true,
+      "factual_correct": true,
+      "false_direct": false,
+      "completed": true
+    }
+  ]
+}

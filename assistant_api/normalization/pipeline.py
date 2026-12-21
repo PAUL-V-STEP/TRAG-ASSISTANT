@@ -8,6 +8,7 @@ from typing import Any
 from assistant_api.normalization.canonicalizer import canonicalize
 from assistant_api.normalization.contextualizer import contextualize
 from assistant_api.normalization.glossary import all_surface_forms, load_glossary
+from assistant_api.normalization.fallback import fallback_contextualize, standalone_is_self_contained
 from assistant_api.normalization.history import DialogMemory
 from assistant_api.normalization.history_gate import needs_history
 from assistant_api.normalization.input_fix import fix_input, is_confirm_reply
@@ -118,11 +119,7 @@ def normalize_query(
             origin=origin,
         )
         if res.error:
-            nq.rewrite_source = "fallback"
-            nq.fallback_reason = res.error
-            nq.standalone = ifx.text
-            nq.topic_switch = False
-            nq.topic_switch_source = "none"
+            _apply_fallback(nq, ifx.text, hist, memory.state, res.error, settings)
             if tracer:
                 tracer.add(4, "contextualize", f"fallback {res.error}", skipped=False)
         else:
@@ -140,14 +137,18 @@ def normalize_query(
                 " ".join(t["content"] for t in hist),
                 settings,
             )
+            if (
+                ok
+                and nq.depends_on_history
+                and not nq.needs_clarification
+                and not standalone_is_self_contained(nq.standalone, hist, settings)
+            ):
+                ok = False
+                reason = "dependent_standalone"
             if tracer:
                 tracer.add(5, "validate_rewrite", "ok" if ok else f"fail {reason}")
             if not ok:
-                nq.standalone = ifx.text
-                nq.rewrite_source = "fallback"
-                nq.fallback_reason = reason
-                nq.topic_switch = False
-                nq.topic_switch_source = "none"
+                _apply_fallback(nq, ifx.text, hist, memory.state, reason, settings)
             else:
                 nq.rewrite_source = "llm"
                 nq.topic_switch = bool(data.get("topic_switch"))
@@ -160,6 +161,8 @@ def normalize_query(
     else:
         nq.standalone = ifx.text
         nq.rewrite_source = "raw"
+        if gate and settings.CONTEXTUALIZATION_ENABLED:
+            _apply_fallback(nq, ifx.text, hist, memory.state, "contextualizer_unavailable", settings)
         if tracer:
             tracer.add(4, "contextualize", "пропущен", skipped=True)
             tracer.add(5, "validate_rewrite", "пропущен", skipped=True)
@@ -197,6 +200,19 @@ def normalize_query(
             nq.topic_switch_source = "none"
 
     return nq
+
+
+def _apply_fallback(nq, original: str, history: list[dict], state, reason: str, settings) -> None:
+    data = fallback_contextualize(original, history, state, settings)
+    nq.standalone = data["standalone"]
+    nq.rewrite_source = "fallback"
+    nq.fallback_reason = reason
+    nq.depends_on_history = True
+    nq.needs_clarification = bool(data.get("needs_clarification"))
+    nq.clarification_question = data.get("clarification_question")
+    nq.clarification_kind = "reference" if nq.needs_clarification else None
+    nq.topic_switch = False
+    nq.topic_switch_source = "none"
 
 
 def _memory_without_pending(memory: DialogMemory) -> DialogMemory:

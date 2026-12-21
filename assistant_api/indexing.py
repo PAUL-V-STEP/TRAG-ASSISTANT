@@ -73,6 +73,9 @@ def index_components(settings: Settings, kb_version: str) -> dict[str, Any]:
         "CHUNKER_VERSION": settings.CHUNKER_VERSION,
         "chunk_size": settings.CHUNK_SIZE,
         "overlap": settings.CHUNK_OVERLAP,
+        "section_context_prefix": settings.SECTION_CONTEXT_PREFIX.strip(),
+        # Версия правил 6.10.1/6.10.5 фиксирована и не настраивается через .env.
+        "REF_EXTRACT_VERSION": 1,
     }
 
 
@@ -85,6 +88,8 @@ def compute_index_version(components: dict[str, Any]) -> str:
         "CHUNKER_VERSION",
         "chunk_size",
         "overlap",
+        "section_context_prefix",
+        "REF_EXTRACT_VERSION",
     }
     if set(components) != required:
         missing = sorted(required - set(components))

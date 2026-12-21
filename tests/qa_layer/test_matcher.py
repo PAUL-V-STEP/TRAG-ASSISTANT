@@ -10,7 +10,7 @@ from assistant_api.qa_layer.matcher import decide
 
 
 class MatcherTieBreakTests(unittest.TestCase):
-    def test_same_canonical_prefers_lexical_overlap(self):
+    def test_nonunique_canonical_preserves_distances(self):
         can = "parameter_value|-|СО|-|-|трудоемкость|-|-|-|-"
         nq = NormalizedQuery(
             raw="Сколько времени на подтяжку резьбовых соединений при сезонном обслуживании?",
@@ -50,8 +50,41 @@ class MatcherTieBreakTests(unittest.TestCase):
             QA_MODE="full",
             TRACE_SHOW_CANDIDATES=10,
         )
-        dec = decide(nq, records, {}, settings)
+        dec = decide(nq, records, {"qa008": 0.2, "qa026": 0.1}, settings)
         self.assertEqual(dec.qa_id, "qa026")
+        self.assertEqual(dec.d1, 0.1)
+
+    def test_unique_canonical_sets_zero_distance(self):
+        can = "parameter_value|-|СО|-|-|трудоемкость|-|-|-|-|-"
+        nq = NormalizedQuery(
+            raw="Трудоемкость СО?",
+            cleaned="Трудоемкость СО?",
+            input_fix=InputFix(text="Трудоемкость СО?"),
+            standalone="Трудоемкость СО?",
+            canonical=can,
+            intent="parameter_value",
+            entities=Entities(maintenance_level="СО", parameter="трудоемкость"),
+        )
+        record = {
+            "id": "qa008",
+            "question": "Какова трудоемкость сезонного технического обслуживания (СО)?",
+            "paraphrases": [],
+            "intent": "parameter_value",
+            "maintenance_level": "СО",
+            "verified_by": "draft-ai",
+            "_canonical": can,
+        }
+        settings = SimpleNamespace(
+            QA_STOP_RULES_ENABLED=False,
+            QA_DIRECT_MAX_DISTANCE=0.12,
+            QA_HYBRID_MAX_DISTANCE=0.25,
+            QA_MIN_MARGIN=0.03,
+            QA_REQUIRE_VERIFIED=False,
+            QA_MODE="full",
+            TRACE_SHOW_CANDIDATES=10,
+        )
+        dec = decide(nq, [record], {"qa008": 0.2}, settings)
+        self.assertEqual(dec.qa_id, "qa008")
         self.assertEqual(dec.d1, 0.0)
 
 

@@ -23,6 +23,7 @@ DATA_RELATIVE_PATHS = {
     "APP_LOG_FILE",
     "QA_LOG_FILE",
     "QA_REPORTS_DIR",
+    "QA_REVIEW_DIR",
     "TRACE_FILE",
     "BATCH_OUTPUT_DIR",
 }
@@ -43,11 +44,13 @@ class FieldSpec:
     enum: tuple[str, ...] | None = None
     min_v: float | None = None
     max_v: float | None = None
+    allow_empty: bool = False
 
 
 # Имена совпадают с env.example и таблицей 6.3.
 SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("APP_MODE", "enum", "console", enum=("console", "batch", "telegram")),
+    FieldSpec("APP_PROFILE", "enum", "dev", enum=("dev", "production")),
     FieldSpec("ENV_FILE", "path", ""),
     FieldSpec("TRAG_DATA_DIR", "path", "."),
     FieldSpec("DATA_FILE", "path", "ТО автолифта АЛ 3У-М6 — версия для RAG V3.txt"),
@@ -67,9 +70,41 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("EMBEDDING_MODEL", "enum", "openai/text-embedding-3-small", enum=("openai/text-embedding-3-small",)),
     FieldSpec("EMBEDDING_DIMENSIONS", "int", 1536, min_v=1),
     FieldSpec("EMBED_BATCH_SIZE", "int", 100, min_v=1, max_v=100),
-    FieldSpec("CHUNKER_VERSION", "str", "1"),
+    FieldSpec("CHUNKER_VERSION", "enum", "2", enum=("1", "2")),
     FieldSpec("CHUNK_SIZE", "int", 500, min_v=50),
     FieldSpec("CHUNK_OVERLAP", "int", 100, min_v=0),
+    FieldSpec(
+        "SECTION_CONTEXT_PREFIX",
+        "str",
+        "Контекст:",
+        allow_empty=True,
+    ),
+    FieldSpec("HEADING_MAX_CHARS", "int", 120, min_v=20, max_v=500),
+    FieldSpec("CONTEXT_UNITS_K", "int", 3, min_v=1, max_v=20),
+    FieldSpec("RETRIEVER_CANDIDATE_K", "int", 20, min_v=1, max_v=200),
+    FieldSpec("RETRIEVER_LEXICAL_K", "int", 20, min_v=1, max_v=200),
+    FieldSpec("RETRIEVER_SEMANTIC_WEIGHT", "float", 0.7, min_v=0, max_v=1),
+    FieldSpec("RETRIEVER_LEXICAL_WEIGHT", "float", 0.3, min_v=0, max_v=1),
+    FieldSpec("RETRIEVER_MMR_LAMBDA", "float", 0.75, min_v=0, max_v=1),
+    FieldSpec("RETRIEVER_VERSION", "int", 2, min_v=1),
+    FieldSpec("ASSEMBLY_VERSION", "int", 1, min_v=1),
+    FieldSpec("CONTEXT_MAX_CHARS", "int", 6000, min_v=1000, max_v=12000),
+    FieldSpec("CONTEXT_MIN_UNIT_CHARS", "int", 300, min_v=100, max_v=1000),
+    FieldSpec("SECTION_MAX_CHARS", "int", 2000, min_v=500),
+    FieldSpec("SECTION_WINDOW_RADIUS", "int", 1, min_v=0, max_v=5),
+    FieldSpec("REF_EXPAND_ENABLED", "bool", False),
+    FieldSpec("REF_UNITS_K", "int", 1, min_v=0, max_v=2),
+    FieldSpec("REF_NOTICE_VERSION", "int", 1, min_v=1),
+    FieldSpec("REF_NOTICE_MAX", "int", 2, min_v=0, max_v=5),
+    FieldSpec("REF_NOTICE_FALLBACK_RATIO", "int", 80, min_v=60, max_v=100),
+    FieldSpec(
+        "REF_NOTICE_TEMPLATE",
+        "str",
+        "Примечание. Дополнительная информация может содержаться в документе «{title}», которого нет в моей базе знаний.",
+    ),
+    FieldSpec("REFS_REQUIRE_MAPPED", "bool", False),
+    FieldSpec("REF_FUZZY_SUGGEST_RATIO", "int", 90, min_v=50, max_v=100),
+    FieldSpec("DB_WRITE_LOCK_TIMEOUT_S", "float", 10.0, min_v=1, max_v=60),
     FieldSpec("LOG_LEVEL", "enum", "INFO", enum=("DEBUG", "INFO", "WARNING", "ERROR")),
     FieldSpec("PIPELINE_LOG_FILE", "path", "logs/pipeline.jsonl"),
     FieldSpec("PIPELINE_LOG_MAX_BYTES", "int", 52428800, min_v=1),
@@ -89,7 +124,7 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("NORMALIZER_MODEL", "enum", "openai/gpt-6-luna", enum=("openai/gpt-6-luna",)),
     FieldSpec("NORMALIZER_MAX_TOKENS", "int", 200, min_v=1),
     FieldSpec("NORMALIZER_TIMEOUT_S", "float", 6.0, min_v=1, max_v=30),
-    FieldSpec("NORMALIZER_VERSION", "str", "2"),
+    FieldSpec("NORMALIZER_VERSION", "str", "3"),
     FieldSpec("HISTORY_TURNS", "int", 3, min_v=0, max_v=10),
     FieldSpec("HISTORY_ANSWER_MAX_CHARS", "int", 500, min_v=100, max_v=5000),
     FieldSpec("REWRITE_MAX_RATIO", "float", 4.0, min_v=1, max_v=10),
@@ -115,6 +150,8 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("APP_LOG_MAX_BYTES", "int", 5242880, min_v=1),
     FieldSpec("APP_LOG_BACKUPS", "int", 5, min_v=0),
     FieldSpec("DISPLAY_TZ", "str", "Europe/Moscow"),
+    FieldSpec("ADMIN_SUMMARY_ENABLED", "bool", True),
+    FieldSpec("ADMIN_SUMMARY_TIME", "str", "09:00"),
     FieldSpec("PRICE_SAFETY_FACTOR", "float", 1.2, min_v=1.0),
     FieldSpec("BUDGET_DAILY_RUB", "float", 100.0, min_v=0),
     FieldSpec("BUDGET_MONTHLY_RUB", "float", 1000.0, min_v=0),
@@ -144,6 +181,9 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("QA_MANIFEST_FILE", "path", "assistant_api/data/qa/qa_manifest.json"),
     FieldSpec("QA_COLLECTION_PREFIX", "str", "qa_verified__"),
     FieldSpec("QA_TOP_K", "int", 5, min_v=1, max_v=20),
+    FieldSpec("QA_CANDIDATE_K", "int", 20, min_v=1, max_v=200),
+    FieldSpec("QA_VECTOR_QUERY_K", "int", 60, min_v=20, max_v=200),
+    FieldSpec("QA_LEXICAL_WEIGHT", "float", 0.3, min_v=0.0, max_v=1.0),
     FieldSpec("QA_DIRECT_MAX_DISTANCE", "float", 0.12, min_v=0, max_v=1),
     FieldSpec("QA_HYBRID_MAX_DISTANCE", "float", 0.25, min_v=0, max_v=1),
     FieldSpec("QA_MIN_MARGIN", "float", 0.03, min_v=0, max_v=1),
@@ -163,6 +203,15 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("QA_TEST_MIN_DIRECT_SHARE", "float", 0.6, min_v=0, max_v=1),
     FieldSpec("QA_TEST_MAX_CONTRAST_ERRORS", "int", 0, min_v=0),
     FieldSpec("QA_TEST_MAX_NOMATCH_ERRORS", "int", 0, min_v=0),
+    FieldSpec("QA_VALIDATE_STRICT", "bool", False),
+    FieldSpec("QA_PARAPHRASE_DUP_THRESHOLD", "int", 95, min_v=0, max_v=100),
+    FieldSpec("QA_TEST_LEAK_THRESHOLD", "int", 90, min_v=0, max_v=100),
+    FieldSpec("QA_HOLDOUT_FILE", "path", "assistant_api/data/qa/qa_holdout.yaml"),
+    FieldSpec("QA_REVIEWERS_FILE", "path", "assistant_api/data/qa/reviewers.yaml"),
+    FieldSpec("QA_REVIEW_DIR", "path", "reports/qa/review"),
+    FieldSpec("QA_REVIEW_LOG", "path", "assistant_api/data/qa/review_log.jsonl"),
+    FieldSpec("QA_HYBRID_DRAFT_MODE", "enum", "exclude", enum=("exclude", "labeled")),
+    FieldSpec("MISSING_DOCS_FILE", "path", "missing_docs.yaml"),
     FieldSpec("QA_CALIBRATE_DIRECT_RANGE", "range", "0.04:0.20:0.01"),
     FieldSpec("QA_CALIBRATE_HYBRID_RANGE", "range", "0.10:0.40:0.02"),
     FieldSpec("QA_CALIBRATE_MARGIN_RANGE", "range", "0:0.08:0.01"),
@@ -347,6 +396,12 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
         )
     if values["CHUNK_OVERLAP"] >= values["CHUNK_SIZE"]:
         raise ConfigError("CHUNK_OVERLAP должен быть меньше CHUNK_SIZE")
+    if abs(values["RETRIEVER_SEMANTIC_WEIGHT"] + values["RETRIEVER_LEXICAL_WEIGHT"] - 1) > 1e-9:
+        raise ConfigError("Веса RETRIEVER_SEMANTIC_WEIGHT и RETRIEVER_LEXICAL_WEIGHT должны в сумме давать 1")
+    if values["SECTION_MAX_CHARS"] > values["CONTEXT_MAX_CHARS"]:
+        raise ConfigError("SECTION_MAX_CHARS не должен превышать CONTEXT_MAX_CHARS")
+    if not re.match(r"^(?:[01]\d|2[0-3]):[0-5]\d$", values["ADMIN_SUMMARY_TIME"]):
+        raise ConfigError("ADMIN_SUMMARY_TIME должен иметь формат HH:MM")
     if values["EMBEDDING_DIMENSIONS"] != 1536:
         raise ConfigError("EMBEDDING_DIMENSIONS=1536 обязателен для text-embedding-3-small")
     if values["PROXYAPI_BASE_URL"] != "https://api.proxyapi.ru/v1":
@@ -366,6 +421,51 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
         raise ConfigError(
             "REQUEST_LOG_ENABLED=false допускается только при нулевых бюджетах и квотах"
         )
+    if values["APP_PROFILE"] == "production":
+        required = {
+            "QA_LAYER_ENABLED": True,
+            "QA_MODE": "full",
+            "QA_REQUIRE_VERIFIED": True,
+            "QA_HYBRID_DRAFT_MODE": "exclude",
+            "QA_VALIDATE_STRICT": True,
+            "REQUEST_LOG_ENABLED": True,
+            "TG_MAX_CONCURRENCY": 1,
+            "LLM_REASONING_EFFORT": "none",
+            "LLM_PROVIDER": "proxyapi",
+            "ADMIN_SUMMARY_ENABLED": True,
+        }
+        for name, expected in required.items():
+            if values[name] != expected:
+                raise ConfigError(f"production требует {name}={expected!r}")
+        if values["QA_TOOL_IGNORE_VERIFIED"]:
+            raise ConfigError("production запрещает QA_TOOL_IGNORE_VERIFIED=true")
+        if values["BUDGET_DAILY_RUB"] <= 0 or values["BUDGET_MONTHLY_RUB"] <= 0:
+            raise ConfigError("production требует положительные суточный и месячный бюджеты")
+        if values["LOG_LEVEL"] == "DEBUG":
+            raise ConfigError("production запрещает LOG_LEVEL=DEBUG")
+        data_dir = Path(values["TRAG_DATA_DIR"])
+        if not data_dir.is_absolute() or data_dir.resolve().is_relative_to(PROJECT_ROOT.resolve()):
+            raise ConfigError("production требует абсолютный TRAG_DATA_DIR вне PROJECT_ROOT")
+        for name in sorted(DATA_RELATIVE_PATHS):
+            path = Path(values[name])
+            resolved = path if path.is_absolute() else data_dir / path
+            if resolved.resolve().is_relative_to(PROJECT_ROOT.resolve()):
+                raise ConfigError(f"production требует путь {name} вне PROJECT_ROOT")
+        missing_path = Path(values["MISSING_DOCS_FILE"])
+        if not missing_path.is_absolute():
+            missing_path = PROJECT_ROOT / missing_path
+        if missing_path.exists():
+            import yaml
+
+            catalog = yaml.safe_load(missing_path.read_text(encoding="utf-8")) or {}
+            has_draft = any(
+                row.get("verified_by") == "draft"
+                for row in catalog.get("documents") or []
+                if isinstance(row, dict)
+            )
+            if not has_draft and not values["REFS_REQUIRE_MAPPED"]:
+                raise ConfigError("production требует REFS_REQUIRE_MAPPED=true для проверенного каталога")
+
     if values["APP_MODE"] == "telegram":
         if not values["REQUEST_LOG_ENABLED"]:
             raise ConfigError("Для Telegram журнал запросов обязателен")
@@ -416,19 +516,21 @@ def load_settings(
             values[name] = ""
             sources[name] = "restricted"
             continue
-        if name in cli_overrides and cli_overrides[name] is not None and str(cli_overrides[name]) != "":
+        if name in cli_overrides and cli_overrides[name] is not None and (
+            spec.allow_empty or str(cli_overrides[name]) != ""
+        ):
             values[name] = _parse_value(spec, str(cli_overrides[name]), "cli")
             sources[name] = "cli"
             continue
-        if name in os.environ and os.environ[name] != "":
+        if name in os.environ and (spec.allow_empty or os.environ[name] != ""):
             values[name] = _parse_value(spec, os.environ[name], "env")
             sources[name] = "env"
             continue
-        if name in profile_map and profile_map[name] != "":
+        if name in profile_map and (spec.allow_empty or profile_map[name] != ""):
             values[name] = _parse_value(spec, profile_map[name], profile_source_label)
             sources[name] = profile_source_label
             continue
-        if name in dotenv_map and dotenv_map[name] != "":
+        if name in dotenv_map and (spec.allow_empty or dotenv_map[name] != ""):
             values[name] = _parse_value(spec, dotenv_map[name], ".env")
             sources[name] = ".env"
             continue

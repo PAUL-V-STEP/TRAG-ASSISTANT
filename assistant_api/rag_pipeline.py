@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from assistant_api.accounting import SpendAccounting
+from assistant_api.assembly import SectionAssembler
 from assistant_api.budget_alerts import BudgetAlerts
 from assistant_api.cache import RAGCache
 from assistant_api.context import RequestContext
@@ -20,12 +21,19 @@ from assistant_api.errors import TRAGError, unavailable_message
 from assistant_api.disk_guard import DiskGuard
 from assistant_api.index_manager import IndexManager
 from assistant_api.index_registry import IndexRegistry
+from assistant_api.indexing import kb_source_path
+from assistant_api.external_docs import format_ref_notices, qa_record_notices
 from assistant_api.kb import load_kb_text
 from assistant_api.llm_client import LLMError, ProxyAPIClient, mask_sensitive
 from assistant_api.normalization.history import DialogMemory
 from assistant_api.normalization.pipeline import normalize_query
 from assistant_api.normalization.state import update_state
+from assistant_api.process_lock import ProcessLock
 from assistant_api.qa_layer.responder import format_direct, hybrid_numbers_ok
+from assistant_api.references import extract_references, load_reference_catalog
+from assistant_api.reference_prompt import ReferencePromptBuilder
+from assistant_api.retrieval import HybridRetriever
+from assistant_api.section_chunking import parse_canonical_sections
 from assistant_api.qa_layer.runtime import QARuntime
 from assistant_api.request_log import RequestLog
 from assistant_api.settings import get_settings
@@ -48,11 +56,15 @@ class RAGPipeline:
         llm_client: ProxyAPIClient | None = None,
     ):
         self.settings = settings or get_settings()
+        if self.settings.source_of("RETRIEVER_TOP_K") != "default":
+            logger.warning("RETRIEVER_TOP_K устарел; используется CONTEXT_UNITS_K")
         self.model = self.settings.LLM_MODEL or model
         self.settings.data_dir().mkdir(parents=True, exist_ok=True)
         self.disk_guard = DiskGuard(self.settings)
         self.disk_guard.check()
         self.request_log = RequestLog(self.settings) if self.settings.REQUEST_LOG_ENABLED else None
+        self.startup_notifications: list[str] = []
+        self._repair_pipeline_jsonl()
         self.index_registry = IndexRegistry(self.settings.resolve_path("INDEX_REGISTRY_DB"))
         if self.request_log:
             self.request_log.recover(self.index_registry)
@@ -75,6 +87,11 @@ class RAGPipeline:
                 self.llm_client.configure_accounting(self.accounting)
 
         kb_text, kb_path, self.kb_version = load_kb_text(self.settings)
+        self.kb_text = kb_text
+        for name in ("QA_BASE_FILE", "MISSING_DOCS_FILE"):
+            input_path = self.settings.resolve_path(name)
+            digest = hashlib.sha256(input_path.read_bytes()).hexdigest() if input_path and input_path.exists() else None
+            logger.info("Входной файл %s: path=%s sha256=%s", name, input_path, digest)
         self.index_manager = IndexManager(
             self.settings,
             self.llm_client,
@@ -82,10 +99,45 @@ class RAGPipeline:
         )
         logger.info("Проверка согласованной версии индекса...")
         if rebuild_index or rebuild_kb:
-            self.vector_store = self.index_manager.rebuild(kb_text, kb_path, self.kb_version)
+            with ProcessLock(self.settings.data_dir(), "rebuild", "trag.qa.lock"):
+                self.vector_store = self.index_manager.rebuild(kb_text, kb_path, self.kb_version)
         else:
             self.vector_store = self.index_manager.open_ready(self.kb_version)
         self.index_version = self.vector_store.index_version
+        self.startup_notifications.extend(getattr(self.index_manager, "startup_warnings", []))
+        self.hybrid_retriever = None
+        self.section_assembler = None
+        self.reference_catalog = None
+        self.extracted_references = []
+        if self.settings.CHUNKER_VERSION == "2" and hasattr(self.vector_store, "collection"):
+            self.hybrid_retriever = HybridRetriever.from_chroma(
+                self.vector_store.collection,
+                self.index_registry,
+                self.index_version,
+            )
+            self.section_assembler = SectionAssembler(
+                self.vector_store.collection,
+                self.index_registry,
+                self.index_version,
+                self.kb_text,
+                section_max_chars=self.settings.SECTION_MAX_CHARS,
+                window_radius=self.settings.SECTION_WINDOW_RADIUS,
+                min_unit_chars=self.settings.CONTEXT_MIN_UNIT_CHARS,
+            )
+            self.reference_catalog = load_reference_catalog(
+                self.settings.resolve_path("MISSING_DOCS_FILE")
+            )
+            sections = parse_canonical_sections(
+                self.kb_text,
+                source_path=kb_source_path(kb_path),
+                heading_max_chars=self.settings.HEADING_MAX_CHARS,
+                section_context_prefix=self.settings.SECTION_CONTEXT_PREFIX.strip(),
+            )
+            self.extracted_references = extract_references(
+                self.kb_text,
+                sections,
+                catalog=self.reference_catalog,
+            )
 
         cache_dir = self.settings.resolve_path("CACHE_DIR")
         cache_path = cache_dir / f"{self.settings.CACHE_INDEX_PREFIX}{self.index_version}.db"
@@ -99,6 +151,7 @@ class RAGPipeline:
         )
         self.memory = DialogMemory(self.settings)
         self.qa = QARuntime(self.settings, self.vector_store, self.kb_version)
+        self.cache.qa_content_version = self.qa.qa_content_version
         self._request_counter = 0
         logger.info("TRAG Pipeline инициализирован")
 
@@ -134,16 +187,29 @@ class RAGPipeline:
         tpl = EXTENDED_PROMPT.read_text(encoding="utf-8")
         verified_intro = verified_or = verified_rules = verified_block = ""
         if verified:
-            verified_intro = " и проверенный ответ на близкий вопрос"
-            verified_or = " или проверенного ответа"
-            verified_rules = (
-                "- Если проверенный ответ отвечает на вопрос — опирайся на него.\n"
-                "- Если вопрос отличается (другое условие, другое число), ответь по смыслу "
-                "проверенного ответа и фрагментов, явно указав норму из документа.\n"
-            )
             rec = verified
             src = ", ".join(str(x) for x in rec.get("source") or [])
-            verified_block = f"Проверенный ответ ({rec.get('id')}, пп. {src}): {rec.get('answer')}"
+            is_draft = rec.get("_verified_state") == "draft"
+            if is_draft:
+                verified_intro = " и непроверенная справка на близкий вопрос"
+                verified_or = " или непроверенной справки"
+                verified_rules = (
+                    "- Непроверенная справка не является подтверждённым ответом; сверяй её с фрагментами.\n"
+                    "- При расхождении следуй фрагментам руководства.\n"
+                )
+                verified_block = (
+                    f"Непроверенная справка ({rec.get('id')}): сверить с фрагментами руководства; "
+                    f"при расхождении следовать фрагментам\n{rec.get('answer')}"
+                )
+            else:
+                verified_intro = " и проверенный ответ на близкий вопрос"
+                verified_or = " или проверенного ответа"
+                verified_rules = (
+                    "- Если проверенный ответ отвечает на вопрос — опирайся на него.\n"
+                    "- Если вопрос отличается (другое условие, другое число), ответь по смыслу "
+                    "проверенного ответа и фрагментов, явно указав норму из документа.\n"
+                )
+                verified_block = f"Проверенный ответ ({rec.get('id')}, пп. {src}): {rec.get('answer')}"
         history_block = f"История: {history}" if history else ""
         standalone_line = f"Уточнённый вопрос: {standalone}" if standalone and standalone != raw else ""
         return tpl.format(
@@ -325,10 +391,42 @@ class RAGPipeline:
             try:
                 self.request_log.finalize(ctx, result)
                 result["request_log_finalized"] = True
-            except Exception:
-                # После успешных вызовов ответ разрешено отдать; строка остаётся in_progress.
-                logger.exception("Финализация запроса %s не удалась", ctx.request_uuid)
-                result["request_log_finalized"] = False
+            except Exception as first_error:
+                logger.exception("Финализация запроса %s не удалась; повторяю один раз", ctx.request_uuid)
+                try:
+                    self.request_log.finalize(ctx, result)
+                    result["request_log_finalized"] = True
+                except Exception as finalize_error:
+                    logger.exception("Повторная финализация запроса %s не удалась", ctx.request_uuid)
+                    self.cache.discard_request(ctx.request_uuid)
+                    try:
+                        self.request_log.record_incident(
+                            "finalize_failed",
+                            ctx.request_uuid,
+                            {
+                                "error_type": type(finalize_error).__name__,
+                                "first_error_type": type(first_error).__name__,
+                            },
+                        )
+                    except Exception:
+                        logger.exception("Не удалось записать incident для %s", ctx.request_uuid)
+                    total_ms = result.get("total_ms")
+                    trace = result.get("trace")
+                    result = self._error_result(
+                        user_query,
+                        ctx,
+                        error_code="TRAG-401",
+                        status="error",
+                        error_type=type(finalize_error).__name__,
+                        error=finalize_error,
+                    )
+                    result.update({
+                        "kb_version": self.kb_version,
+                        "index_version": self.index_version,
+                        "total_ms": total_ms,
+                        "trace": trace,
+                        "request_log_finalized": False,
+                    })
         return result
 
     def _complete_without_journal(self, ctx, result, started):
@@ -371,6 +469,152 @@ class RAGPipeline:
             "error_message": str(error),
             "payment_reason": payment_reason,
             "clarification": False,
+        }
+
+    def _retrieve_context(self, search_text: str, ctx: RequestContext, tracer) -> dict[str, Any]:
+        if self.hybrid_retriever is None:
+            documents = self.vector_store.search(
+                search_text,
+                top_k=self.settings.RETRIEVER_TOP_K,
+                request_uuid=ctx.request_uuid,
+                origin=ctx.origin,
+            )
+            return {
+                "chunks": "\n".join(document["text"] for document in documents),
+                "context_docs": documents,
+                "retrieved_docs": documents,
+                "context_units": [],
+                "events": [],
+                "reference_builder": None,
+                "section_incomplete": False,
+            }
+
+        query_embedding = self.vector_store._create_embedding(
+            search_text,
+            kind="embed_retrieval",
+            request_uuid=ctx.request_uuid,
+            origin=ctx.origin,
+        )
+        ranking = self.hybrid_retriever.rank(
+            search_text,
+            query_embedding,
+            semantic_k=self.settings.RETRIEVER_CANDIDATE_K,
+            lexical_k=self.settings.RETRIEVER_LEXICAL_K,
+            semantic_weight=self.settings.RETRIEVER_SEMANTIC_WEIGHT,
+            lexical_weight=self.settings.RETRIEVER_LEXICAL_WEIGHT,
+            context_units_k=self.settings.CONTEXT_UNITS_K,
+            mmr_lambda=self.settings.RETRIEVER_MMR_LAMBDA,
+        )
+        builder = ReferencePromptBuilder(
+            self.settings,
+            self.index_registry,
+            self.index_version,
+            self.extracted_references,
+            self.reference_catalog,
+        )
+        assembled = self.section_assembler.assemble_selected(
+            ranking.sections,
+            request_uuid=ctx.request_uuid,
+            context_max_chars=self.settings.CONTEXT_MAX_CHARS,
+            budget_extras=builder.budget_extras,
+        )
+        raw_results = list(assembled["results"])
+        extra_events = []
+        if self.settings.REF_EXPAND_ENABLED:
+            selected_ids = {result.context_unit["section_id"] for result in raw_results if result.added}
+            ref_count = 0
+            remaining = self.settings.CONTEXT_MAX_CHARS - sum(result.budget_chars for result in raw_results if result.added)
+            for parent in list(raw_results):
+                if not parent.added:
+                    continue
+                parent_id = parent.context_unit["section_id"]
+                section = self.section_assembler.sections[parent_id]
+                refs = json.loads(section.get("refs_json") or "{}").get("refs_internal") or []
+                for ref in refs:
+                    target_id = ref.get("target_section_id")
+                    if not target_id or target_id in selected_ids:
+                        continue
+                    if ref_count >= self.settings.REF_UNITS_K:
+                        extra_events.append({
+                            "event": "ref_unit_skipped",
+                            "request_uuid": ctx.request_uuid,
+                            "section_id": target_id,
+                            "ref_from": parent_id,
+                            "reason": "quota",
+                            "budget_left": remaining,
+                        })
+                        continue
+                    candidate = {
+                        "section_id": target_id,
+                        "section_score": parent.context_unit["section_score"],
+                        "best_part_no": 1,
+                        "pool_parts": [],
+                    }
+                    expanded = self.section_assembler.assemble(
+                        candidate,
+                        request_uuid=ctx.request_uuid,
+                        unit_rank=sum(result.added for result in raw_results) + 1,
+                        budget_left=remaining,
+                        pool_parts=[],
+                        via_ref=True,
+                        ref_from=parent_id,
+                        budget_extras=builder.budget_extras,
+                    )
+                    raw_results.append(expanded)
+                    extra_events.extend(expanded.events)
+                    if expanded.added:
+                        selected_ids.add(target_id)
+                        ref_count += 1
+                        remaining -= expanded.budget_chars
+        results = [builder.finalize(result) for result in raw_results]
+        context_units = [result.context_unit for result in results if result.added]
+        context_docs = [document for result in results for document in result.context_docs]
+        retrieved_by_id: dict[str, dict] = {}
+        for part in ranking.pool:
+            retrieved_by_id[part["chunk_id"]] = {
+                **part,
+                "rank": part.get("pool_rank"),
+                "in_pool": True,
+                "used_in_prompt": False,
+            }
+        for document in context_docs:
+            current = retrieved_by_id.get(document["chunk_id"], {})
+            retrieved_by_id[document["chunk_id"]] = {**current, **document, "used_in_prompt": True}
+        retrieved_docs = list(retrieved_by_id.values())
+        events = list(assembled["events"]) + extra_events
+        has_incomplete = False
+        for event in events:
+            if event.get("event") == "section_incomplete":
+                has_incomplete = True
+                alert = self.index_registry.record_alert(self.index_version, "section_incomplete")
+                notifier = getattr(self, "index_alert_notifier", None)
+                if notifier and alert.get("notified_ts_utc") is None:
+                    notifier(
+                        f"Повреждение индекса {self.index_version}: раздел {event.get('section_id')}, "
+                        f"проверка {event.get('check_failed')}; событий: {alert['events_count']}."
+                    )
+                    self.index_registry.mark_alert_notified(self.index_version, "section_incomplete")
+                if self.request_log:
+                    self.request_log.record_incident(
+                        "index_alert",
+                        ctx.request_uuid,
+                        {
+                            "index_version": self.index_version,
+                            "section_id": event.get("section_id"),
+                            "check_failed": event.get("check_failed"),
+                        },
+                    )
+        return {
+            "chunks": builder.context(results),
+            "context_docs": context_docs,
+            "retrieved_docs": retrieved_docs,
+            "context_units": context_units,
+            "context_units_count": len(context_units),
+            "context_chars": sum(len(result.block) for result in results if result.added)
+            + max(0, 2 * (len(context_units) - 1)),
+            "events": events,
+            "reference_builder": builder,
+            "section_incomplete": has_incomplete,
         }
 
     def _query_impl(self, user_query: str, use_cache: bool, ctx: RequestContext) -> Dict[str, Any]:
@@ -417,7 +661,8 @@ class RAGPipeline:
 
         shadow = self.settings.QA_MODE == "shadow"
         if qa_dec and qa_dec.decision == "direct" and not shadow:
-            answer = format_direct(qa_dec)
+            ref_notices = qa_record_notices(qa_dec.record, self.settings)
+            answer = format_direct(qa_dec, ref_notices=ref_notices)
             self._finish(nq, answer, ctx, cache=False, tracer=tracer)
             return {
                 "query": user_query,
@@ -426,6 +671,7 @@ class RAGPipeline:
                 "qa_decision": qa_dec.decision,
                 "qa_id": qa_dec.qa_id,
                 "qa_candidates": qa_dec.candidates,
+                "ref_notices": [notice.as_dict() for notice in ref_notices],
                 "normalized": nq,
                 "model": self.model,
                 "mode": "API",
@@ -437,7 +683,9 @@ class RAGPipeline:
             search_text = nq.input_fix.text
 
         cached = None
-        if use_cache and not (qa_dec and qa_dec.decision in ("direct", "hybrid") and not shadow):
+        cache_qa_decision = qa_dec.decision if qa_dec and not shadow else "none"
+        cache_qa_id = qa_dec.qa_id if qa_dec and qa_dec.decision == "hybrid" and not shadow else None
+        if use_cache:
             cached = self.cache.get(
                 nq.raw,
                 cache_key=nq.cache_key,
@@ -450,6 +698,8 @@ class RAGPipeline:
                 },
                 request_uuid=ctx.request_uuid,
                 origin=ctx.origin,
+                qa_decision=cache_qa_decision,
+                qa_id=cache_qa_id,
             )
         if cached:
             tracer.add(8, "cache", f"hit {cached.get('match_type')}")
@@ -463,18 +713,19 @@ class RAGPipeline:
                 "similarity": cached.get("similarity"),
                 "cache_ref_request_uuid": cached.get("cache_ref_request_uuid"),
                 "normalized": nq,
+                "qa_decision": cache_qa_decision,
+                "qa_id": cache_qa_id,
+                "ref_notices": cached.get("ref_notices") or [],
                 "qa_candidates": (qa_dec.candidates if qa_dec else []),
             }
         tracer.add(8, "cache", "miss")
 
-        context_docs = self.vector_store.search(
-            search_text,
-            top_k=self.settings.RETRIEVER_TOP_K,
-            request_uuid=ctx.request_uuid,
-            origin=ctx.origin,
-        )
-        tracer.add(9, "retrieval", f"k={len(context_docs)}")
-        chunks = "\n".join(d["text"] for d in context_docs)
+        retrieval = self._retrieve_context(search_text, ctx, tracer)
+        context_docs = retrieval["context_docs"]
+        chunks = retrieval["chunks"]
+        tracer.add(9, "retrieval", f"k={len(retrieval['context_units'])}")
+        for event in retrieval["events"]:
+            tracer.add(9, "retrieval_event", json.dumps(event, ensure_ascii=False, default=str))
         hist = ""
         if flags_on and self.settings.NORMALIZATION_ENABLED:
             hist = " | ".join(f"{t['role']}: {t['content']}" for t in memory.history_for_llm())
@@ -491,14 +742,31 @@ class RAGPipeline:
         answer, msgs = self._generate_answer(prompt, ctx, call_log=llm_attempts)
         tracer.add(10, "LLM request", f"model={self.model}", messages=msgs)
 
+        draft_hybrid = bool(verified_rec) and verified_rec.get("_verified_state") == "draft"
         if verified_rec and self.settings.QA_HYBRID_NUMBER_CHECK and not hybrid_numbers_ok(
-            answer, verified_rec.get("answer", ""), chunks, nq.raw + nq.standalone
+            answer,
+            "" if draft_hybrid else verified_rec.get("answer", ""),
+            chunks,
+            "" if draft_hybrid else nq.raw + nq.standalone,
         ):
             prompt2 = self._extended_prompt(nq.raw, nq.standalone, chunks, hist, None)
             answer, msgs = self._generate_answer(prompt2, ctx, call_log=llm_attempts)
             tracer.add(10, "LLM request", "hybrid_number_mismatch retry", messages=msgs)
 
-        store = not (qa_dec and qa_dec.decision in ("direct", "hybrid") and not shadow)
+        reference_builder = retrieval["reference_builder"]
+        reference_result = reference_builder.process_answer(answer) if reference_builder else None
+        if reference_result:
+            answer = reference_result.answer
+        ref_notices = list(reference_result.notices) if reference_result else []
+        seen_notice_ids = {notice.notice_identity for notice in ref_notices}
+        for notice in qa_record_notices(verified_rec, self.settings) if verified_rec else []:
+            if notice.notice_identity not in seen_notice_ids and len(ref_notices) < self.settings.REF_NOTICE_MAX:
+                ref_notices.append(notice)
+                seen_notice_ids.add(notice.notice_identity)
+        if ref_notices:
+            answer = answer.rstrip() + "\n\n" + format_ref_notices(ref_notices)
+        ref_marker_invalid = reference_result.ref_marker_invalid if reference_result else []
+        store = not retrieval["section_incomplete"]
         store_key = nq.cache_key
         if nq.rewrite_source == "fallback" and nq.depends_on_history and not self.settings.CACHE_STORE_FALLBACK:
             store_key = None
@@ -513,18 +781,29 @@ class RAGPipeline:
             context_docs=context_docs,
             cache_key=store_key,
             cost_accounted=self.request_log is not None,
+            qa_decision=cache_qa_decision,
+            qa_id=cache_qa_id,
+            ref_notices=[notice.as_dict() for notice in ref_notices],
         )
         return {
             "query": user_query,
             "answer": note + answer,
             "from_cache": False,
             "context_docs": context_docs,
+            "retrieved_docs": retrieval["retrieved_docs"],
+            "context_units": retrieval["context_units"],
+            "context_units_count": retrieval.get("context_units_count", len(retrieval["context_units"])),
+            "context_chars": retrieval.get("context_chars", len(chunks)),
+            "retrieval_events": retrieval["events"],
+            "section_incomplete": retrieval["section_incomplete"],
             "model": self.model,
             "mode": "API",
             "normalized": nq,
             "qa_decision": qa_dec.decision if qa_dec else None,
             "qa_id": qa_dec.qa_id if qa_dec else None,
             "qa_candidates": qa_dec.candidates if qa_dec else [],
+            "ref_notices": [notice.as_dict() for notice in ref_notices],
+            "ref_marker_invalid": ref_marker_invalid,
             "retriever_query": search_text,
             "llm_attempts": llm_attempts,
             "finish_reason": llm_attempts[-1].finish_reason if llm_attempts else None,
@@ -540,6 +819,9 @@ class RAGPipeline:
         context_docs=None,
         cache_key=...,
         cost_accounted=True,
+        qa_decision="none",
+        qa_id=None,
+        ref_notices=None,
     ):
         memory = ctx.memory or self.memory
         if nq.clarification_kind != "input_fix":
@@ -558,14 +840,49 @@ class RAGPipeline:
                 node=nq.entities.node,
                 maintenance_level=nq.entities.maintenance_level,
                 cache_key=nq.cache_key if cache_key is ... else cache_key,
-                answer_source="rag",
+                answer_source="qa_hybrid" if qa_decision == "hybrid" else "rag",
                 cost_accounted=cost_accounted,
                 cache_ref_request_uuid=ctx.request_uuid,
                 request_uuid=ctx.request_uuid,
                 origin=ctx.origin,
+                qa_decision=qa_decision,
+                qa_id=qa_id,
+                ref_notices=ref_notices,
             )
         if tracer:
             tracer.add(11, "answer", answer[:120])
+
+    def _repair_pipeline_jsonl(self) -> None:
+        path = self.settings.resolve_path("PIPELINE_LOG_FILE")
+        if not path or not path.exists() or path.stat().st_size == 0:
+            return
+        raw = path.read_bytes()
+        if raw.endswith(b"\n"):
+            return
+        tail_offset = raw.rfind(b"\n") + 1
+        tail = raw[tail_offset:]
+        try:
+            parsed = json.loads(tail.decode("utf-8"))
+            complete_object = isinstance(parsed, dict)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            complete_object = False
+        with path.open("ab") as handle:
+            handle.write(b"\n")
+        if complete_object:
+            logger.warning("pipeline.jsonl завершался полной строкой без перевода строки; добавлен \\n")
+            return
+        damage_key = hashlib.sha256(tail).hexdigest()
+        details = {
+            "damage_key": damage_key,
+            "file": path.name,
+            "offset": tail_offset,
+            "length": len(tail),
+        }
+        if self.request_log:
+            self.request_log.record_incident("jsonl_damaged", None, details)
+        message = f"Повреждён хвост pipeline.jsonl; damage_key={damage_key}, offset={tail_offset}."
+        self.startup_notifications.append(message)
+        logger.warning("%s", message)
 
     def _rotate_pipeline_log(self, path: Path, ctx: RequestContext) -> None:
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -592,6 +909,9 @@ class RAGPipeline:
                 "error_code": result.get("error_code"),
                 "kb_version": self.kb_version,
                 "index_version": self.index_version,
+                "retrieval_events": result.get("retrieval_events") or [],
+                "ref_marker_invalid": result.get("ref_marker_invalid") or [],
+                "section_incomplete": bool(result.get("section_incomplete")),
                 "ts": datetime.now(timezone.utc).isoformat(),
             }
             payload = json.dumps(rec, ensure_ascii=False)

@@ -124,6 +124,18 @@ def test_split_long_messages_preserves_source_and_limit():
     assert "".join(parts).replace("\n\n", "") == text.replace("\n\n", "")
 
 
+def test_split_keeps_external_notice_with_tail_of_answer():
+    answer = "а" * 3950
+    notice = "Примечание. Дополнительная информация может содержаться в документе «Документ», которого нет в моей базе знаний."
+    source = "Источник: п. 4.3.3. Проверенный ответ (qa001)."
+    parts = split_telegram_message(answer + "\n\n" + notice + "\n\n" + source)
+    assert all(len(part) <= 4000 for part in parts)
+    assert not parts[-1].startswith(("Примечание.", "Источник:"))
+    assert "а" in parts[-1]
+    assert notice in parts[-1]
+    assert source in parts[-1]
+
+
 def test_two_chats_have_sequential_queue_and_separate_memory(tmp_path):
     service, pipeline, _, _ = make_service(tmp_path)
     pipeline.delay = 0.03

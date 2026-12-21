@@ -21,7 +21,7 @@ from assistant_api.errors import (
 from assistant_api.llm_client import LLMAttempt, mask_sensitive
 
 logger = logging.getLogger(__name__)
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 4
 NO_CHARGE_STATUSES = {400, 401, 402, 403, 429}
 
 
@@ -43,7 +43,11 @@ CREATE TABLE IF NOT EXISTS requests (
     query_standalone TEXT,
     query_canonical TEXT,
     intent TEXT,
+    rewrite_source TEXT,
+    fallback_reason TEXT,
+    depends_on_history INTEGER,
     answer TEXT,
+    ref_notices TEXT,
     status TEXT NOT NULL CHECK(status IN (
         'in_progress', 'ok', 'no_context', 'clarification', 'error', 'abandoned',
         'payment_required', 'budget_limit', 'provider_unavailable', 'provider_429',
@@ -72,6 +76,8 @@ CREATE TABLE IF NOT EXISTS requests (
     retrieval_ms REAL,
     generation_ms REAL,
     total_ms REAL,
+    context_units_count INTEGER,
+    context_chars INTEGER,
     finish_reason TEXT,
     created_utc TEXT NOT NULL,
     finalized_utc TEXT,
@@ -113,14 +119,37 @@ CREATE TABLE IF NOT EXISTS retrieved_chunks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     request_uuid TEXT NOT NULL,
     request_log_id INTEGER NOT NULL,
-    rank INTEGER NOT NULL,
+    rank INTEGER,
     chunk_id TEXT NOT NULL,
     distance REAL,
     similarity REAL,
     used_in_prompt INTEGER NOT NULL,
+    section_id TEXT,
+    section_part_no INTEGER,
+    in_pool INTEGER NOT NULL DEFAULT 1,
     FOREIGN KEY(request_log_id) REFERENCES requests(id)
 );
 CREATE INDEX IF NOT EXISTS idx_retrieved_request ON retrieved_chunks(request_uuid);
+
+CREATE TABLE IF NOT EXISTS context_units (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_uuid TEXT NOT NULL,
+    request_log_id INTEGER,
+    unit_rank INTEGER NOT NULL,
+    section_id TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK(mode IN ('whole','window','chunk')),
+    part_from INTEGER NOT NULL,
+    part_to INTEGER NOT NULL,
+    parts_total INTEGER NOT NULL,
+    chars INTEGER NOT NULL,
+    section_score REAL NOT NULL,
+    partial INTEGER NOT NULL,
+    check_failed TEXT,
+    via_ref INTEGER NOT NULL DEFAULT 0,
+    ref_from TEXT,
+    FOREIGN KEY(request_log_id) REFERENCES requests(id)
+);
+CREATE INDEX IF NOT EXISTS idx_context_units_request ON context_units(request_uuid);
 
 CREATE TABLE IF NOT EXISTS qa_candidates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -129,7 +158,15 @@ CREATE TABLE IF NOT EXISTS qa_candidates (
     rank INTEGER NOT NULL,
     qa_id TEXT,
     distance REAL,
+    d_eff REAL,
+    emb_score REAL,
+    lex_score REAL,
+    combined_score REAL,
+    emb_norm REAL,
+    lex_norm REAL,
+    rank_vector INTEGER,
     match_kind TEXT NOT NULL DEFAULT 'embedding',
+    decision_reason TEXT,
     FOREIGN KEY(request_log_id) REFERENCES requests(id)
 );
 CREATE INDEX IF NOT EXISTS idx_qa_candidates_request ON qa_candidates(request_uuid);
@@ -233,6 +270,19 @@ CREATE TABLE IF NOT EXISTS balance_alerts (
     last_alert_utc TEXT,
     last_balance_rub REAL
 );
+CREATE TABLE IF NOT EXISTS incidents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts_utc TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK(kind IN (
+        'finalize_failed', 'ledger_recovery', 'backup_skipped', 'backup_stale',
+        'backup_inconsistent', 'jsonl_damaged', 'index_alert'
+    )),
+    request_uuid TEXT,
+    details_json TEXT NOT NULL,
+    notified INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_incidents_kind ON incidents(kind, id);
+
 CREATE TABLE IF NOT EXISTS paid_calls_block (
     id INTEGER PRIMARY KEY CHECK(id=1),
     active INTEGER NOT NULL CHECK(active IN (0, 1)),
@@ -267,7 +317,11 @@ _REQUEST_COLUMNS = {
     "query_standalone": "TEXT",
     "query_canonical": "TEXT",
     "intent": "TEXT",
+    "rewrite_source": "TEXT",
+    "fallback_reason": "TEXT",
+    "depends_on_history": "INTEGER",
     "answer": "TEXT",
+    "ref_notices": "TEXT",
     "status": "TEXT DEFAULT 'in_progress'",
     "payment_reason": "TEXT",
     "error_code": "TEXT",
@@ -290,9 +344,29 @@ _REQUEST_COLUMNS = {
     "retrieval_ms": "REAL",
     "generation_ms": "REAL",
     "total_ms": "REAL",
+    "context_units_count": "INTEGER",
+    "context_chars": "INTEGER",
     "finish_reason": "TEXT",
     "created_utc": "TEXT",
     "finalized_utc": "TEXT",
+}
+
+
+_QA_CANDIDATE_COLUMNS = {
+    "d_eff": "REAL",
+    "emb_score": "REAL",
+    "lex_score": "REAL",
+    "combined_score": "REAL",
+    "emb_norm": "REAL",
+    "lex_norm": "REAL",
+    "rank_vector": "INTEGER",
+    "decision_reason": "TEXT",
+}
+
+_RETRIEVED_CHUNK_COLUMNS = {
+    "section_id": "TEXT",
+    "section_part_no": "INTEGER",
+    "in_pool": "INTEGER NOT NULL DEFAULT 1",
 }
 
 
@@ -309,10 +383,11 @@ class RequestLog:
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path, timeout=5.0)
+        timeout = float(getattr(self.settings, "DB_WRITE_LOCK_TIMEOUT_S", 10.0))
+        conn = sqlite3.connect(self.db_path, timeout=timeout)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys=ON")
-        conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute(f"PRAGMA busy_timeout={int(timeout * 1000)}")
         conn.execute("PRAGMA journal_mode=WAL")
         return conn
 
@@ -321,8 +396,8 @@ class RequestLog:
             version = conn.execute("PRAGMA user_version").fetchone()[0]
             if version > CURRENT_SCHEMA_VERSION:
                 raise AccountingUnavailableError(f"Неподдерживаемая схема журнала: {version}")
-            if version == 1:
-                self._migrate_v1(conn)
+            if version < CURRENT_SCHEMA_VERSION:
+                self._migrate_requests(conn)
             conn.executescript(_SCHEMA)
             conn.execute(f"PRAGMA user_version={CURRENT_SCHEMA_VERSION}")
             conn.execute(
@@ -330,14 +405,57 @@ class RequestLog:
             )
 
     @staticmethod
-    def _migrate_v1(conn: sqlite3.Connection) -> None:
+    def _migrate_requests(conn: sqlite3.Connection) -> None:
         tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         if "requests" in tables:
             columns = {row[1] for row in conn.execute("PRAGMA table_info(requests)")}
             for name, definition in _REQUEST_COLUMNS.items():
                 if name not in columns:
                     conn.execute(f"ALTER TABLE requests ADD COLUMN {name} {definition}")
+        if "qa_candidates" in tables:
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(qa_candidates)")}
+            for name, definition in _QA_CANDIDATE_COLUMNS.items():
+                if name not in columns:
+                    conn.execute(f"ALTER TABLE qa_candidates ADD COLUMN {name} {definition}")
+        if "retrieved_chunks" in tables:
+            RequestLog._migrate_retrieved_chunks(conn)
         # Расходные таблицы и агрегаты намеренно не удаляются и не пересоздаются.
+
+    @staticmethod
+    def _migrate_retrieved_chunks(conn: sqlite3.Connection) -> None:
+        columns = {row[1]: row for row in conn.execute("PRAGMA table_info(retrieved_chunks)")}
+        if columns["rank"][3]:
+            conn.execute("ALTER TABLE retrieved_chunks RENAME TO retrieved_chunks_v3")
+            conn.execute(
+                """
+                CREATE TABLE retrieved_chunks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    request_uuid TEXT NOT NULL,
+                    request_log_id INTEGER NOT NULL,
+                    rank INTEGER,
+                    chunk_id TEXT NOT NULL,
+                    distance REAL,
+                    similarity REAL,
+                    used_in_prompt INTEGER NOT NULL,
+                    section_id TEXT,
+                    section_part_no INTEGER,
+                    in_pool INTEGER NOT NULL DEFAULT 1,
+                    FOREIGN KEY(request_log_id) REFERENCES requests(id)
+                )
+                """
+            )
+            old_columns = {row[1] for row in conn.execute("PRAGMA table_info(retrieved_chunks_v3)")}
+            new_columns = {row[1] for row in conn.execute("PRAGMA table_info(retrieved_chunks)")}
+            shared = sorted(old_columns & new_columns)
+            names = ", ".join(shared)
+            conn.execute(
+                f"INSERT INTO retrieved_chunks ({names}) SELECT {names} FROM retrieved_chunks_v3"
+            )
+            conn.execute("DROP TABLE retrieved_chunks_v3")
+            columns = {row[1]: row for row in conn.execute("PRAGMA table_info(retrieved_chunks)")}
+        for name, definition in _RETRIEVED_CHUNK_COLUMNS.items():
+            if name not in columns:
+                conn.execute(f"ALTER TABLE retrieved_chunks ADD COLUMN {name} {definition}")
 
     def create_request(self, context: RequestContext, query_raw: str) -> int:
         with self._connect() as conn:
@@ -583,6 +701,17 @@ class RequestLog:
     def finalize(self, context: RequestContext, result: dict[str, Any]) -> None:
         nq = result.get("normalized")
         now = self.clock().astimezone(timezone.utc).isoformat()
+        ref_notices = result.get("ref_notices") or []
+        invalid_markers = result.get("ref_marker_invalid") or []
+        ref_payload = (
+            json.dumps(
+                {"notices": ref_notices, "invalid_markers": invalid_markers},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            if ref_notices or invalid_markers
+            else None
+        )
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             tokens = conn.execute(
@@ -594,35 +723,117 @@ class RequestLog:
             ).fetchone()
             conn.execute(
                 """
-                UPDATE requests SET query_standalone=?, query_canonical=?, intent=?, answer=?,
+                UPDATE requests SET query_standalone=?, query_canonical=?, intent=?,
+                    rewrite_source=?, fallback_reason=?, depends_on_history=?, answer=?, ref_notices=?,
                     status=?, payment_reason=?, error_code=?, error_type=?, error_message=?,
                     answer_source=?, qa_id=?, cache_ref_request_uuid=?, kb_version=?, index_version=?,
                     llm_model=?, embedding_model=?, prompt_tokens=?, completion_tokens=?,
-                    embedding_tokens=?, cost_rub=?, total_ms=?, finish_reason=?, finalized_utc=?
+                    embedding_tokens=?, cost_rub=?, total_ms=?, finish_reason=?,
+                    context_units_count=?, context_chars=?, finalized_utc=?
                 WHERE id=? AND status='in_progress'
                 """,
                 (
                     getattr(nq, "standalone", None), getattr(nq, "canonical", None), getattr(nq, "intent", None),
-                    result.get("answer"), result["status"], result.get("payment_reason"), result.get("error_code"),
+                    getattr(nq, "rewrite_source", None),
+                    mask_sensitive(str(getattr(nq, "fallback_reason"))[:500], self._secrets) if getattr(nq, "fallback_reason", None) is not None else None,
+                    int(getattr(nq, "depends_on_history", False)) if nq is not None else None,
+                    result.get("answer"), ref_payload, result["status"], result.get("payment_reason"), result.get("error_code"),
                     result.get("error_type"), mask_sensitive(result.get("error_message"), self._secrets) if result.get("error_message") is not None else None,
                     result.get("answer_source", "none"), result.get("qa_id"), result.get("cache_ref_request_uuid"),
                     result.get("kb_version"), result.get("index_version"),
                     self.settings.LLM_MODEL, self.settings.EMBEDDING_MODEL,
                     tokens[0], tokens[1], tokens[2], tokens[3], result.get("total_ms"), result.get("finish_reason"),
+                    result.get("context_units_count"), result.get("context_chars"),
                     now, context.request_log_id,
                 ),
             )
-            for rank, doc in enumerate(result.get("context_docs") or [], 1):
+            for position, doc in enumerate(result.get("retrieved_docs", result.get("context_docs")) or [], 1):
                 conn.execute(
-                    "INSERT INTO retrieved_chunks (request_uuid, request_log_id, rank, chunk_id, distance, similarity, used_in_prompt) VALUES (?, ?, ?, ?, ?, ?, 1)",
-                    (context.request_uuid, context.request_log_id, rank, doc.get("chunk_id") or doc.get("id"), doc.get("distance"), doc.get("similarity")),
+                    """
+                    INSERT INTO retrieved_chunks (
+                        request_uuid, request_log_id, rank, chunk_id, distance, similarity,
+                        used_in_prompt, section_id, section_part_no, in_pool
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        context.request_uuid,
+                        context.request_log_id,
+                        doc.get("rank", position if doc.get("in_pool", True) else None),
+                        doc.get("chunk_id") or doc.get("id"),
+                        doc.get("distance"),
+                        doc.get("similarity"),
+                        int(doc.get("used_in_prompt", True)),
+                        doc.get("section_id"),
+                        doc.get("section_part_no"),
+                        int(doc.get("in_pool", True)),
+                    ),
+                )
+            for unit in result.get("context_units") or []:
+                conn.execute(
+                    """
+                    INSERT INTO context_units (
+                        request_uuid, request_log_id, unit_rank, section_id, mode,
+                        part_from, part_to, parts_total, chars, section_score,
+                        partial, check_failed, via_ref, ref_from
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        context.request_uuid,
+                        context.request_log_id,
+                        unit["unit_rank"],
+                        unit["section_id"],
+                        unit["mode"],
+                        unit["part_from"],
+                        unit["part_to"],
+                        unit["parts_total"],
+                        unit["chars"],
+                        unit["section_score"],
+                        int(unit.get("partial", False)),
+                        unit.get("check_failed"),
+                        int(unit.get("via_ref", False)),
+                        unit.get("ref_from"),
+                    ),
                 )
             if self.settings.LOG_QA_CANDIDATES:
-                for rank, candidate in enumerate(result.get("qa_candidates") or [], 1):
+                for rank, candidate in enumerate((result.get("qa_candidates") or [])[: self.settings.QA_TOP_K], 1):
                     conn.execute(
-                        "INSERT INTO qa_candidates (request_uuid, request_log_id, rank, qa_id, distance, match_kind) VALUES (?, ?, ?, ?, ?, 'embedding')",
-                        (context.request_uuid, context.request_log_id, rank, candidate.get("qa_id"), candidate.get("distance", candidate.get("d"))),
+                        """
+                        INSERT INTO qa_candidates (
+                            request_uuid, request_log_id, rank, qa_id, distance, d_eff,
+                            emb_score, lex_score, combined_score, emb_norm, lex_norm,
+                            rank_vector, match_kind, decision_reason
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            context.request_uuid,
+                            context.request_log_id,
+                            candidate.get("rank", rank),
+                            candidate.get("qa_id"),
+                            candidate.get("raw_distance", candidate.get("distance", candidate.get("d"))),
+                            candidate.get("d_eff"),
+                            candidate.get("emb_score"),
+                            candidate.get("lex_score"),
+                            candidate.get("combined_score"),
+                            candidate.get("emb_norm"),
+                            candidate.get("lex_norm"),
+                            candidate.get("rank_vector"),
+                            candidate.get("match_kind", "embedding"),
+                            candidate.get("decision_reason"),
+                        ),
                     )
+
+    def record_incident(self, kind: str, request_uuid: str | None, details: dict[str, Any]) -> int:
+        payload = mask_sensitive(
+            json.dumps(details, ensure_ascii=False, default=str),
+            self._secrets,
+            limit=None,
+        )
+        with self._connect() as conn:
+            cursor = conn.execute(
+                "INSERT INTO incidents (ts_utc, kind, request_uuid, details_json) VALUES (?, ?, ?, ?)",
+                (self.clock().astimezone(timezone.utc).isoformat(), kind, request_uuid, payload),
+            )
+            return int(cursor.lastrowid)
 
     def recover(self, index_registry) -> list[str]:
         report: list[str] = []
