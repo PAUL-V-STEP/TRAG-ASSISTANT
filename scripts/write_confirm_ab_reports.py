@@ -87,11 +87,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--candidate", choices=("v2", "v3"), default="v2")
     parser.add_argument("--set", dest="set_name", choices=("dev", "ext"), default="dev")
     parser.add_argument("--stamp", default=datetime.now().strftime("%Y%m%d"))
+    parser.add_argument("--v1-prefix", default="")
     args = parser.parse_args(argv)
     folder = ROOT / "reports" / "qa"
     sha = {"v1": prompt_sha("v1"), args.candidate: prompt_sha(args.candidate)}
     if args.set_name == "dev":
-        v1 = load_runs(folder, "confirm_ab_v1")
+        v1_prefix = args.v1_prefix or ("confirm_ab_v1r" if args.candidate == "v3" else "confirm_ab_v1")
+        v1 = load_runs(folder, v1_prefix)
         candidate = load_runs(folder, f"confirm_ab_{args.candidate}")
         stem = f"confirm_ab_{args.candidate}_{args.stamp}" if args.candidate != "v2" else f"confirm_ab_{args.stamp}"
         if args.candidate == "v3":
