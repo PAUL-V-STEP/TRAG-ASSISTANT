@@ -2,8 +2,9 @@
 
 ## [Unreleased] — проверка промпта qa_confirm v3
 
-- Промпт версии 3 записан в `assistant_api/prompts/qa_confirm_ru_v3.txt`. SHA-256: `eaca1c84b5ab89a084888599c6ffa3e44cd5cbde17afc3db72dd82d4995b211a`. Дата утверждения владельцем в задании пока не заполнена. Рабочий флаг `QA_CONFIRM_SHOW_MATCHED` остаётся `false`, рабочий промпт — v1, полоса 0,40.
+- Промпт версии 3 записан в `assistant_api/prompts/qa_confirm_ru_v3.txt`. SHA-256: `eaca1c84b5ab89a084888599c6ffa3e44cd5cbde17afc3db72dd82d4995b211a`. Утверждён владельцем 22.12.2026. Рабочий флаг `QA_CONFIRM_SHOW_MATCHED` остаётся `false`, рабочий промпт — v1, полоса 0,40.
 - Скрипты сравнения поддерживают вариант v3 и набор `--dev-file`. Отчёты v3 пишутся отдельно от отчётов v2.
+- Дополнение DEV `assistant_api/data/qa/qa_dev_ext.yaml` утверждено владельцем 22.12.2026: 10 `none` и 10 `hybrid`. SHA-256: `325b9276834142cfc63952ad61e0cb355003019a16580155ace7aa9682963a23`. `qa_dev.yaml` не менялся.
 
 ## [Unreleased] — ТЗ 1.4.19, этап 3
 
