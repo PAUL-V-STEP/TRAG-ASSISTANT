@@ -1,0 +1,89 @@
+{
+  "selected": 0.4,
+  "table": [
+    {
+      "band": 0.25,
+      "ok": true,
+      "runs": [
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        },
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        },
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        }
+      ]
+    },
+    {
+      "band": 0.3,
+      "ok": true,
+      "runs": [
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        },
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        },
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        }
+      ]
+    },
+    {
+      "band": 0.35,
+      "ok": true,
+      "runs": [
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        },
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        },
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        }
+      ]
+    },
+    {
+      "band": 0.4,
+      "ok": true,
+      "runs": [
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        },
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        },
+        {
+          "false_direct": 0,
+          "none_in_wide": 0,
+          "wide_share": 1.0
+        }
+      ]
+    }
+  ]
+}

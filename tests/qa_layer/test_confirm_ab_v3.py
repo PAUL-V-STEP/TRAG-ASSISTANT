@@ -12,6 +12,7 @@ import pytest
 from assistant_api.normalization.schema import Entities, InputFix, NormalizedQuery
 from assistant_api.qa_layer.band import accept_matched, write_confirm_ab
 from assistant_api.qa_layer.confirm import confirm_messages, effective_prompt_version, load_confirm_prompt
+from assistant_api.settings import SPECS
 from scripts.evaluate_confirm_ab import load_question_set, prepare_run, prompt_path, require_prompt
 from scripts.write_confirm_ab_reports import main as write_reports
 
@@ -43,6 +44,18 @@ def test_prompt_files_load_by_variant():
     assert prompt_path("v1").name == "qa_confirm_ru_v1.txt"
     assert prompt_path("v2").name == "qa_confirm_ru_v2.txt"
     assert prompt_path("v3").name == "qa_confirm_ru_v3.txt"
+
+
+def test_working_prompt_is_v3_and_rollback_is_v1():
+    specs = {spec.name: spec.default for spec in SPECS}
+    assert specs["QA_CONFIRM_SHOW_MATCHED"] is True
+    assert specs["QA_CONFIRM_MATCHED_PROMPT_VERSION"] == 3
+    assert effective_prompt_version(SimpleNamespace(**specs)) == "3"
+    assert effective_prompt_version(SimpleNamespace(**{**specs, "QA_CONFIRM_SHOW_MATCHED": False})) == "1"
+    for name in ("env.example", "env/production.env"):
+        lines = (ROOT / name).read_text(encoding="utf-8").splitlines()
+        assert "QA_CONFIRM_SHOW_MATCHED=true" in lines
+        assert "QA_CONFIRM_MATCHED_PROMPT_VERSION=3" in lines
 
 
 def test_v1_confirm_message_unchanged():

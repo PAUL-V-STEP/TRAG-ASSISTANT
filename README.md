@@ -283,6 +283,10 @@ $env:QA_DIRECT_MODE = "off"
 
 После отметки `false_direct` в пакете `qa_tool review direct` сводка 9.7 сообщает о нём. Переключение в `off` меняет только решение Q-A.
 
+## Промпт подтверждения
+
+Рабочий вариант — v3: `QA_CONFIRM_SHOW_MATCHED=true`, `QA_CONFIRM_MATCHED_PROMPT_VERSION=3`. Модель видит перефразировку, по которой найдена запись. Откат на v1 — `QA_CONFIRM_SHOW_MATCHED=false` в `.env` и перезапуск. Индекс и коллекцию Q-A пересобирать не нужно.
+
 ## Финальный Q-A прогон
 
 После построения `ready`-индекса и настройки ProxyAPI:

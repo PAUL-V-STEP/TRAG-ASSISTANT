@@ -277,6 +277,7 @@ def test_216_cache_signature_changes_with_matched_flag(tmp_path):
                 "TRAG_DATA_DIR": str(tmp_path),
                 "PROXYAPI_API_KEY": "sk-test",
                 "SEMANTIC_CACHE_ENABLED": False,
+                "QA_CONFIRM_SHOW_MATCHED": False,
                 **overrides,
             }
         )
