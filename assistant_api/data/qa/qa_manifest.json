@@ -16,7 +16,7 @@
     "ТО",
     "ТО-1"
   ],
-  "built_at": "2026-12-22T19:20:35.299649",
+  "built_at": "2026-12-22T21:44:10.311995",
   "records": 50,
   "vectors": 259,
   "hashes": {
@@ -82,8 +82,8 @@
   "unverified_count": 0,
   "qa_base_sha256": "ca6b0fd53359e8e4458758d7998cbeedcb7b817f4595140ffb5e69f2f243443b",
   "overlap_report": {
-    "path": "C:\\Users\\PVSte\\cli-practice\\TRAG-ASSISTANT\\reports\\qa\\overlap_20261222_192124.md",
-    "built_at": "2026-12-22T16:21:24.715209+00:00",
+    "path": "C:\\Users\\PVSte\\cli-practice\\TRAG-ASSISTANT\\reports\\qa\\overlap_20261222_214523.md",
+    "built_at": "2026-12-22T18:45:23.877615+00:00",
     "qa_base_sha256": "ca6b0fd53359e8e4458758d7998cbeedcb7b817f4595140ffb5e69f2f243443b",
     "band_max": 0.4
   },
