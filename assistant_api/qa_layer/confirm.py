@@ -104,15 +104,10 @@ def apply_confirm(
     )
 
     if chosen_id == "none" or scope == "other":
-        if wide:
-            decision.decision = "none"
-            decision.qa_id = None
-            decision.record = None
-        else:
-            decision.decision = "hybrid" if decision.d1 is not None and decision.d1 <= hybrid_max else "none"
-            if decision.decision == "none":
-                decision.qa_id = None
-                decision.record = None
+        # Отказ модели означает none при любом расстоянии (1.4.20).
+        decision.decision = "none"
+        decision.qa_id = None
+        decision.record = None
         decision.reason = "confirm_reject"
         return decision
 

@@ -7,6 +7,7 @@ import json
 import pytest
 
 from assistant_api.cache import QA_HYBRID_VERSION
+from assistant_api.qa_layer.confirm import apply_confirm
 from assistant_api.qa_layer.matcher import decide
 from assistant_api.settings import PROJECT_ROOT
 from tests.qa_layer.test_stage3_1412 import nq, record, settings
@@ -58,3 +59,29 @@ def test_223_c08b_on_saved_distances():
 
 def test_226_cache_signature_version_is_raised():
     assert QA_HYBRID_VERSION == "2"
+
+
+@pytest.mark.parametrize("d1", [0.05, 0.2254, 0.32])
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {"qa_id": "none", "scope": "other", "intent": "other"},
+        {"qa_id": "qa001", "scope": "other", "intent": "parameter_value"},
+    ],
+)
+def test_224_model_reject_gives_none_at_any_distance(d1, reply):
+    records = [record(), record("qa002", question="Другой вопрос", answer="Другой ответ")]
+    query = nq()
+    decision = decide(query, records, {"qa001": d1, "qa002": 0.6}, settings(QA_CONFIRM_BAND_MAX_DISTANCE=0.40))
+    assert decision.needs_confirm
+    result = apply_confirm(decision, reply, {r["id"]: r for r in records}, query, band_max=0.40)
+    assert (result.decision, result.qa_id, result.record) == ("none", None, None)
+    assert result.reason == "confirm_reject"
+
+
+def test_224_unavailable_model_keeps_previous_behaviour():
+    records = [record(), record("qa002", question="Другой вопрос", answer="Другой ответ")]
+    query = nq()
+    decision = decide(query, records, {"qa001": 0.2, "qa002": 0.6}, settings())
+    result = apply_confirm(decision, None, {r["id"]: r for r in records}, query)
+    assert (result.decision, result.qa_id, result.reason) == ("hybrid", "qa001", "confirm_unavailable")

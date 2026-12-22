@@ -151,8 +151,8 @@ def test_181_each_condition_blocks_confirm(case):
         ({"qa_id": "qa002", "scope": "exact", "intent": "parameter_value"}, "confirm_switch", "qa002"),
         ({"qa_id": "qa002", "scope": "broader", "intent": "parameter_value"}, "confirm_other", "qa001"),
         ({"qa_id": "qa002", "scope": "narrower", "intent": "parameter_value"}, "confirm_other", "qa001"),
-        ({"qa_id": "none", "scope": "other", "intent": "other"}, "confirm_reject", "qa001"),
-        ({"qa_id": "qa001", "scope": "other", "intent": "parameter_value"}, "confirm_reject", "qa001"),
+        ({"qa_id": "none", "scope": "other", "intent": "other"}, "confirm_reject", None),
+        ({"qa_id": "qa001", "scope": "other", "intent": "parameter_value"}, "confirm_reject", None),
         (None, "confirm_unavailable", "qa001"),
     ],
 )
