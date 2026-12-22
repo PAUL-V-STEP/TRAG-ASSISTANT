@@ -39,6 +39,10 @@ UNIT_SPAN = re.compile(
 )
 ABBR_FORM = re.compile(r"^[А-ЯЁ]{2,4}(?:-\d+)?$")
 FUNCTION_POS = {"PREP", "CONJ", "PRCL", "INTJ"}
+# Условие названо, но исключено: «без зимней поправки», «зимняя норма не применяется».
+CONDITION_EXCLUDED_BEFORE = {"без", "вне", "кроме", "не"}
+CONDITION_EXCLUDED_AFTER = {"применять", "применяться", "действовать", "учитывать", "учитываться"}
+CONDITION_EXCLUDED_WINDOW = 3
 
 
 class MorphAnalyzerUnavailable(RuntimeError):
@@ -115,6 +119,17 @@ def _abbr_matches(token: str, abbr: str) -> bool:
     return token == fold_yo(token).lower() and not _word_is_known(token)
 
 
+def _condition_excluded(lemmas: list[str], start: int, length: int) -> bool:
+    """True, если вопрос прямо исключает названное условие."""
+    if start > 0 and lemmas[start - 1] in CONDITION_EXCLUDED_BEFORE:
+        return True
+    tail = lemmas[start + length : start + length + CONDITION_EXCLUDED_WINDOW]
+    return any(
+        first == "не" and second in CONDITION_EXCLUDED_AFTER
+        for first, second in zip(tail, tail[1:])
+    )
+
+
 def _mask_units(text: str) -> str:
     # Метка сохраняет разрыв между словами по сторонам единицы.
     return UNIT_SPAN.sub(" unitspan ", text)
@@ -151,6 +166,7 @@ def canonicalize(
     parameter_tokens = [False] * len(lemmas)
     found: list[GlossaryTerm] = []
     deferred: list[tuple[int, int, GlossaryTerm]] = []
+    excluded_condition: set[int] = set()
     abbreviations = set(glossary_abbreviations(terms)) if rules_on else set()
 
     if rules_on:
@@ -210,6 +226,9 @@ def canonicalize(
             window = tuple(lemmas[i : i + n])
             if window != parts:
                 continue
+            if rules_on and term.type == "condition" and _condition_excluded(lemmas, i, n):
+                excluded_condition.update(span)
+                continue
             on_parameter = overlap and term.type in OVERLAP_TYPES and any(parameter_tokens[j] for j in span)
             if on_parameter:
                 deferred.append((n, i, term))
@@ -231,7 +250,7 @@ def canonicalize(
             if tokenize(form) and len(form) >= 5:
                 catalog.append((form, term))
     for i in leftover_idx:
-        if _blocked(i):
+        if _blocked(i) or i in excluded_condition:
             continue
         tok = lemmas[i]
         if len(tok) < 5 or tok in ABBR_EXACT:
