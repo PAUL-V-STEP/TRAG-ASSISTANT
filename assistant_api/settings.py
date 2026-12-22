@@ -125,7 +125,7 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("NORMALIZER_MAX_TOKENS", "int", 200, min_v=1),
     FieldSpec("NORMALIZER_TIMEOUT_S", "float", 6.0, min_v=1, max_v=30),
     FieldSpec("NORMALIZER_VERSION", "str", "3"),
-    FieldSpec("LEMMA_RULES_VERSION", "str", "1"),
+    FieldSpec("LEMMA_RULES_VERSION", "str", "2"),
     FieldSpec("HISTORY_TURNS", "int", 3, min_v=0, max_v=10),
     FieldSpec("SESSION_MEMORY_MAX", "int", 1000, min_v=1, max_v=100000),
     FieldSpec("HISTORY_GATE_SHORT_TOKENS", "int", 4, min_v=1, max_v=20),
@@ -134,6 +134,7 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("FUZZY_CUTOFF", "int", 88, min_v=50, max_v=100),
     FieldSpec("GLOSSARY_EXTRA_FILE", "path", "assistant_api/data/glossary_extra.yaml"),
     FieldSpec("GLOSSARY_CANONICAL_FILE", "path", "assistant_api/data/glossary_canonical.yaml"),
+    FieldSpec("QA_SLOTS_REVIEW_FILE", "path", "assistant_api/data/qa/slots_review.yaml"),
     FieldSpec("EXACT_CACHE_ENABLED", "bool", True),
     FieldSpec("SEMANTIC_CACHE_ENABLED", "bool", True),
     FieldSpec("SEMANTIC_CACHE_MIN_SIMILARITY", "float", 0.88, min_v=0, max_v=1),
@@ -190,6 +191,14 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("QA_DIRECT_MAX_DISTANCE", "float", 0.12, min_v=0, max_v=1),
     FieldSpec("QA_DIRECT_MODE", "enum", "confirmed", enum=("confirmed", "distance", "off")),
     FieldSpec("QA_DIRECT_CONFIRM_MAX_DISTANCE", "float", 0.25, min_v=0, max_v=1),
+    FieldSpec("QA_CONFIRM_SHOW_MATCHED", "bool", False),
+    FieldSpec("QA_CONFIRM_MATCHED_PROMPT_VERSION", "int", 2, min_v=2, max_v=99),
+    FieldSpec("QA_CONFIRM_MATCHED_MAX_CHARS", "int", 300, min_v=1, max_v=2000),
+    FieldSpec("QA_CONFIRM_BAND_MAX_DISTANCE", "float", 0.40, min_v=0.25, max_v=0.40),
+    FieldSpec("QA_CONFIRM_BAND_SELECTED", "bool", True),
+    FieldSpec("QA_OVERLAP_ISOLATED_DISTANCE", "float", 0.40, min_v=0, max_v=1),
+    FieldSpec("QA_EMBED_TEXT_VERSION", "str", "1"),
+    FieldSpec("FACT_MATCH_VERSION", "str", "2"),
     FieldSpec("QA_CONFIRM_TOP_K", "int", 5, min_v=1, max_v=20),
     FieldSpec("QA_CONFIRM_ANSWER_MAX_CHARS", "int", 1500, min_v=100, max_v=8000),
     FieldSpec("QA_CONFIRM_TEMPERATURE", "float", 0.0, min_v=0, max_v=0),
@@ -438,6 +447,10 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
         )
     if values["QA_DIRECT_CONFIRM_MAX_DISTANCE"] > values["QA_HYBRID_MAX_DISTANCE"]:
         raise ConfigError("QA_DIRECT_CONFIRM_MAX_DISTANCE не больше QA_HYBRID_MAX_DISTANCE")
+    if values["QA_EMBED_TEXT_VERSION"] not in {"1", "2"}:
+        raise ConfigError("QA_EMBED_TEXT_VERSION должен быть 1 или 2")
+    if os.environ.get("QA_CONFIRM_PROMPT_VERSION"):
+        raise ConfigError("QA_CONFIRM_PROMPT_VERSION вычисляется и напрямую не задаётся")
     if values["APP_PROFILE"] == "production":
         required = {
             "QA_LAYER_ENABLED": True,
@@ -527,6 +540,13 @@ def load_settings(
     values: dict[str, Any] = {}
     sources: dict[str, str] = {}
     cli_overrides = cli_overrides or {}
+    if (
+        "QA_CONFIRM_PROMPT_VERSION" in cli_overrides
+        or "QA_CONFIRM_PROMPT_VERSION" in dotenv_map
+        or "QA_CONFIRM_PROMPT_VERSION" in profile_map
+        or os.environ.get("QA_CONFIRM_PROMPT_VERSION")
+    ):
+        raise ConfigError("QA_CONFIRM_PROMPT_VERSION вычисляется и напрямую не задаётся")
 
     for spec in SPECS:
         name = spec.name

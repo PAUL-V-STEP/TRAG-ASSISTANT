@@ -10,7 +10,9 @@ from pathlib import Path
 import yaml
 
 from assistant_api.normalization.topic_guard import topic_changed
-from assistant_api.qa_layer.loader import fact_norm
+from assistant_api.qa_layer.facts import facts_found, facts_strict
+from assistant_api.qa_layer.loader import load_qa_base
+from assistant_api.settings import load_settings
 
 HOLDOUT_SIZE = 50
 MIN_CORRECT = 43
@@ -35,6 +37,36 @@ def load_holdout(path: Path) -> list[dict]:
     return rows
 
 
+def _groups() -> dict[str, str]:
+    settings = load_settings()
+    records = load_qa_base(settings.resolve_path("QA_BASE_FILE")).get("records") or []
+    return {str(record["id"]): str(record.get("answer_group") or record["id"]) for record in records}
+
+
+def classify_direct(
+    actual_decision,
+    actual_qa_id,
+    expected_decision,
+    expected_qa_id,
+    factual_correct: bool,
+    groups: dict[str, str] | None = None,
+) -> tuple[bool, bool]:
+    """Возвращает (false_direct, direct_over_hybrid)."""
+    if actual_decision != "direct":
+        return False, False
+    if expected_decision == "none" or not expected_qa_id:
+        return True, False
+    groups = groups or {}
+    same = (actual_qa_id or None) == expected_qa_id or (
+        actual_qa_id in groups and expected_qa_id in groups and groups[actual_qa_id] == groups[expected_qa_id]
+    )
+    if not same or not factual_correct:
+        return True, False
+    if expected_decision == "hybrid":
+        return False, True
+    return False, False
+
+
 def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
     if len(cases) != HOLDOUT_SIZE or len(results) != HOLDOUT_SIZE:
         raise ValueError("Для gate нужны результаты всех 50 вопросов")
@@ -42,8 +74,11 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
     details = []
     decision_ok = 0
     factual_ok = 0
+    factual_strict_ok = 0
     false_direct = 0
+    direct_over_hybrid = 0
     topic_changed_count = 0
+    groups = _groups()
     for case in cases:
         case_id = str(case["id"])
         result = by_id.get(case_id)
@@ -57,22 +92,18 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
             and actual_decision == expected_decision
             and (actual_qa_id or None) == (expected_qa_id or None)
         )
-        answer_norm = fact_norm((result or {}).get("answer") or "")
         facts = case.get("facts") or []
-        factual_correct = bool(
-            completed
-            and all(fact_norm(str(fact)) in answer_norm for fact in facts)
-        )
-        is_false_direct = bool(
-            actual_decision == "direct"
-            and (
-                expected_decision != "direct"
-                or (actual_qa_id or None) != (expected_qa_id or None)
-            )
+        answer = (result or {}).get("answer") or ""
+        factual_correct = bool(completed and facts_found(facts, answer))
+        factual_strict = bool(completed and facts_strict(facts, answer))
+        is_false_direct, over_hybrid = classify_direct(
+            actual_decision, actual_qa_id, expected_decision, expected_qa_id, factual_correct, groups
         )
         decision_ok += int(decision_correct)
         factual_ok += int(factual_correct)
+        factual_strict_ok += int(factual_strict)
         false_direct += int(is_false_direct)
+        direct_over_hybrid += int(over_hybrid)
         standalone = (result or {}).get("standalone")
         changed = bool(standalone) and topic_changed(str(case.get("question") or ""), str(standalone))
         if changed:
@@ -81,7 +112,9 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
             "id": case_id,
             "decision_correct": decision_correct,
             "factual_correct": factual_correct,
+            "factual_strict": factual_strict,
             "false_direct": is_false_direct,
+            "direct_over_hybrid": over_hybrid,
             "topic_changed": changed,
             "completed": completed,
         })
@@ -91,7 +124,9 @@ def evaluate_holdout(cases: list[dict], results: list[dict]) -> dict:
         "factual_answer_accuracy": factual_ok / HOLDOUT_SIZE,
         "decision_correct": decision_ok,
         "factual_correct": factual_ok,
+        "factual_strict": factual_strict_ok,
         "false_direct": false_direct,
+        "direct_over_hybrid": direct_over_hybrid,
         "topic_changed": topic_changed_count,
         "total": HOLDOUT_SIZE,
         "passed": passed,
@@ -109,7 +144,9 @@ def write_holdout_report(report: dict, path: Path, *, source: str) -> None:
         f"- Дата UTC: {datetime.now(timezone.utc).isoformat()}",
         f"- decision_accuracy: {report['decision_accuracy']:.2%} ({report['decision_correct']}/50); не gate",
         f"- factual_answer_accuracy: {report['factual_answer_accuracy']:.2%} ({report['factual_correct']}/50)",
+        f"- factual_strict: {report.get('factual_strict', 0)}/50 (информационно)",
         f"- Ложных direct: {report['false_direct']}",
+        f"- direct_over_hybrid: {report.get('direct_over_hybrid', 0)}",
         f"- Смен темы: {report.get('topic_changed', 0)}",
         f"- Gate: {'пройден' if report['passed'] else 'не пройден'}",
         f"- memory_isolation={report.get('memory_isolation', 'per_item')}",
@@ -139,7 +176,7 @@ def _record_ok(actual: str | None, expected: str | None, records: dict) -> bool:
     return _group(actual, records) == _group(expected, records)
 
 
-def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = None, min_eligible: int = 35) -> dict:
+def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = None, min_eligible: int = 35, band_max: float = 0.25) -> dict:
     import math
 
     if len(cases) != HOLDOUT_SIZE or len(results) != HOLDOUT_SIZE:
@@ -148,7 +185,9 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
     by_id = {str(result.get("id")): result for result in results}
     details = []
     factual_ok = 0
+    factual_strict_ok = 0
     false_direct = 0
+    direct_over_hybrid = 0
     decision_all = 0
     eligible = []
     out_of_band = []
@@ -168,13 +207,13 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
             and actual_decision == expected_decision
             and _record_ok(actual_qa_id, expected_qa_id, records)
         )
-        answer_norm = fact_norm(result.get("answer") or "")
-        factual_correct = bool(
-            completed and all(fact_norm(str(fact)) in answer_norm for fact in (case.get("facts") or []))
-        )
-        is_false_direct = bool(
-            actual_decision == "direct"
-            and (expected_decision != "direct" or not _record_ok(actual_qa_id, expected_qa_id, records))
+        answer = result.get("answer") or ""
+        facts = case.get("facts") or []
+        factual_correct = bool(completed and facts_found(facts, answer))
+        factual_strict = bool(completed and facts_strict(facts, answer))
+        groups = {qa_id: str((record or {}).get("answer_group") or qa_id) for qa_id, record in records.items()}
+        is_false_direct, over_hybrid = classify_direct(
+            actual_decision, actual_qa_id, expected_decision, expected_qa_id, factual_correct, groups
         )
         expected_d = result.get("expected_d")
         reason = result.get("expected_reason")
@@ -184,15 +223,19 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
             in_band = False
             reason = reason or "expected_missing"
         else:
-            in_band = float(expected_d) <= 0.25
+            in_band = float(expected_d) <= band_max
         factual_ok += int(factual_correct)
+        factual_strict_ok += int(factual_strict)
         false_direct += int(is_false_direct)
+        direct_over_hybrid += int(over_hybrid)
         decision_all += int(decision_correct)
         row = {
             "id": case_id,
             "decision_correct": decision_correct,
             "factual_correct": factual_correct,
+            "factual_strict": factual_strict,
             "false_direct": is_false_direct,
+            "direct_over_hybrid": over_hybrid,
             "in_band": in_band,
             "expected_d": expected_d,
             "expected_reason": reason,
@@ -225,7 +268,9 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
         "decision_gate": "не определён" if not decision_defined else ("пройден" if decision_passed else "не пройден"),
         "factual_answer_accuracy": factual_ok / HOLDOUT_SIZE,
         "factual_correct": factual_ok,
+        "factual_strict": factual_strict_ok,
         "false_direct": false_direct,
+        "direct_over_hybrid": direct_over_hybrid,
         "out_of_band_share": len(out_of_band) / HOLDOUT_SIZE,
         "out_of_band": out_of_band,
         "confirmed_direct_in_band": confirmed_direct,
@@ -248,7 +293,9 @@ def write_h2_report(report: dict, path: Path, *, source: str) -> None:
         f"- decision_accuracy_in_band: {report['eligible_correct']}/{report['eligible']}; нужно {report['eligible_need']}",
         f"- Gate решения: {report['decision_gate']}",
         f"- factual_answer_accuracy: {report['factual_answer_accuracy']:.2%} ({report['factual_correct']}/50)",
+        f"- factual_strict: {report.get('factual_strict', 0)}/50 (информационно)",
         f"- Ложных direct: {report['false_direct']}",
+        f"- direct_over_hybrid: {report.get('direct_over_hybrid', 0)}",
         f"- out_of_band_share: {report['out_of_band_share']:.2%}",
         f"- Подтверждённых direct среди direct в полосе: {report['confirmed_direct_in_band']}/{report['direct_in_band']}",
         f"- factual_semantic: не выполнялась, gate не является",

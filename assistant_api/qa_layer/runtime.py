@@ -25,6 +25,7 @@ class QARuntime:
         text, _, _ = load_kb_text(settings)
         self.document = DocumentParts.parse(text)
         self.qa_content_version = ""
+        self.qa_base_sha256 = None
         self._load()
         self.qa_content_version = qa_content_version(self.records, self.document)
 
@@ -36,6 +37,9 @@ class QARuntime:
                 self.stale = True
         bpath = self.settings.resolve_path("QA_BASE_FILE")
         if bpath and bpath.exists():
+            import hashlib
+
+            self.qa_base_sha256 = hashlib.sha256(bpath.read_bytes()).hexdigest()
             data = load_qa_base(bpath)
             self.records = data.get("records") or []
             for r in self.records:
@@ -68,12 +72,32 @@ class QARuntime:
             ),
             getattr(self.settings, "QA_VECTOR_QUERY_K", 60),
         )
-        dist = {}
-        for h in hits:
-            qid = h["qa_id"]
-            d = h["distance"] if h["distance"] is not None else 1.0
-            dist[qid] = min(dist.get(qid, 1.0), d)
+        from assistant_api.qa_layer.store import collapse_hits
+
+        matched = collapse_hits(hits)
+        dist = {qa_id: item["distance"] for qa_id, item in matched.items()}
         dec = decide(nq, self.records, dist, self.settings, ignore_verified=ignore_verified, out_units=units)
+        records_by_id = {record["id"]: record for record in self.records}
+        mismatch = False
+        for candidate in dec.candidates:
+            info = matched.get(candidate["qa_id"]) or {}
+            candidate.update(info)
+            record = records_by_id.get(candidate["qa_id"]) or {}
+            forms = [record.get("question") or "", *(record.get("paraphrases") or [])]
+            index = info.get("matched_index")
+            kind = info.get("matched_kind")
+            if not info:
+                continue
+            if index is None or index < 0 or index >= len(forms) or (index == 0) != (kind == "question"):
+                mismatch = True
+            else:
+                candidate["matched_text"] = forms[index]
+        if mismatch and dec.decision != "none":
+            dec.decision = "none"
+            dec.reason = "qa_matched_mismatch"
+            dec.qa_id = None
+            dec.record = None
+            dec.needs_confirm = False
         if dec.needs_confirm:
             dec = self._confirm(nq, dec, llm_client, request_uuid, origin)
         if self.settings.QA_MODE == "hybrid_only" and dec.decision == "direct":
@@ -85,6 +109,8 @@ class QARuntime:
             dec.candidates[0]["confirm_qa_id"] = dec.confirm_qa_id
             dec.candidates[0]["confirm_scope"] = dec.confirm_scope
             dec.candidates[0]["confirm_intent"] = dec.confirm_intent
+            for candidate in dec.candidates:
+                candidate.pop("matched_text", None)
         self._log(nq, dec, request_uuid)
         return dec
 
@@ -96,10 +122,14 @@ class QARuntime:
         limit = int(getattr(self.settings, "QA_CONFIRM_ANSWER_MAX_CHARS", 1500))
         candidates = dec.candidates[:top_k]
         if llm_client is None:
-            return apply_confirm(dec, None, records, nq, hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE))
+            return apply_confirm(
+                dec, None, records, nq,
+                hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE),
+                band_max=float(getattr(self.settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25)),
+            )
         try:
             result = llm_client.chat(
-                confirm_messages(nq, candidates, records, limit),
+                confirm_messages(nq, candidates, records, limit, self.settings),
                 kind="qa_confirm",
                 max_completion_tokens=int(getattr(self.settings, "QA_CONFIRM_MAX_TOKENS", 80)),
                 temperature=float(getattr(self.settings, "QA_CONFIRM_TEMPERATURE", 0)),
@@ -112,7 +142,11 @@ class QARuntime:
 
             if isinstance(exc, (TRAGError, LLMError)):
                 raise
-            return apply_confirm(dec, None, records, nq, hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE))
+            return apply_confirm(
+                dec, None, records, nq,
+                hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE),
+                band_max=float(getattr(self.settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25)),
+            )
         allowed = {item["qa_id"] for item in candidates}
         reply = parse_confirm_reply(getattr(result, "content", "") or "", allowed)
         return apply_confirm(
@@ -121,6 +155,7 @@ class QARuntime:
             records,
             nq,
             hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE),
+            band_max=float(getattr(self.settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25)),
         )
 
     def _log(self, nq, dec: QADecision, request_uuid=None):

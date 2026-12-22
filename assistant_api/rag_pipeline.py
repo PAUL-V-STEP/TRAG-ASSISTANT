@@ -76,6 +76,9 @@ class RAGPipeline:
         from assistant_api.normalization.canonicalizer import require_morph
 
         require_morph()
+        from assistant_api.qa_layer.confirm import require_confirm_prompt
+
+        require_confirm_prompt(self.settings)
         if self.settings.source_of("RETRIEVER_TOP_K") != "default":
             logger.warning("RETRIEVER_TOP_K устарел; используется CONTEXT_UNITS_K")
         self.model = self.settings.LLM_MODEL or model
@@ -174,8 +177,31 @@ class RAGPipeline:
         self._session_order: list[str] = []
         self.qa = QARuntime(self.settings, self.vector_store, self.kb_version)
         self.cache.qa_content_version = self.qa.qa_content_version
+        self._log_overlap_status()
         self._request_counter = 0
         logger.info("TRAG Pipeline инициализирован")
+
+    def _qa_base_sha256(self) -> str | None:
+        return getattr(self.qa, "qa_base_sha256", None)
+
+    def _log_overlap_status(self) -> None:
+        from assistant_api.qa_layer.overlap import report_freshness
+
+        manifest_path = self.settings.resolve_path("QA_MANIFEST_FILE")
+        manifest = {}
+        if manifest_path and manifest_path.exists():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        fresh, reason = report_freshness(self.settings, manifest)
+        if fresh:
+            logger.info(
+                "qa_overlap_warnings unreviewed=%s near=%s wide=%s warn=%s",
+                manifest.get("overlap_unreviewed_high"),
+                manifest.get("overlap_switch_risk_near"),
+                manifest.get("overlap_switch_risk_wide"),
+                manifest.get("overlap_warn"),
+            )
+        else:
+            logger.info("qa_overlap_missing %s", reason)
 
     def _memory_for(self, ctx: RequestContext) -> DialogMemory:
         if ctx.memory is not None:
@@ -719,6 +745,8 @@ class RAGPipeline:
                 "qa_candidates": qa_dec.candidates,
                 "qa_direct_basis": qa_dec.qa_direct_basis,
                 "direct_band": qa_dec.direct_band,
+                "slot_unknown": bool(getattr(qa_dec, "slot_unknown", False)),
+                "qa_base_sha256": self._qa_base_sha256(),
                 "qa_reason": qa_dec.reason,
                 "ref_notices": [notice.as_dict() for notice in ref_notices],
                 "normalized": nq,
@@ -853,6 +881,8 @@ class RAGPipeline:
             "qa_candidates": qa_dec.candidates if qa_dec else [],
             "qa_direct_basis": getattr(qa_dec, "qa_direct_basis", None) if qa_dec else None,
             "direct_band": getattr(qa_dec, "direct_band", None) if qa_dec else None,
+            "slot_unknown": bool(getattr(qa_dec, "slot_unknown", False)) if qa_dec else False,
+            "qa_base_sha256": self._qa_base_sha256(),
             "qa_reason": getattr(qa_dec, "reason", None) if qa_dec else None,
             "ref_notices": [notice.as_dict() for notice in ref_notices],
             "ref_marker_invalid": ref_marker_invalid,

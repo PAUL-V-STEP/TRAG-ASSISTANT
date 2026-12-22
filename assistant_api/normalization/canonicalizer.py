@@ -16,7 +16,8 @@ from assistant_api.normalization.schema import Entities, LEVELS, NODES
 from assistant_api.normalization.text_clean import fold_yo, tokenize
 from assistant_api.settings import get_settings
 
-LEMMA_RULES_VERSION = "1"
+LEMMA_RULES_VERSION = "2"
+OVERLAP_TYPES = {"node", "part", "operation"}
 
 STOP = {
     "и", "в", "во", "на", "с", "со", "к", "по", "для", "от", "до", "из", "у", "о", "об",
@@ -126,7 +127,7 @@ def canonicalize(
     kb_version: str = "",
     normalizer_version: str | None = None,
     settings=None,
-    lemma_mode: str = "v1",
+    lemma_mode: str = "auto",
 ) -> dict:
     settings = settings or get_settings()
     terms = load_glossary(settings)
@@ -137,14 +138,19 @@ def canonicalize(
     else:
         src = "rules" if src.startswith("rules") else src
 
-    rules_on = lemma_mode == "v1"
+    if lemma_mode == "auto":
+        lemma_mode = "v2" if str(settings.LEMMA_RULES_VERSION) == "2" else "v1"
+    rules_on = lemma_mode in {"v1", "v2"}
+    overlap = lemma_mode == "v2"
     lemmas_on = lemma_mode != "off"
     match_text = _mask_units(text) if rules_on else text
     cased = tokenize_cased(match_text) if rules_on else tokenize(match_text)
     tokens = [fold_yo(token).lower() for token in cased]
     lemmas = [lemmatize_token(token) if lemmas_on else token for token in tokens]
     used = [False] * len(lemmas)
+    parameter_tokens = [False] * len(lemmas)
     found: list[GlossaryTerm] = []
+    deferred: list[tuple[int, int, GlossaryTerm]] = []
     abbreviations = set(glossary_abbreviations(terms)) if rules_on else set()
 
     if rules_on:
@@ -183,23 +189,37 @@ def canonicalize(
             return False
         return _token_pos(cased[index]) in FUNCTION_POS
 
+    def _occupied(index: int, term: GlossaryTerm) -> bool:
+        if not used[index]:
+            return False
+        # Токен параметра остаётся доступен узлу, детали и операции.
+        return not (overlap and term.type in OVERLAP_TYPES and parameter_tokens[index])
+
     for parts, term in surfaces:
         n = len(parts)
         for i in range(len(lemmas) - n + 1):
-            if any(used[i : i + n]):
+            span = range(i, i + n)
+            if any(_occupied(j, term) for j in span):
                 continue
             # Служебное слово не является самостоятельным совпадением термина.
             # Внутри многословной формы предлог не отменяет совпадение.
             if n == 1 and _blocked(i):
                 continue
-            if n > 1 and all(_blocked(j) for j in range(i, i + n)):
+            if n > 1 and all(_blocked(j) for j in span):
                 continue
             window = tuple(lemmas[i : i + n])
-            if window == parts:
-                for j in range(i, i + n):
-                    used[j] = True
-                found.append(term)
+            if window != parts:
+                continue
+            on_parameter = overlap and term.type in OVERLAP_TYPES and any(parameter_tokens[j] for j in span)
+            if on_parameter:
+                deferred.append((n, i, term))
                 break
+            for j in span:
+                used[j] = True
+                if term.type == "parameter":
+                    parameter_tokens[j] = True
+            found.append(term)
+            break
 
     cutoff = settings.FUZZY_CUTOFF
     leftover_idx = [i for i, u in enumerate(used) if not u]
@@ -250,6 +270,29 @@ def canonicalize(
                 found.append(lemma_terms[lemma])
                 used[i] = True
                 break
+
+    if overlap and deferred:
+        known_nodes = set()
+        for earlier in found:
+            if earlier.type == "node":
+                known_nodes.add(earlier.canonical)
+            if earlier.node:
+                known_nodes.add(earlier.node)
+        deferred.sort(key=lambda item: -item[0])
+        for _length, start, term in deferred:
+            n = _length
+            span = range(start, start + n)
+            if any(used[j] and not parameter_tokens[j] for j in span):
+                continue
+            if any(term.type == earlier.type for earlier in found):
+                continue
+            if term.node and known_nodes and term.node not in known_nodes:
+                continue
+            for j in span:
+                used[j] = True
+            found.append(term)
+            if term.node:
+                known_nodes.add(term.node)
 
     ent = Entities()
     for term in found:

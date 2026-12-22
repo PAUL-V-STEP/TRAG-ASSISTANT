@@ -66,5 +66,15 @@
   "disabled_count": 0,
   "invalid_count": 0,
   "unverified_count": 0,
-  "qa_base_sha256": "0c45fc431b70318a965b821c622088a74e2b9c28e3904922b1ae049597f3d9b6"
+  "qa_base_sha256": "0c45fc431b70318a965b821c622088a74e2b9c28e3904922b1ae049597f3d9b6",
+  "overlap_report": {
+    "path": "C:\\Users\\PVSte\\cli-practice\\TRAG-ASSISTANT\\reports\\qa\\overlap_20261222_111653.md",
+    "built_at": "2026-12-22T08:16:53.849826+00:00",
+    "qa_base_sha256": "0c45fc431b70318a965b821c622088a74e2b9c28e3904922b1ae049597f3d9b6",
+    "band_max": 0.4
+  },
+  "overlap_unreviewed_high": 153,
+  "overlap_switch_risk_near": 174,
+  "overlap_switch_risk_wide": 24,
+  "overlap_warn": 178
 }

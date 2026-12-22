@@ -15,7 +15,7 @@ from assistant_api.normalization.input_fix import fix_input, is_confirm_reply
 from assistant_api.normalization.schema import DialogState, Entities, InputFix, NormalizedQuery
 from assistant_api.normalization.state import topic_switch_by_slots, update_state
 from assistant_api.normalization.text_clean import clean_text
-from assistant_api.normalization.topic_guard import topic_changed
+from assistant_api.normalization.topic_guard import intent_changed, topic_changed
 from assistant_api.normalization.validator import validate_rewrite
 from assistant_api.settings import get_settings
 
@@ -141,6 +141,9 @@ def normalize_query(
             if ok and topic_changed(ifx.text, nq.standalone, settings):
                 ok = False
                 reason = "topic_changed"
+            if ok and intent_changed(ifx.text, nq.standalone):
+                ok = False
+                reason = "intent_changed"
             if (
                 ok
                 and gate
@@ -153,6 +156,8 @@ def normalize_query(
                 tracer.add(5, "validate_rewrite", "ok" if ok else f"fail {reason}")
             if not ok:
                 _apply_fallback(nq, ifx.text, hist, memory.state, reason, settings)
+                if reason == "intent_changed":
+                    nq.topic_guard = "intent_changed"
             else:
                 nq.rewrite_source = "llm"
                 nq.topic_switch = bool(data.get("topic_switch"))
@@ -234,6 +239,16 @@ def _apply_fallback(nq, original: str, history: list[dict], state, reason: str, 
         nq.topic_switch_source = "none"
         return
     standalone = data["standalone"]
+    if intent_changed(original, standalone):
+        nq.standalone = original
+        nq.rewrite_source = "fallback"
+        nq.needs_clarification = True
+        nq.clarification_question = "Уточните, о каком объекте идёт речь."
+        nq.clarification_kind = "reference"
+        nq.topic_guard = "intent_changed"
+        nq.topic_switch = False
+        nq.topic_switch_source = "none"
+        return
     if topic_changed(original, standalone, settings, fallback=True):
         nq.standalone = original
         nq.rewrite_source = "fallback"

@@ -27,6 +27,9 @@ class QADecision:
     confirm_qa_id: Optional[str] = None
     confirm_scope: Optional[str] = None
     confirm_intent: Optional[str] = None
+    slot_unknown: bool = False
+    wide_direct_ok: bool = True
+    wide_block_reason: Optional[str] = None
 
 
 def stop_rules(text: str, out_of_corpus_units: list[str]) -> Optional[str]:
@@ -206,26 +209,42 @@ def decide(
     decision = "none"
     reason = "above_hybrid"
     direct_mode = getattr(settings, "QA_DIRECT_MODE", "confirmed")
-    confirm_limit = getattr(settings, "QA_DIRECT_CONFIRM_MAX_DISTANCE", settings.QA_HYBRID_MAX_DISTANCE)
+    band_max = float(getattr(settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25))
+    confirm_limit = max(
+        float(getattr(settings, "QA_DIRECT_CONFIRM_MAX_DISTANCE", settings.QA_HYBRID_MAX_DISTANCE)),
+        band_max,
+    )
     direct_band = None
     if d1 <= settings.QA_DIRECT_MAX_DISTANCE:
         direct_band = "core"
-    elif d1 <= confirm_limit:
+    elif d1 <= settings.QA_HYBRID_MAX_DISTANCE:
         direct_band = "extended"
+    elif d1 <= band_max:
+        direct_band = "wide"
     rules_intent = nq.intent
     intent_allows_confirm = rules_intent == rec.get("intent") or rules_intent == "other"
-    slot_extra = _slot_extra(nq, rec)
+    slot_extra, slot_unknown = _slot_extra(nq, rec)
     standalone_ok = getattr(nq, "rewrite_source", "raw") != "fallback" and not nq.needs_clarification
+    wide = direct_band == "wide" and band_max > settings.QA_HYBRID_MAX_DISTANCE
     confirm_ready = (
         direct_mode == "confirmed"
         and d1 <= confirm_limit
         and margin >= settings.QA_MIN_MARGIN
         and verified
-        and intent_allows_confirm
-        and not nums_block_direct
-        and not slot_extra
         and standalone_ok
+        and (
+            wide
+            or (intent_allows_confirm and not nums_block_direct and not slot_extra)
+        )
     )
+    wide_direct_ok = (not wide) or (intent_allows_confirm and not nums_block_direct and not slot_extra)
+    wide_block_reason = None
+    if wide and not intent_allows_confirm:
+        wide_block_reason = "intent_mismatch"
+    elif wide and nums_block_direct:
+        wide_block_reason = "query_number"
+    elif wide and slot_extra:
+        wide_block_reason = "slot_extra"
     distance_direct = (
         d1 <= settings.QA_DIRECT_MAX_DISTANCE
         and margin >= settings.QA_MIN_MARGIN
@@ -313,20 +332,29 @@ def decide(
         needs_confirm=confirm_ready and decision != "direct",
         direct_band=direct_band if (confirm_ready or decision == "direct" or reason == "direct_off") else None,
         qa_direct_basis="distance" if decision == "direct" and direct_mode == "distance" else None,
+        slot_unknown=bool(slot_unknown and (confirm_ready or decision == "direct")),
+        wide_direct_ok=wide_direct_ok,
+        wide_block_reason=wide_block_reason,
     )
 
 
-def _slot_extra(nq: NormalizedQuery, rec: dict) -> bool:
+def _slot_extra(nq: NormalizedQuery, rec: dict) -> tuple[bool, bool]:
+    """Пустое поле записи — неизвестно; другое заполненное значение — slot_extra."""
     entities = nq.entities
-    for slot in ("period", "node", "part", "operation", "condition", "maintenance_level"):
+    unknown = False
+    for slot in ("period", "node", "part", "operation", "maintenance_level"):
         value = getattr(entities, slot)
         if not value:
             continue
         recorded = rec.get(slot)
         if slot == "period":
             periods = recorded if isinstance(recorded, list) else ([recorded] if recorded else [])
-            if value not in periods:
-                return True
-        elif not recorded or recorded != value:
-            return True
-    return False
+            if not periods:
+                unknown = True
+            elif value not in periods:
+                return True, unknown
+        elif not recorded:
+            unknown = True
+        elif recorded != value:
+            return True, unknown
+    return False, unknown

@@ -206,6 +206,8 @@ def test_signature_retains_base_fields_and_all_response_parameters(tmp_path):
         "index_version", "generation_model", "normalizer_model", "normalizer_version",
         "topic_guard_version", "lemma_rules_version",
         "qa_direct_mode", "qa_confirm_prompt_version", "qa_confirm_top_k", "intent_rules_version",
+        "qa_confirm_show_matched", "qa_confirm_matched_max_chars", "qa_confirm_band_max_distance",
+        "qa_embed_text_version",
         "prompt_version", "response_schema_version", "reasoning_effort", "temperature",
         "llm_max_tokens", "normalizer_max_tokens", "postprocessing_version",
         "qa_hybrid_version", "qa_hybrid_number_check", "qa_hybrid_draft_mode",

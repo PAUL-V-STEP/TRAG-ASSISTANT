@@ -61,7 +61,7 @@ def test_abbreviation_list_and_cache_signature_exclude_index_version():
     assert "СО" in abbreviations
     assert "ЕО" in abbreviations
     assert "ТО-1" in abbreviations
-    assert settings.LEMMA_RULES_VERSION == "1"
+    assert settings.LEMMA_RULES_VERSION == "2"
     components = index_components(settings, "kb")
     assert "LEMMA_RULES_VERSION" not in components
     assert "lemma_rules_version" not in components

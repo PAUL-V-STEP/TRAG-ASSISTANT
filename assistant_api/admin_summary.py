@@ -283,6 +283,7 @@ class AdminSummary:
                 f"last_event_utc: {current['last_event_utc'] or '—'}",
                 f"Прирост: {delta} ({delta_note})",
                 self._direct_line(),
+                self._overlap_line(),
             ]
         )
 
@@ -294,6 +295,27 @@ class AdminSummary:
         return (
             f"Прямые ответы: core={stats['core']}, extended={stats['extended']}, "
             f"непросмотренных={stats['unreviewed']}, false_direct={flag}"
+        )
+
+    def _overlap_line(self) -> str:
+        from assistant_api.qa_layer.overlap import report_freshness
+
+        manifest_path = self.settings.resolve_path("QA_MANIFEST_FILE")
+        manifest = {}
+        if manifest_path and manifest_path.exists():
+            import json
+
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        fresh, reason = report_freshness(self.settings, manifest)
+        if not fresh:
+            return f"Перекрытия: отчёт неактуален ({reason})"
+        return (
+            "Перекрытия: "
+            f"unreviewed={manifest.get('overlap_unreviewed_high', 0)}, "
+            f"near={manifest.get('overlap_switch_risk_near', 0)}, "
+            f"wide={manifest.get('overlap_switch_risk_wide', 0)}, "
+            f"warn={manifest.get('overlap_warn', 0)}, "
+            f"дата={(manifest.get('overlap_report') or {}).get('built_at') or '—'}"
         )
 
     def _admin_ids(self) -> list[int]:

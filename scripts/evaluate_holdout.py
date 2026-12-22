@@ -133,7 +133,7 @@ def main() -> int:
                 result["expected_reason"] = reason
             results.append(result)
     if args.set == "h2":
-        report = evaluate_h2(cases, results, records, settings.QA_GATE_MIN_ELIGIBLE)
+        report = evaluate_h2(cases, results, records, settings.QA_GATE_MIN_ELIGIBLE, settings.QA_CONFIRM_BAND_MAX_DISTANCE)
         write_h2_report(report, output, source=str(holdout_path))
     else:
         report = evaluate_holdout(cases, results)

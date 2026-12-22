@@ -35,6 +35,7 @@ from assistant_api.errors import EvaluationIncompleteError
 from assistant_api.llm_client import mask_sensitive
 from assistant_api.logging_setup import configure_logging
 from assistant_api.process_lock import DataDirectoryLocked, ProcessLock
+from assistant_api.qa_layer.facts import fact_found
 from assistant_api.qa_layer.loader import fact_norm
 from assistant_api.rag_pipeline import RAGPipeline
 from assistant_api.settings import load_settings
@@ -150,9 +151,8 @@ def _prepare_case(case: Mapping[str, Any], result: Mapping[str, Any]) -> dict[st
     answer = str(result.get("answer") or "")
     if not answer:
         raise EvaluationIncompleteError("Пустой ответ TRAG; прогон не завершён")
-    answer_norm = fact_norm(answer)
     fact_results = [
-        {"fact": fact, "present": fact_norm(fact) in answer_norm}
+        {"fact": fact, "present": fact_found(str(fact), answer), "strict": fact_norm(fact) in fact_norm(answer)}
         for fact in case["facts"]
     ]
     section_hits = [

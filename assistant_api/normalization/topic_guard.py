@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 
 from assistant_api.normalization.canonicalizer import canonicalize
+from assistant_api.normalization.intent_rules import detect_intent
 from assistant_api.normalization.text_clean import clean_text, numbers_in, tokenize
 
-TOPIC_GUARD_VERSION = "1"
+TOPIC_GUARD_VERSION = "2"
 _LEVEL_RE = re.compile(r"(?<![\w-])(ЕО|ТО-1|ТО-2|СО)(?![\w-])")
 _NEGATION = {"не", "нельзя", "без", "кроме", "только"}
 _SLOT_FIELDS = ("node", "operation", "part", "parameter", "condition", "period")
@@ -58,3 +59,12 @@ def topic_changed(original: str, standalone: str, settings=None, *, fallback: bo
         if before["enumeration"] >= 2 and after["enumeration"] + 1 < before["enumeration"]:
             return True
     return False
+
+
+def intent_changed(original: str, standalone: str) -> bool:
+    """True, если правила определили intent исходного вопроса и standalone его сменил."""
+    before, _ = detect_intent(original)
+    if before == "other":
+        return False
+    after, _ = detect_intent(standalone)
+    return after != before

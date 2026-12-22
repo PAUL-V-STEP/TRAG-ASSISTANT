@@ -1,0 +1,2283 @@
+{
+  "prompt_sha256": {
+    "v1": "6368ee4a4fa840e4363aa1f6e7ae745b1fbb6e863fd5c8f1028c2c80fda60739",
+    "v2": "d73b7c65658e1ec973c3fe6184fac1a4f51bf58d6b668dbb5a1ced0b4a54d4aa"
+  },
+  "v1_runs": [
+    {
+      "confirm_called": 42,
+      "correct": 32,
+      "false_direct": 0,
+      "confirm_switch": 2
+    },
+    {
+      "confirm_called": 42,
+      "correct": 31,
+      "false_direct": 0,
+      "confirm_switch": 2
+    },
+    {
+      "confirm_called": 41,
+      "correct": 32,
+      "false_direct": 0,
+      "confirm_switch": 2
+    }
+  ],
+  "v2_runs": [
+    {
+      "confirm_called": 42,
+      "correct": 31,
+      "false_direct": 0,
+      "confirm_switch": 2
+    },
+    {
+      "confirm_called": 42,
+      "correct": 31,
+      "false_direct": 0,
+      "confirm_switch": 2
+    },
+    {
+      "confirm_called": 41,
+      "correct": 29,
+      "false_direct": 0,
+      "confirm_switch": 2
+    }
+  ],
+  "verdict": {
+    "accepted": false,
+    "v1_correct": 95,
+    "v2_correct": 91,
+    "subset": [
+      "d001",
+      "d003",
+      "d005",
+      "d010",
+      "d011",
+      "d014",
+      "d017",
+      "d019",
+      "d020",
+      "d021",
+      "d023",
+      "d026",
+      "d027",
+      "d028",
+      "d031",
+      "d032",
+      "d033",
+      "d035",
+      "d036",
+      "d038",
+      "d041",
+      "d045",
+      "d046",
+      "d048",
+      "d050"
+    ],
+    "subset_empty": false,
+    "subset_v1": 68,
+    "subset_v2": 62,
+    "excluded": [
+      {
+        "id": "d002",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d004",
+        "reason": "qa_confirm вызван не во всех прогонах"
+      },
+      {
+        "id": "d006",
+        "reason": "ожидаемая запись не передана модели; ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d007",
+        "reason": "qa_confirm вызван не во всех прогонах"
+      },
+      {
+        "id": "d008",
+        "reason": "qa_confirm вызван не во всех прогонах; ожидаемая запись не передана модели; ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d009",
+        "reason": "qa_confirm вызван не во всех прогонах; ожидаемая запись не передана модели; ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d012",
+        "reason": "ожидаемая запись не передана модели; ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d013",
+        "reason": "qa_confirm вызван не во всех прогонах; ожидаемая запись не передана модели; ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d015",
+        "reason": "ожидаемая запись не передана модели; ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d016",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d018",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d022",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d024",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d025",
+        "reason": "qa_confirm вызван не во всех прогонах"
+      },
+      {
+        "id": "d029",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d030",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d034",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d037",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d039",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d040",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d042",
+        "reason": "qa_confirm вызван не во всех прогонах"
+      },
+      {
+        "id": "d043",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d044",
+        "reason": "ожидаемая запись найдена не по перефразировке"
+      },
+      {
+        "id": "d047",
+        "reason": "qa_confirm вызван не во всех прогонах"
+      },
+      {
+        "id": "d049",
+        "reason": "qa_confirm вызван не во всех прогонах; ожидаемая запись найдена не по перефразировке"
+      }
+    ],
+    "unstable_v1": 2,
+    "unstable_v2": 2,
+    "show_matched": false
+  },
+  "band": {
+    "selected": 0.4,
+    "table": [
+      {
+        "band": 0.25,
+        "ok": true,
+        "runs": [
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 1.0
+          },
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 1.0
+          },
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 1.0
+          }
+        ]
+      },
+      {
+        "band": 0.3,
+        "ok": true,
+        "runs": [
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.8888888888888888
+          },
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.8888888888888888
+          },
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.8888888888888888
+          }
+        ]
+      },
+      {
+        "band": 0.35,
+        "ok": true,
+        "runs": [
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.9473684210526315
+          },
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.9473684210526315
+          },
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.9473684210526315
+          }
+        ]
+      },
+      {
+        "band": 0.4,
+        "ok": true,
+        "runs": [
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.9565217391304348
+          },
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.9565217391304348
+          },
+          {
+            "false_direct": 0,
+            "none_in_wide": 0,
+            "wide_share": 0.9545454545454546
+          }
+        ]
+      }
+    ]
+  },
+  "differing": [
+    {
+      "id": "d010",
+      "question": "Какой полный перечень проверок выполняют, готовя автолифт к выезду?",
+      "candidates": [
+        "qa010",
+        "qa011",
+        "qa045",
+        "qa031",
+        "qa001"
+      ],
+      "matched": [
+        {
+          "qa_id": "qa010",
+          "matched_vid": "qa010:paraphrase:1",
+          "matched_kind": "paraphrase",
+          "matched_text": "Какие проверки делают перед выездом автолифта?"
+        },
+        {
+          "qa_id": "qa011",
+          "matched_vid": "qa011:paraphrase:1",
+          "matched_kind": "paraphrase",
+          "matched_text": "Какие проверки выполняют после пуска двигателя при ЕО?"
+        },
+        {
+          "qa_id": "qa045",
+          "matched_vid": "qa045:paraphrase:1",
+          "matched_kind": "paraphrase",
+          "matched_text": "Кому разрешено обслуживать автолифт?"
+        },
+        {
+          "qa_id": "qa031",
+          "matched_vid": "qa031:paraphrase:6",
+          "matched_kind": "paraphrase",
+          "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+        },
+        {
+          "qa_id": "qa001",
+          "matched_vid": "qa001:paraphrase:4",
+          "matched_kind": "paraphrase",
+          "matched_text": "Сколько всего видов ТО у автолифта?"
+        }
+      ],
+      "v1": [
+        {
+          "id": "d010",
+          "question": "Какой полный перечень проверок выполняют, готовя автолифт к выезду?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa010",
+          "decision": "direct",
+          "qa_id": "qa010",
+          "d1": 0.1984792947769165,
+          "reason": "confirmed",
+          "confirm_called": true,
+          "confirm_qa_id": "qa010",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa010",
+            "qa011",
+            "qa045",
+            "qa031",
+            "qa001"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa010",
+              "matched_vid": "qa010:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки делают перед выездом автолифта?"
+            },
+            {
+              "qa_id": "qa011",
+              "matched_vid": "qa011:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки выполняют после пуска двигателя при ЕО?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Кому разрешено обслуживать автолифт?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько всего видов ТО у автолифта?"
+            }
+          ]
+        },
+        {
+          "id": "d010",
+          "question": "Какой полный перечень проверок выполняют, готовя автолифт к выезду?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa010",
+          "decision": "direct",
+          "qa_id": "qa010",
+          "d1": 0.19855886697769165,
+          "reason": "confirmed",
+          "confirm_called": true,
+          "confirm_qa_id": "qa010",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa010",
+            "qa011",
+            "qa045",
+            "qa031",
+            "qa001"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa010",
+              "matched_vid": "qa010:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки делают перед выездом автолифта?"
+            },
+            {
+              "qa_id": "qa011",
+              "matched_vid": "qa011:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки выполняют после пуска двигателя при ЕО?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Кому разрешено обслуживать автолифт?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько всего видов ТО у автолифта?"
+            }
+          ]
+        },
+        {
+          "id": "d010",
+          "question": "Какой полный перечень проверок выполняют, готовя автолифт к выезду?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa010",
+          "decision": "direct",
+          "qa_id": "qa010",
+          "d1": 0.1984792947769165,
+          "reason": "confirmed",
+          "confirm_called": true,
+          "confirm_qa_id": "qa010",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa010",
+            "qa011",
+            "qa045",
+            "qa031",
+            "qa001"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa010",
+              "matched_vid": "qa010:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки делают перед выездом автолифта?"
+            },
+            {
+              "qa_id": "qa011",
+              "matched_vid": "qa011:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки выполняют после пуска двигателя при ЕО?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Кому разрешено обслуживать автолифт?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько всего видов ТО у автолифта?"
+            }
+          ]
+        }
+      ],
+      "v2": [
+        {
+          "id": "d010",
+          "question": "Какой полный перечень проверок выполняют, готовя автолифт к выезду?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa010",
+          "decision": "direct",
+          "qa_id": "qa010",
+          "d1": 0.1984792947769165,
+          "reason": "confirmed",
+          "confirm_called": true,
+          "confirm_qa_id": "qa010",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa010",
+            "qa011",
+            "qa045",
+            "qa031",
+            "qa001"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa010",
+              "matched_vid": "qa010:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки делают перед выездом автолифта?"
+            },
+            {
+              "qa_id": "qa011",
+              "matched_vid": "qa011:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки выполняют после пуска двигателя при ЕО?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Кому разрешено обслуживать автолифт?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько всего видов ТО у автолифта?"
+            }
+          ]
+        },
+        {
+          "id": "d010",
+          "question": "Какой полный перечень проверок выполняют, готовя автолифт к выезду?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa010",
+          "decision": "direct",
+          "qa_id": "qa010",
+          "d1": 0.1984792947769165,
+          "reason": "confirmed",
+          "confirm_called": true,
+          "confirm_qa_id": "qa010",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa010",
+            "qa011",
+            "qa045",
+            "qa031",
+            "qa001"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa010",
+              "matched_vid": "qa010:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки делают перед выездом автолифта?"
+            },
+            {
+              "qa_id": "qa011",
+              "matched_vid": "qa011:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки выполняют после пуска двигателя при ЕО?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Кому разрешено обслуживать автолифт?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько всего видов ТО у автолифта?"
+            }
+          ]
+        },
+        {
+          "id": "d010",
+          "question": "Какой полный перечень проверок выполняют, готовя автолифт к выезду?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa010",
+          "decision": "hybrid",
+          "qa_id": "qa010",
+          "d1": 0.1984792947769165,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa010",
+          "confirm_scope": "narrower",
+          "confirm_intent": "procedure",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa010",
+            "qa011",
+            "qa045",
+            "qa031",
+            "qa001"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa010",
+              "matched_vid": "qa010:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки делают перед выездом автолифта?"
+            },
+            {
+              "qa_id": "qa011",
+              "matched_vid": "qa011:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие проверки выполняют после пуска двигателя при ЕО?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Кому разрешено обслуживать автолифт?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько всего видов ТО у автолифта?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d017",
+      "question": "Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?",
+      "candidates": [
+        "qa017",
+        "qa018",
+        "qa005",
+        "qa020",
+        "qa043"
+      ],
+      "matched": [
+        {
+          "qa_id": "qa017",
+          "matched_vid": "qa017:paraphrase:1",
+          "matched_kind": "paraphrase",
+          "matched_text": "Сколько Магос Унидем добавлять на 10 л воды?"
+        },
+        {
+          "qa_id": "qa018",
+          "matched_vid": "qa018:paraphrase:2",
+          "matched_kind": "paraphrase",
+          "matched_text": "Насколько теплой должна быть вода для санобработки?"
+        },
+        {
+          "qa_id": "qa005",
+          "matched_vid": "qa005:paraphrase:4",
+          "matched_kind": "paraphrase",
+          "matched_text": "Сколько мин отводится на ЕО автолифта?"
+        },
+        {
+          "qa_id": "qa020",
+          "matched_vid": "qa020:paraphrase:2",
+          "matched_kind": "paraphrase",
+          "matched_text": "Нужно ли вытирать стены фургона после раствора Магос Унидем?"
+        },
+        {
+          "qa_id": "qa043",
+          "matched_vid": "qa043:paraphrase:3",
+          "matched_kind": "paraphrase",
+          "matched_text": "Подтяжка соединений гидросистемы под давлением допустима?"
+        }
+      ],
+      "v1": [
+        {
+          "id": "d017",
+          "question": "Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa017",
+          "decision": "direct",
+          "qa_id": "qa017",
+          "d1": 0.12397170066833496,
+          "reason": "confirmed",
+          "confirm_called": true,
+          "confirm_qa_id": "qa017",
+          "confirm_scope": "exact",
+          "confirm_intent": "parameter_value",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa017",
+            "qa018",
+            "qa005",
+            "qa020",
+            "qa043"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa017",
+              "matched_vid": "qa017:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько Магос Унидем добавлять на 10 л воды?"
+            },
+            {
+              "qa_id": "qa018",
+              "matched_vid": "qa018:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Насколько теплой должна быть вода для санобработки?"
+            },
+            {
+              "qa_id": "qa005",
+              "matched_vid": "qa005:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько мин отводится на ЕО автолифта?"
+            },
+            {
+              "qa_id": "qa020",
+              "matched_vid": "qa020:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Нужно ли вытирать стены фургона после раствора Магос Унидем?"
+            },
+            {
+              "qa_id": "qa043",
+              "matched_vid": "qa043:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Подтяжка соединений гидросистемы под давлением допустима?"
+            }
+          ]
+        },
+        {
+          "id": "d017",
+          "question": "Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa017",
+          "decision": "direct",
+          "qa_id": "qa017",
+          "d1": 0.12397170066833496,
+          "reason": "confirmed",
+          "confirm_called": true,
+          "confirm_qa_id": "qa017",
+          "confirm_scope": "exact",
+          "confirm_intent": "parameter_value",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa017",
+            "qa018",
+            "qa005",
+            "qa020",
+            "qa043"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa017",
+              "matched_vid": "qa017:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько Магос Унидем добавлять на 10 л воды?"
+            },
+            {
+              "qa_id": "qa018",
+              "matched_vid": "qa018:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Насколько теплой должна быть вода для санобработки?"
+            },
+            {
+              "qa_id": "qa005",
+              "matched_vid": "qa005:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько мин отводится на ЕО автолифта?"
+            },
+            {
+              "qa_id": "qa020",
+              "matched_vid": "qa020:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Нужно ли вытирать стены фургона после раствора Магос Унидем?"
+            },
+            {
+              "qa_id": "qa043",
+              "matched_vid": "qa043:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Подтяжка соединений гидросистемы под давлением допустима?"
+            }
+          ]
+        },
+        {
+          "id": "d017",
+          "question": "Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa017",
+          "decision": "direct",
+          "qa_id": "qa017",
+          "d1": 0.12397170066833496,
+          "reason": "confirmed",
+          "confirm_called": true,
+          "confirm_qa_id": "qa017",
+          "confirm_scope": "exact",
+          "confirm_intent": "parameter_value",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa017",
+            "qa018",
+            "qa005",
+            "qa020",
+            "qa043"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa017",
+              "matched_vid": "qa017:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько Магос Унидем добавлять на 10 л воды?"
+            },
+            {
+              "qa_id": "qa018",
+              "matched_vid": "qa018:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Насколько теплой должна быть вода для санобработки?"
+            },
+            {
+              "qa_id": "qa005",
+              "matched_vid": "qa005:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько мин отводится на ЕО автолифта?"
+            },
+            {
+              "qa_id": "qa020",
+              "matched_vid": "qa020:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Нужно ли вытирать стены фургона после раствора Магос Унидем?"
+            },
+            {
+              "qa_id": "qa043",
+              "matched_vid": "qa043:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Подтяжка соединений гидросистемы под давлением допустима?"
+            }
+          ]
+        }
+      ],
+      "v2": [
+        {
+          "id": "d017",
+          "question": "Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa017",
+          "decision": "hybrid",
+          "qa_id": "qa017",
+          "d1": 0.12397170066833496,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa017",
+          "confirm_scope": "narrower",
+          "confirm_intent": "parameter_value",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa017",
+            "qa018",
+            "qa005",
+            "qa020",
+            "qa043"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa017",
+              "matched_vid": "qa017:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько Магос Унидем добавлять на 10 л воды?"
+            },
+            {
+              "qa_id": "qa018",
+              "matched_vid": "qa018:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Насколько теплой должна быть вода для санобработки?"
+            },
+            {
+              "qa_id": "qa005",
+              "matched_vid": "qa005:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько мин отводится на ЕО автолифта?"
+            },
+            {
+              "qa_id": "qa020",
+              "matched_vid": "qa020:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Нужно ли вытирать стены фургона после раствора Магос Унидем?"
+            },
+            {
+              "qa_id": "qa043",
+              "matched_vid": "qa043:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Подтяжка соединений гидросистемы под давлением допустима?"
+            }
+          ]
+        },
+        {
+          "id": "d017",
+          "question": "Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa017",
+          "decision": "hybrid",
+          "qa_id": "qa017",
+          "d1": 0.12397170066833496,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa017",
+          "confirm_scope": "narrower",
+          "confirm_intent": "parameter_value",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa017",
+            "qa018",
+            "qa005",
+            "qa020",
+            "qa043"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa017",
+              "matched_vid": "qa017:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько Магос Унидем добавлять на 10 л воды?"
+            },
+            {
+              "qa_id": "qa018",
+              "matched_vid": "qa018:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Насколько теплой должна быть вода для санобработки?"
+            },
+            {
+              "qa_id": "qa005",
+              "matched_vid": "qa005:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько мин отводится на ЕО автолифта?"
+            },
+            {
+              "qa_id": "qa020",
+              "matched_vid": "qa020:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Нужно ли вытирать стены фургона после раствора Магос Унидем?"
+            },
+            {
+              "qa_id": "qa043",
+              "matched_vid": "qa043:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Подтяжка соединений гидросистемы под давлением допустима?"
+            }
+          ]
+        },
+        {
+          "id": "d017",
+          "question": "Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa017",
+          "decision": "hybrid",
+          "qa_id": "qa017",
+          "d1": 0.12397170066833496,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa017",
+          "confirm_scope": "narrower",
+          "confirm_intent": "parameter_value",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa017",
+            "qa018",
+            "qa005",
+            "qa020",
+            "qa043"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa017",
+              "matched_vid": "qa017:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько Магос Унидем добавлять на 10 л воды?"
+            },
+            {
+              "qa_id": "qa018",
+              "matched_vid": "qa018:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Насколько теплой должна быть вода для санобработки?"
+            },
+            {
+              "qa_id": "qa005",
+              "matched_vid": "qa005:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько мин отводится на ЕО автолифта?"
+            },
+            {
+              "qa_id": "qa020",
+              "matched_vid": "qa020:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Нужно ли вытирать стены фургона после раствора Магос Унидем?"
+            },
+            {
+              "qa_id": "qa043",
+              "matched_vid": "qa043:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Подтяжка соединений гидросистемы под давлением допустима?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d031",
+      "question": "Какие операции регламента имеют годовой срок выполнения?",
+      "candidates": [
+        "qa031",
+        "qa032",
+        "qa001",
+        "qa044",
+        "qa008"
+      ],
+      "matched": [
+        {
+          "qa_id": "qa031",
+          "matched_vid": "qa031:paraphrase:5",
+          "matched_kind": "paraphrase",
+          "matched_text": "Какие операции сезонного обслуживания имеют годовую периодичность?"
+        },
+        {
+          "qa_id": "qa032",
+          "matched_vid": "qa032:paraphrase:2",
+          "matched_kind": "paraphrase",
+          "matched_text": "Какие работы выполняются один раз в три года?"
+        },
+        {
+          "qa_id": "qa001",
+          "matched_vid": "qa001:paraphrase:3",
+          "matched_kind": "paraphrase",
+          "matched_text": "Сколько видов технического обслуживания предусмотрено и какие они?"
+        },
+        {
+          "qa_id": "qa044",
+          "matched_vid": "qa044:paraphrase:1",
+          "matched_kind": "paraphrase",
+          "matched_text": "Какие работы ТО выполняются обязательно, а какие по потребности?"
+        },
+        {
+          "qa_id": "qa008",
+          "matched_vid": "qa008:paraphrase:2",
+          "matched_kind": "paraphrase",
+          "matched_text": "Норма времени на сезонное обслуживание?"
+        }
+      ],
+      "v1": [
+        {
+          "id": "d031",
+          "question": "Какие операции регламента имеют годовой срок выполнения?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa031",
+          "decision": "direct",
+          "qa_id": "qa031",
+          "d1": 0.34480249881744385,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa031",
+          "confirm_scope": "exact",
+          "confirm_intent": "periodicity",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa031",
+            "qa032",
+            "qa001",
+            "qa044",
+            "qa008"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:5",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие операции сезонного обслуживания имеют годовую периодичность?"
+            },
+            {
+              "qa_id": "qa032",
+              "matched_vid": "qa032:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы выполняются один раз в три года?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько видов технического обслуживания предусмотрено и какие они?"
+            },
+            {
+              "qa_id": "qa044",
+              "matched_vid": "qa044:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы ТО выполняются обязательно, а какие по потребности?"
+            },
+            {
+              "qa_id": "qa008",
+              "matched_vid": "qa008:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Норма времени на сезонное обслуживание?"
+            }
+          ]
+        },
+        {
+          "id": "d031",
+          "question": "Какие операции регламента имеют годовой срок выполнения?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa031",
+          "decision": "direct",
+          "qa_id": "qa031",
+          "d1": 0.34480249881744385,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa031",
+          "confirm_scope": "exact",
+          "confirm_intent": "periodicity",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa031",
+            "qa032",
+            "qa001",
+            "qa044",
+            "qa008"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:5",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие операции сезонного обслуживания имеют годовую периодичность?"
+            },
+            {
+              "qa_id": "qa032",
+              "matched_vid": "qa032:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы выполняются один раз в три года?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько видов технического обслуживания предусмотрено и какие они?"
+            },
+            {
+              "qa_id": "qa044",
+              "matched_vid": "qa044:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы ТО выполняются обязательно, а какие по потребности?"
+            },
+            {
+              "qa_id": "qa008",
+              "matched_vid": "qa008:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Норма времени на сезонное обслуживание?"
+            }
+          ]
+        },
+        {
+          "id": "d031",
+          "question": "Какие операции регламента имеют годовой срок выполнения?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa031",
+          "decision": "direct",
+          "qa_id": "qa031",
+          "d1": 0.34480249881744385,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa031",
+          "confirm_scope": "exact",
+          "confirm_intent": "periodicity",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa031",
+            "qa032",
+            "qa001",
+            "qa044",
+            "qa008"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:5",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие операции сезонного обслуживания имеют годовую периодичность?"
+            },
+            {
+              "qa_id": "qa032",
+              "matched_vid": "qa032:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы выполняются один раз в три года?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько видов технического обслуживания предусмотрено и какие они?"
+            },
+            {
+              "qa_id": "qa044",
+              "matched_vid": "qa044:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы ТО выполняются обязательно, а какие по потребности?"
+            },
+            {
+              "qa_id": "qa008",
+              "matched_vid": "qa008:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Норма времени на сезонное обслуживание?"
+            }
+          ]
+        }
+      ],
+      "v2": [
+        {
+          "id": "d031",
+          "question": "Какие операции регламента имеют годовой срок выполнения?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa031",
+          "decision": "hybrid",
+          "qa_id": "qa031",
+          "d1": 0.34480249881744385,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa031",
+          "confirm_scope": "narrower",
+          "confirm_intent": "periodicity",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa031",
+            "qa032",
+            "qa001",
+            "qa044",
+            "qa008"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:5",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие операции сезонного обслуживания имеют годовую периодичность?"
+            },
+            {
+              "qa_id": "qa032",
+              "matched_vid": "qa032:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы выполняются один раз в три года?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько видов технического обслуживания предусмотрено и какие они?"
+            },
+            {
+              "qa_id": "qa044",
+              "matched_vid": "qa044:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы ТО выполняются обязательно, а какие по потребности?"
+            },
+            {
+              "qa_id": "qa008",
+              "matched_vid": "qa008:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Норма времени на сезонное обслуживание?"
+            }
+          ]
+        },
+        {
+          "id": "d031",
+          "question": "Какие операции регламента имеют годовой срок выполнения?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa031",
+          "decision": "hybrid",
+          "qa_id": "qa031",
+          "d1": 0.34480249881744385,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa031",
+          "confirm_scope": "narrower",
+          "confirm_intent": "periodicity",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa031",
+            "qa032",
+            "qa001",
+            "qa044",
+            "qa008"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:5",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие операции сезонного обслуживания имеют годовую периодичность?"
+            },
+            {
+              "qa_id": "qa032",
+              "matched_vid": "qa032:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы выполняются один раз в три года?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько видов технического обслуживания предусмотрено и какие они?"
+            },
+            {
+              "qa_id": "qa044",
+              "matched_vid": "qa044:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы ТО выполняются обязательно, а какие по потребности?"
+            },
+            {
+              "qa_id": "qa008",
+              "matched_vid": "qa008:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Норма времени на сезонное обслуживание?"
+            }
+          ]
+        },
+        {
+          "id": "d031",
+          "question": "Какие операции регламента имеют годовой срок выполнения?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa031",
+          "decision": "hybrid",
+          "qa_id": "qa031",
+          "d1": 0.34480249881744385,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa031",
+          "confirm_scope": "narrower",
+          "confirm_intent": "procedure",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa031",
+            "qa032",
+            "qa001",
+            "qa044",
+            "qa008"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:5",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие операции сезонного обслуживания имеют годовую периодичность?"
+            },
+            {
+              "qa_id": "qa032",
+              "matched_vid": "qa032:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы выполняются один раз в три года?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:paraphrase:3",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько видов технического обслуживания предусмотрено и какие они?"
+            },
+            {
+              "qa_id": "qa044",
+              "matched_vid": "qa044:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Какие работы ТО выполняются обязательно, а какие по потребности?"
+            },
+            {
+              "qa_id": "qa008",
+              "matched_vid": "qa008:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Норма времени на сезонное обслуживание?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d042",
+      "question": "По какому документу выполняют замену гидрожидкости и что делать, если жидкость загрязнена и её нечем очистить?",
+      "candidates": [
+        "qa042",
+        "qa040",
+        "qa034",
+        "qa038",
+        "qa014"
+      ],
+      "matched": [
+        {
+          "qa_id": "qa042",
+          "matched_vid": "qa042:paraphrase:1",
+          "matched_kind": "paraphrase",
+          "matched_text": "Порядок замены рабочей жидкости гидросистемы?"
+        },
+        {
+          "qa_id": "qa040",
+          "matched_vid": "qa040:question:0",
+          "matched_kind": "question",
+          "matched_text": "Как определить, что гидрожидкость загрязнена?"
+        },
+        {
+          "qa_id": "qa034",
+          "matched_vid": "qa034:paraphrase:1",
+          "matched_kind": "paraphrase",
+          "matched_text": "Порядок проверки рабочей жидкости гидросистемы?"
+        },
+        {
+          "qa_id": "qa038",
+          "matched_vid": "qa038:paraphrase:1",
+          "matched_kind": "paraphrase",
+          "matched_text": "Сколько загрязнений допускается в рабочей жидкости гидросистемы?"
+        },
+        {
+          "qa_id": "qa014",
+          "matched_vid": "qa014:paraphrase:4",
+          "matched_kind": "paraphrase",
+          "matched_text": "Как обслужить машину после рабочего дня?"
+        }
+      ],
+      "v1": [
+        {
+          "id": "d042",
+          "question": "По какому документу выполняют замену гидрожидкости и что делать, если жидкость загрязнена и её нечем очистить?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa042",
+          "decision": "hybrid",
+          "qa_id": "qa042",
+          "d1": 0.36660611629486084,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa042",
+          "confirm_scope": "narrower",
+          "confirm_intent": "procedure",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa042",
+            "qa040",
+            "qa034",
+            "qa038",
+            "qa014"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa042",
+              "matched_vid": "qa042:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок замены рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa040",
+              "matched_vid": "qa040:question:0",
+              "matched_kind": "question",
+              "matched_text": "Как определить, что гидрожидкость загрязнена?"
+            },
+            {
+              "qa_id": "qa034",
+              "matched_vid": "qa034:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок проверки рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa038",
+              "matched_vid": "qa038:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько загрязнений допускается в рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa014",
+              "matched_vid": "qa014:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Как обслужить машину после рабочего дня?"
+            }
+          ]
+        },
+        {
+          "id": "d042",
+          "question": "По какому документу выполняют замену гидрожидкости и что делать, если жидкость загрязнена и её нечем очистить?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa042",
+          "decision": "hybrid",
+          "qa_id": "qa042",
+          "d1": 0.36660611629486084,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa042",
+          "confirm_scope": "narrower",
+          "confirm_intent": "procedure",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa042",
+            "qa040",
+            "qa034",
+            "qa038",
+            "qa014"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa042",
+              "matched_vid": "qa042:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок замены рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa040",
+              "matched_vid": "qa040:question:0",
+              "matched_kind": "question",
+              "matched_text": "Как определить, что гидрожидкость загрязнена?"
+            },
+            {
+              "qa_id": "qa034",
+              "matched_vid": "qa034:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок проверки рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa038",
+              "matched_vid": "qa038:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько загрязнений допускается в рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa014",
+              "matched_vid": "qa014:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Как обслужить машину после рабочего дня?"
+            }
+          ]
+        },
+        {
+          "id": "d042",
+          "question": "По какому документу выполняют замену гидрожидкости и что делать, если жидкость загрязнена и её нечем очистить?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa042",
+          "decision": "none",
+          "qa_id": null,
+          "d1": 0.3997420072555542,
+          "reason": "above_hybrid",
+          "confirm_called": false,
+          "confirm_qa_id": null,
+          "confirm_scope": null,
+          "confirm_intent": null,
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": false,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa040",
+            "qa042",
+            "qa034",
+            "qa038",
+            "qa014"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa040",
+              "matched_vid": "qa040:question:0",
+              "matched_kind": "question",
+              "matched_text": "Как определить, что гидрожидкость загрязнена?"
+            },
+            {
+              "qa_id": "qa042",
+              "matched_vid": "qa042:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок замены рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa034",
+              "matched_vid": "qa034:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок проверки рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa038",
+              "matched_vid": "qa038:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько загрязнений допускается в рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa014",
+              "matched_vid": "qa014:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Как обслужить машину после рабочего дня?"
+            }
+          ]
+        }
+      ],
+      "v2": [
+        {
+          "id": "d042",
+          "question": "По какому документу выполняют замену гидрожидкости и что делать, если жидкость загрязнена и её нечем очистить?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa042",
+          "decision": "direct",
+          "qa_id": "qa042",
+          "d1": 0.36660611629486084,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa042",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa042",
+            "qa040",
+            "qa034",
+            "qa038",
+            "qa014"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa042",
+              "matched_vid": "qa042:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок замены рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa040",
+              "matched_vid": "qa040:question:0",
+              "matched_kind": "question",
+              "matched_text": "Как определить, что гидрожидкость загрязнена?"
+            },
+            {
+              "qa_id": "qa034",
+              "matched_vid": "qa034:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок проверки рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa038",
+              "matched_vid": "qa038:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько загрязнений допускается в рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa014",
+              "matched_vid": "qa014:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Как обслужить машину после рабочего дня?"
+            }
+          ]
+        },
+        {
+          "id": "d042",
+          "question": "По какому документу выполняют замену гидрожидкости и что делать, если жидкость загрязнена и её нечем очистить?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa042",
+          "decision": "direct",
+          "qa_id": "qa042",
+          "d1": 0.36660611629486084,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa042",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa042",
+            "qa040",
+            "qa034",
+            "qa038",
+            "qa014"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa042",
+              "matched_vid": "qa042:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок замены рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa040",
+              "matched_vid": "qa040:question:0",
+              "matched_kind": "question",
+              "matched_text": "Как определить, что гидрожидкость загрязнена?"
+            },
+            {
+              "qa_id": "qa034",
+              "matched_vid": "qa034:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок проверки рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa038",
+              "matched_vid": "qa038:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько загрязнений допускается в рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa014",
+              "matched_vid": "qa014:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Как обслужить машину после рабочего дня?"
+            }
+          ]
+        },
+        {
+          "id": "d042",
+          "question": "По какому документу выполняют замену гидрожидкости и что делать, если жидкость загрязнена и её нечем очистить?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa042",
+          "decision": "none",
+          "qa_id": null,
+          "d1": 0.3997420072555542,
+          "reason": "above_hybrid",
+          "confirm_called": false,
+          "confirm_qa_id": null,
+          "confirm_scope": null,
+          "confirm_intent": null,
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": false,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa040",
+            "qa042",
+            "qa034",
+            "qa038",
+            "qa014"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa040",
+              "matched_vid": "qa040:question:0",
+              "matched_kind": "question",
+              "matched_text": "Как определить, что гидрожидкость загрязнена?"
+            },
+            {
+              "qa_id": "qa042",
+              "matched_vid": "qa042:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок замены рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa034",
+              "matched_vid": "qa034:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Порядок проверки рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa038",
+              "matched_vid": "qa038:paraphrase:1",
+              "matched_kind": "paraphrase",
+              "matched_text": "Сколько загрязнений допускается в рабочей жидкости гидросистемы?"
+            },
+            {
+              "qa_id": "qa014",
+              "matched_vid": "qa014:paraphrase:4",
+              "matched_kind": "paraphrase",
+              "matched_text": "Как обслужить машину после рабочего дня?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d048",
+      "question": "По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?",
+      "candidates": [
+        "qa048",
+        "qa001",
+        "qa047",
+        "qa045",
+        "qa031"
+      ],
+      "matched": [
+        {
+          "qa_id": "qa048",
+          "matched_vid": "qa048:paraphrase:2",
+          "matched_kind": "paraphrase",
+          "matched_text": "Техническое обслуживание Мерседес ATEGO 1518 на автолифте?"
+        },
+        {
+          "qa_id": "qa001",
+          "matched_vid": "qa001:question:0",
+          "matched_kind": "question",
+          "matched_text": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?"
+        },
+        {
+          "qa_id": "qa047",
+          "matched_vid": "qa047:question:0",
+          "matched_kind": "question",
+          "matched_text": "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
+        },
+        {
+          "qa_id": "qa045",
+          "matched_vid": "qa045:question:0",
+          "matched_kind": "question",
+          "matched_text": "Кто допускается к техническому обслуживанию автолифта АЛ 3У-М6?"
+        },
+        {
+          "qa_id": "qa031",
+          "matched_vid": "qa031:paraphrase:6",
+          "matched_kind": "paraphrase",
+          "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+        }
+      ],
+      "v1": [
+        {
+          "id": "d048",
+          "question": "По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa048",
+          "decision": "direct",
+          "qa_id": "qa048",
+          "d1": 0.26203054189682007,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa048",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa048",
+            "qa001",
+            "qa047",
+            "qa045",
+            "qa031"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa048",
+              "matched_vid": "qa048:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Техническое обслуживание Мерседес ATEGO 1518 на автолифте?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:question:0",
+              "matched_kind": "question",
+              "matched_text": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa047",
+              "matched_vid": "qa047:question:0",
+              "matched_kind": "question",
+              "matched_text": "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:question:0",
+              "matched_kind": "question",
+              "matched_text": "Кто допускается к техническому обслуживанию автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            }
+          ]
+        },
+        {
+          "id": "d048",
+          "question": "По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa048",
+          "decision": "hybrid",
+          "qa_id": "qa048",
+          "d1": 0.26203054189682007,
+          "reason": "confirm_scope",
+          "confirm_called": true,
+          "confirm_qa_id": "qa048",
+          "confirm_scope": "broader",
+          "confirm_intent": "procedure",
+          "decision_correct": false,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa048",
+            "qa001",
+            "qa047",
+            "qa045",
+            "qa031"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa048",
+              "matched_vid": "qa048:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Техническое обслуживание Мерседес ATEGO 1518 на автолифте?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:question:0",
+              "matched_kind": "question",
+              "matched_text": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa047",
+              "matched_vid": "qa047:question:0",
+              "matched_kind": "question",
+              "matched_text": "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:question:0",
+              "matched_kind": "question",
+              "matched_text": "Кто допускается к техническому обслуживанию автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            }
+          ]
+        },
+        {
+          "id": "d048",
+          "question": "По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa048",
+          "decision": "direct",
+          "qa_id": "qa048",
+          "d1": 0.26203054189682007,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa048",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa048",
+            "qa001",
+            "qa047",
+            "qa045",
+            "qa031"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa048",
+              "matched_vid": "qa048:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Техническое обслуживание Мерседес ATEGO 1518 на автолифте?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:question:0",
+              "matched_kind": "question",
+              "matched_text": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa047",
+              "matched_vid": "qa047:question:0",
+              "matched_kind": "question",
+              "matched_text": "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:question:0",
+              "matched_kind": "question",
+              "matched_text": "Кто допускается к техническому обслуживанию автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            }
+          ]
+        }
+      ],
+      "v2": [
+        {
+          "id": "d048",
+          "question": "По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa048",
+          "decision": "direct",
+          "qa_id": "qa048",
+          "d1": 0.26203054189682007,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa048",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa048",
+            "qa001",
+            "qa047",
+            "qa045",
+            "qa031"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa048",
+              "matched_vid": "qa048:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Техническое обслуживание Мерседес ATEGO 1518 на автолифте?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:question:0",
+              "matched_kind": "question",
+              "matched_text": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa047",
+              "matched_vid": "qa047:question:0",
+              "matched_kind": "question",
+              "matched_text": "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:question:0",
+              "matched_kind": "question",
+              "matched_text": "Кто допускается к техническому обслуживанию автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            }
+          ]
+        },
+        {
+          "id": "d048",
+          "question": "По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa048",
+          "decision": "direct",
+          "qa_id": "qa048",
+          "d1": 0.26203054189682007,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa048",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa048",
+            "qa001",
+            "qa047",
+            "qa045",
+            "qa031"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa048",
+              "matched_vid": "qa048:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Техническое обслуживание Мерседес ATEGO 1518 на автолифте?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:question:0",
+              "matched_kind": "question",
+              "matched_text": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa047",
+              "matched_vid": "qa047:question:0",
+              "matched_kind": "question",
+              "matched_text": "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:question:0",
+              "matched_kind": "question",
+              "matched_text": "Кто допускается к техническому обслуживанию автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            }
+          ]
+        },
+        {
+          "id": "d048",
+          "question": "По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?",
+          "expected_decision": "direct",
+          "expected_qa_id": "qa048",
+          "decision": "direct",
+          "qa_id": "qa048",
+          "d1": 0.26203054189682007,
+          "reason": "confirmed_wide",
+          "confirm_called": true,
+          "confirm_qa_id": "qa048",
+          "confirm_scope": "exact",
+          "confirm_intent": "procedure",
+          "decision_correct": true,
+          "false_direct": false,
+          "false_direct_if_direct": false,
+          "record_correct": true,
+          "expected_in_candidates": true,
+          "matched_kind": "paraphrase",
+          "candidates": [
+            "qa048",
+            "qa001",
+            "qa047",
+            "qa045",
+            "qa031"
+          ],
+          "matched": [
+            {
+              "qa_id": "qa048",
+              "matched_vid": "qa048:paraphrase:2",
+              "matched_kind": "paraphrase",
+              "matched_text": "Техническое обслуживание Мерседес ATEGO 1518 на автолифте?"
+            },
+            {
+              "qa_id": "qa001",
+              "matched_vid": "qa001:question:0",
+              "matched_kind": "question",
+              "matched_text": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa047",
+              "matched_vid": "qa047:question:0",
+              "matched_kind": "question",
+              "matched_text": "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa045",
+              "matched_vid": "qa045:question:0",
+              "matched_kind": "question",
+              "matched_text": "Кто допускается к техническому обслуживанию автолифта АЛ 3У-М6?"
+            },
+            {
+              "qa_id": "qa031",
+              "matched_vid": "qa031:paraphrase:6",
+              "matched_kind": "paraphrase",
+              "matched_text": "Ежегодное обслуживание автолифта: перечень работ?"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "show_matched": false
+}

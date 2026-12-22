@@ -24,7 +24,39 @@ def record_hash(rec: dict) -> str:
 
 
 def collection_name(settings, kb_version: str) -> str:
-    return f"{settings.QA_COLLECTION_PREFIX}{kb_version}"
+    name = f"{settings.QA_COLLECTION_PREFIX}{kb_version}"
+    if str(getattr(settings, "QA_EMBED_TEXT_VERSION", "1")) == "2":
+        return f"{name}__t2"
+    return name
+
+
+def parse_matched_vid(vid: str) -> tuple[str, str, int]:
+    qa_id, kind, index = str(vid).rsplit(":", 2)
+    return qa_id, kind, int(index)
+
+
+def collapse_hits(hits: list[dict]) -> dict[str, dict]:
+    """Сворачивает строки коллекции до записей. При равном расстоянии — меньший matched_vid."""
+    best: dict[str, dict] = {}
+    for hit in hits:
+        qa_id = hit.get("qa_id")
+        vid = str(hit.get("id") or "")
+        if not qa_id or not vid:
+            continue
+        distance = hit.get("distance")
+        distance = 1.0 if distance is None else float(distance)
+        previous = best.get(qa_id)
+        if previous is None or distance < previous["distance"] or (
+            distance == previous["distance"] and vid < previous["matched_vid"]
+        ):
+            _qa, kind, index = parse_matched_vid(vid)
+            best[qa_id] = {
+                "distance": distance,
+                "matched_vid": vid,
+                "matched_kind": kind,
+                "matched_index": index,
+            }
+    return best
 
 
 class QAStore:
@@ -79,9 +111,14 @@ class QAStore:
                     added += 1
                 docs.append(text)
                 ids.append(vid)
+                embed_source = text
+                if str(getattr(self.settings, "QA_EMBED_TEXT_VERSION", "1")) == "2":
+                    from assistant_api.qa_layer.query_text import embedding_text
+
+                    embed_source = embedding_text(text, self.settings)
                 embs.append(
                     self.vs._create_embedding(
-                        text,
+                        embed_source,
                         kind="embed_qa",
                         origin="index",
                         index_version=self.vs.index_version,
@@ -122,6 +159,7 @@ class QAStore:
             "embedding_model": self.settings.EMBEDDING_MODEL,
             "normalizer_version": self.settings.NORMALIZER_VERSION,
             "lemma_rules_version": self.settings.LEMMA_RULES_VERSION,
+            "qa_embed_text_version": str(getattr(self.settings, "QA_EMBED_TEXT_VERSION", "1")),
             "abbreviations": glossary_abbreviations(load_glossary(self.settings)),
             "built_at": datetime.now().isoformat(),
             "records": len(records),

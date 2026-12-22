@@ -85,7 +85,7 @@ class NormalizedQuery(BaseModel):
     kb_version: str = ""
     history_gate: bool = False
     history_gate_rule: Optional[int] = None
-    topic_guard: Literal["none", "rewrite_rejected", "raw_used", "fallback_limited", "clarification"] = "none"
+    topic_guard: Literal["none", "rewrite_rejected", "raw_used", "fallback_limited", "clarification", "intent_changed"] = "none"
 
 
 class Turn(BaseModel):

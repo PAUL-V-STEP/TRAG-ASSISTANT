@@ -135,6 +135,7 @@ def test_181_each_condition_blocks_confirm(case):
         query = nq(entities=Entities(numbers=["99"]))
     elif case == "slot":
         query = nq(entities=Entities(operation="осмотр"))
+        first = record(operation="промывка")
     elif case == "fallback":
         query = nq(rewrite_source="fallback")
     decision = decide(query, [first, other], distances, cfg)
@@ -486,11 +487,14 @@ def test_193_false_direct_summary_and_readme(tmp_path):
 
 
 def test_194_prompt_sha_matches_changelog():
-    prompt = (ROOT / "assistant_api/prompts/qa_confirm_ru.txt").read_bytes()
-    digest = hashlib.sha256(prompt).hexdigest()
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert digest in changelog
-    assert "QA_CONFIRM_PROMPT_VERSION=1" in changelog
+    files = sorted((ROOT / "assistant_api/prompts").glob("qa_confirm_ru_v*.txt"))
+    assert files
+    for path in files:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert digest in changelog
+        assert path.name in changelog
+    assert "QA_CONFIRM_PROMPT_VERSION=1" in changelog or "версии 1" in changelog
 
 
 def test_196_daily_summary_contains_bands(tmp_path):

@@ -21,7 +21,7 @@ from assistant_api.errors import (
 from assistant_api.llm_client import LLMAttempt, mask_sensitive
 
 logger = logging.getLogger(__name__)
-CURRENT_SCHEMA_VERSION = 6
+CURRENT_SCHEMA_VERSION = 8
 NO_CHARGE_STATUSES = {400, 401, 402, 403, 429}
 
 
@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS requests (
     topic_guard TEXT,
     qa_direct_basis TEXT,
     direct_band TEXT,
+    slot_unknown INTEGER NOT NULL DEFAULT 0,
+    qa_base_sha256 TEXT,
     qa_reason TEXT,
     answer TEXT,
     ref_notices TEXT,
@@ -174,6 +176,8 @@ CREATE TABLE IF NOT EXISTS qa_candidates (
     confirm_qa_id TEXT,
     confirm_scope TEXT,
     confirm_intent TEXT,
+    matched_vid TEXT,
+    matched_kind TEXT,
     FOREIGN KEY(request_log_id) REFERENCES requests(id)
 );
 CREATE INDEX IF NOT EXISTS idx_qa_candidates_request ON qa_candidates(request_uuid);
@@ -330,6 +334,8 @@ _REQUEST_COLUMNS = {
     "topic_guard": "TEXT",
     "qa_direct_basis": "TEXT",
     "direct_band": "TEXT",
+    "slot_unknown": "INTEGER NOT NULL DEFAULT 0",
+    "qa_base_sha256": "TEXT",
     "qa_reason": "TEXT",
     "answer": "TEXT",
     "ref_notices": "TEXT",
@@ -375,6 +381,8 @@ _QA_CANDIDATE_COLUMNS = {
     "confirm_qa_id": "TEXT",
     "confirm_scope": "TEXT",
     "confirm_intent": "TEXT",
+    "matched_vid": "TEXT",
+    "matched_kind": "TEXT",
 }
 
 _RETRIEVED_CHUNK_COLUMNS = {
@@ -831,7 +839,7 @@ class RequestLog:
                 """
                 UPDATE requests SET query_standalone=?, query_canonical=?, intent=?,
                     rewrite_source=?, fallback_reason=?, depends_on_history=?, topic_guard=?,
-                    qa_direct_basis=?, direct_band=?, qa_reason=?, answer=?, ref_notices=?,
+                    qa_direct_basis=?, direct_band=?, slot_unknown=?, qa_base_sha256=?, qa_reason=?, answer=?, ref_notices=?,
                     status=?, payment_reason=?, error_code=?, error_type=?, error_message=?,
                     answer_source=?, qa_id=?, cache_ref_request_uuid=?, kb_version=?, index_version=?,
                     llm_model=?, embedding_model=?, prompt_tokens=?, completion_tokens=?,
@@ -845,7 +853,7 @@ class RequestLog:
                     mask_sensitive(str(getattr(nq, "fallback_reason"))[:500], self._secrets) if getattr(nq, "fallback_reason", None) is not None else None,
                     int(getattr(nq, "depends_on_history", False)) if nq is not None else None,
                     getattr(nq, "topic_guard", None) if nq is not None else None,
-                    result.get("qa_direct_basis"), result.get("direct_band"), result.get("qa_reason"),
+                    result.get("qa_direct_basis"), result.get("direct_band"), int(bool(result.get("slot_unknown"))), result.get("qa_base_sha256"), result.get("qa_reason"),
                     result.get("answer"), ref_payload, result["status"], result.get("payment_reason"), result.get("error_code"),
                     result.get("error_type"), mask_sensitive(result.get("error_message"), self._secrets) if result.get("error_message") is not None else None,
                     result.get("answer_source", "none"), result.get("qa_id"), result.get("cache_ref_request_uuid"),
@@ -911,8 +919,9 @@ class RequestLog:
                             request_uuid, request_log_id, rank, qa_id, distance, d_eff,
                             emb_score, lex_score, combined_score, emb_norm, lex_norm,
                             rank_vector, match_kind, decision_reason,
-                            confirm_qa_id, confirm_scope, confirm_intent
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            confirm_qa_id, confirm_scope, confirm_intent,
+                            matched_vid, matched_kind
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         (
                             context.request_uuid,
@@ -932,6 +941,8 @@ class RequestLog:
                             candidate.get("confirm_qa_id"),
                             candidate.get("confirm_scope"),
                             candidate.get("confirm_intent"),
+                            candidate.get("matched_vid"),
+                            candidate.get("matched_kind"),
                         ),
                     )
 
@@ -1136,6 +1147,43 @@ class RequestLog:
             "paid_calls_block": dict(block) if block else None,
             "last_balance": dict(balance) if balance else None,
         }
+
+    def restore_matched(self, request_uuid: str) -> list[dict[str, Any]]:
+        """Восстанавливает текст найденной формулировки по matched_vid, если база не менялась."""
+        import hashlib
+
+        from assistant_api.qa_layer.loader import load_qa_base
+        from assistant_api.qa_layer.store import parse_matched_vid
+
+        with self._connect() as conn:
+            request = conn.execute(
+                "SELECT qa_base_sha256 FROM requests WHERE request_uuid=?",
+                (request_uuid,),
+            ).fetchone()
+            rows = conn.execute(
+                "SELECT qa_id, matched_vid, matched_kind FROM qa_candidates WHERE request_uuid=? ORDER BY rank",
+                (request_uuid,),
+            ).fetchall()
+        stored = None if request is None else request["qa_base_sha256"]
+        path = self.settings.resolve_path("QA_BASE_FILE")
+        current = hashlib.sha256(path.read_bytes()).hexdigest() if path and path.exists() else None
+        records = {}
+        if stored and current and stored == current:
+            records = {item["id"]: item for item in (load_qa_base(path).get("records") or [])}
+        restored = []
+        for row in rows:
+            item = {"qa_id": row["qa_id"], "matched_vid": row["matched_vid"], "matched_kind": row["matched_kind"]}
+            if not stored or stored != current:
+                item["matched_text"] = None
+                item["note"] = "текст базы изменился"
+            elif row["matched_vid"]:
+                qa_id, _kind, index = parse_matched_vid(row["matched_vid"])
+                record = records.get(qa_id) or {}
+                forms = [record.get("question") or "", *(record.get("paraphrases") or [])]
+                item["matched_text"] = forms[index] if 0 <= index < len(forms) else None
+                item["note"] = None
+            restored.append(item)
+        return restored
 
     def latest_chat_request(self, chat_id: int) -> dict[str, Any] | None:
         with self._connect() as conn:

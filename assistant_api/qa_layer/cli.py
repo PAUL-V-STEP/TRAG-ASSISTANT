@@ -144,6 +144,59 @@ def cmd_build(settings, rebuild=False, dry_run=False):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         abbreviations = manifest.get("abbreviations") or []
         _output("аббревиатуры:", ", ".join(abbreviations) if abbreviations else "нет")
+    from assistant_api.qa_layer.overlap import build_overlap_report
+
+    report = build_overlap_report(settings, store)
+    _output(f"перекрытия: необработанных {len(report['unreviewed'])}, см. {report['path']}")
+    if report["unreviewed"]:
+        _output(f"ВНИМАНИЕ: перекрытия формулировок без решения: {len(report['unreviewed'])}, см. {report['path']}")
+    return 0
+
+
+def cmd_overlap(settings, band_max=None, ids=None, strict=False):
+    from assistant_api.qa_layer.overlap import build_overlap_report, working_band_max
+
+    diagnostic = bool(ids) or (band_max is not None and float(band_max) != working_band_max(settings))
+    if diagnostic:
+        lock = ProcessLock(settings.data_dir(), "overlap-diag", "trag.qa.lock")
+        try:
+            lock.acquire()
+        except DataDirectoryLocked:
+            _output("ERR выполняется build")
+            return 2
+        lock.release()
+    import chromadb
+
+    _, _, kbv = load_kb_text(settings)
+    from assistant_api.qa_layer.store import QAStore
+
+    class _ChromaOnly:
+        def __init__(self, client):
+            self.client = client
+
+    store = QAStore(settings, _ChromaOnly(chromadb.PersistentClient(path=str(settings.chroma_dir()))), kbv)
+    try:
+        report = build_overlap_report(
+            settings,
+            store,
+            band_max=band_max,
+            ids=set(ids) if ids else None,
+        )
+    except (RuntimeError, ValueError) as exc:
+        _output(f"ERR {exc}")
+        return 2
+    for form in report["forms"]:
+        if "O-05" in form["codes"]:
+            _output(f"INFO O-05 {form['vid']} d_own={form['d_own']:.3f}")
+    for item in report["pairs"]:
+        for row in item["rows"]:
+            for code in row["codes"]:
+                gap = "" if row.get("gap") is None else f" gap={row['gap']:.3f}"
+                level = "INFO" if code in {"O-04", "O-05"} else "WARN"
+                _output(f"{level} {code} {row['vid']} ↔ {row['foreign_vid']} d={row['d_foreign']:.3f}{gap} ({item['class']})")
+    _output(f"формулировок: {report['form_count']}, необработанных: {len(report['unreviewed'])}")
+    if strict and report["unreviewed"]:
+        return 1
     return 0
 
 
@@ -394,6 +447,10 @@ def main(argv=None):
     ex.add_argument("--format", default="md")
     ex.add_argument("--out")
     sub.add_parser("manual")
+    overlap = sub.add_parser("overlap")
+    overlap.add_argument("--band-max", type=float)
+    overlap.add_argument("--ids")
+    overlap.add_argument("--strict", action="store_true")
     v = sub.add_parser("verify")
     v.add_argument("id", nargs="?")
     v.add_argument("--by")
@@ -426,6 +483,11 @@ def main(argv=None):
     direct.add_argument("--since")
     direct.add_argument("--from", dest="direct_from")
     direct.add_argument("--by", default="")
+    overlap_review = review_sub.add_parser("overlap")
+    overlap_review.add_argument("overlap_key")
+    overlap_review.add_argument("--decision", choices=("accepted", "fix"), required=True)
+    overlap_review.add_argument("--by", required=True)
+    overlap_review.add_argument("--note", required=True)
     args = p.parse_args(argv)
 
     cli = {}
@@ -436,7 +498,12 @@ def main(argv=None):
     settings = load_settings(cli_overrides=cli)
 
     write_commands = {"build", "test", "ask", "clear", "stats", "calibrate", "manual", "verify", "disable", "invalidate", "unverify"}
-    is_write = (args.cmd in write_commands and not (args.cmd == "test" and args.no_build)) or (args.cmd == "review" and args.review_cmd in {"similarity", "recover"}) or (args.cmd == "review" and args.review_cmd == "direct" and args.direct_from)
+    from assistant_api.qa_layer.overlap import working_band_max
+
+    overlap_writes = args.cmd == "overlap" and not args.ids and (
+        args.band_max is None or float(args.band_max) == working_band_max(settings)
+    )
+    is_write = (args.cmd in write_commands and not (args.cmd == "test" and args.no_build)) or overlap_writes or (args.cmd == "review" and args.review_cmd in {"similarity", "recover", "overlap"}) or (args.cmd == "review" and args.review_cmd == "direct" and args.direct_from)
     is_qa_read = args.cmd == "validate" or (args.cmd == "test" and args.no_build) or (args.cmd == "review" and args.review_cmd in {"export", "status"}) or (args.cmd == "review" and args.review_cmd == "direct" and not args.direct_from)
     if is_write:
         try:
@@ -466,6 +533,8 @@ def _dispatch(args, settings):
         return cmd_validate(settings, strict=args.strict, ids=args.ids.split(",") if args.ids else None)
     if args.cmd == "build":
         return cmd_build(settings, rebuild=args.rebuild, dry_run=args.dry_run)
+    if args.cmd == "overlap":
+        return cmd_overlap(settings, band_max=args.band_max, ids=args.ids.split(",") if args.ids else None, strict=args.strict)
     if args.cmd == "test":
         types = args.type.split(",") if args.type else None
         st = settings
@@ -555,6 +624,27 @@ def _dispatch(args, settings):
                 args.by,
                 args.note,
             )
+            return 0
+        if args.review_cmd == "overlap":
+            from assistant_api.qa_layer.overlap import review_overlap
+
+            try:
+                from assistant_api.qa_layer.overlap import report_freshness
+
+                manifest_path = settings.resolve_path("QA_MANIFEST_FILE")
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+                fresh, _reason = report_freshness(settings, manifest)
+                if fresh:
+                    report = json.loads(Path(manifest["overlap_report"]["path"]).with_suffix(".json").read_text(encoding="utf-8"))
+                    pair = next((item for item in report["pairs"] if item["overlap_key"] == args.overlap_key), None)
+                    if pair:
+                        for row in pair["rows"]:
+                            if any(code in row["codes"] for code in ("O-01", "O-02", "O-03")):
+                                _output(f"{row['vid']} ↔ {row['foreign_vid']} {','.join(row['codes'])}")
+                review_overlap(settings, args.overlap_key, args.decision, args.by, args.note)
+            except ValueError as exc:
+                _output(f"ERR {exc}")
+                return 1
             return 0
         if args.review_cmd == "direct":
             from assistant_api.qa_layer.direct_review import apply_direct_packet, export_direct_packet

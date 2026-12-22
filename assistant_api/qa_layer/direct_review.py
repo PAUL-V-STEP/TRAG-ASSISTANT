@@ -20,7 +20,7 @@ def _rows(settings, since: str) -> list[dict]:
             found = conn.execute(
                 """
                 SELECT r.request_uuid, r.ts_utc, r.query_raw, r.query_standalone, r.qa_id,
-                       r.direct_band, r.qa_reason, c.distance AS d1,
+                       r.direct_band, r.slot_unknown, r.qa_reason, c.distance AS d1,
                        c.confirm_qa_id, c.confirm_scope, c.confirm_intent
                 FROM requests r
                 LEFT JOIN qa_candidates c
@@ -52,14 +52,19 @@ def _reviewed(settings) -> dict[str, str]:
     return result
 
 
-def select_for_review(rows: list[dict], reviewed_extended: int, share: float, full_limit: int) -> list[dict]:
+def select_for_review(rows: list[dict], reviewed_extended: int, share: float, full_limit: int, reviewed_wide: int = 0, reviewed_unknown: int = 0) -> list[dict]:
     chosen = []
     for row in rows:
         band = row.get("direct_band") or "core"
         digest = int(hashlib.sha256(row["request_uuid"].encode("utf-8")).hexdigest()[:8], 16)
+        sampled = digest % 100 < int(share * 100)
         if band == "extended" and reviewed_extended < full_limit:
             chosen.append(row)
-        elif digest % 100 < int(share * 100):
+        elif band == "wide" and reviewed_wide < full_limit:
+            chosen.append(row)
+        elif row.get("slot_unknown") and reviewed_unknown < full_limit:
+            chosen.append(row)
+        elif sampled:
             chosen.append(row)
     return chosen
 
@@ -70,11 +75,16 @@ def export_direct_packet(settings, since: str) -> str:
         1 for row in _rows(settings, "1970-01-01")
         if (row.get("direct_band") or "") == "extended" and row["request_uuid"] in reviewed
     )
+    all_rows = _rows(settings, "1970-01-01")
+    wide_done = sum(1 for row in all_rows if row.get("direct_band") == "wide" and row["request_uuid"] in reviewed)
+    unknown_done = sum(1 for row in all_rows if row.get("slot_unknown") and row["request_uuid"] in reviewed)
     rows = select_for_review(
         _rows(settings, since),
         extended_done,
         float(getattr(settings, "QA_DIRECT_REVIEW_SHARE", 0.1)),
         int(getattr(settings, "QA_DIRECT_REVIEW_FULL", 200)),
+        wide_done,
+        unknown_done,
     )
     lines = ["# Проверка прямых ответов", "", f"since: {since}", ""]
     for row in rows:
@@ -86,6 +96,7 @@ def export_direct_packet(settings, since: str) -> str:
                 f"- qa_id: {row.get('qa_id') or ''}",
                 f"- d1: {row.get('d1') if row.get('d1') is not None else ''}",
                 f"- direct_band: {row.get('direct_band') or ''}",
+                f"- slot_unknown: {int(bool(row.get('slot_unknown')))}",
                 (
                     "- qa_confirm: "
                     f"{row.get('confirm_qa_id') or ''} "
