@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -18,6 +20,7 @@ from assistant_api.normalization.canonicalizer import require_morph
 from assistant_api.normalization.history import DialogMemory
 from assistant_api.normalization.pipeline import normalize_query
 from assistant_api.process_lock import ProcessLock
+from assistant_api.qa_layer.confirm import PROMPT_DIR
 from assistant_api.qa_layer.facts import facts_found
 from assistant_api.qa_layer.holdout import classify_direct
 from assistant_api.rag_pipeline import RAGPipeline
@@ -37,6 +40,18 @@ CONFIRM_REASONS = {
     "query_number",
 }
 
+PROMPT_SHA = {
+    "v1": "6368ee4a4fa840e4363aa1f6e7ae745b1fbb6e863fd5c8f1028c2c80fda60739",
+    "v2": "d73b7c65658e1ec973c3fe6184fac1a4f51bf58d6b668dbb5a1ced0b4a54d4aa",
+    "v3": "eaca1c84b5ab89a084888599c6ffa3e44cd5cbde17afc3db72dd82d4995b211a",
+}
+
+VARIANTS = {
+    "v1": {"show_matched": False, "prompt_version": 1, "matched_prompt_version": None},
+    "v2": {"show_matched": True, "prompt_version": 2, "matched_prompt_version": 2},
+    "v3": {"show_matched": True, "prompt_version": 3, "matched_prompt_version": 3},
+}
+
 
 def _group(record_id: str | None, records: dict) -> str | None:
     if not record_id:
@@ -53,27 +68,104 @@ def _forms(record: dict) -> list[str]:
     return [record.get("question") or "", *(record.get("paraphrases") or [])]
 
 
-def main() -> int:
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git_sha() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    except Exception:
+        return ""
+
+
+def prompt_path(variant: str) -> Path:
+    spec = VARIANTS[variant]
+    return PROMPT_DIR / f"qa_confirm_ru_v{spec['prompt_version']}.txt"
+
+
+def require_prompt(variant: str, expected_sha: str | None = None) -> tuple[Path, str]:
+    if variant not in VARIANTS:
+        raise SystemExit(f"неизвестный вариант: {variant}")
+    path = prompt_path(variant)
+    if not path.is_file():
+        raise SystemExit(f"нет файла промпта: {path.name}")
+    digest = file_sha256(path)
+    expected = expected_sha or PROMPT_SHA[variant]
+    if digest != expected:
+        raise SystemExit(f"SHA-256 промпта {path.name} не совпадает")
+    return path, digest
+
+
+def load_question_set(path: Path) -> dict:
+    if not path.is_file():
+        raise SystemExit(f"нет файла набора: {path}")
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if data.get("status") != "approved":
+        raise SystemExit(f"набор не утверждён: {path}")
+    questions = data.get("questions")
+    if not isinstance(questions, list) or not questions:
+        raise SystemExit(f"в наборе нет вопросов: {path}")
+    return data
+
+
+def refuse_existing_out(path: Path) -> None:
+    if path.exists():
+        raise SystemExit(f"файл результата уже есть: {path}")
+
+
+def variant_overrides(variant: str) -> dict[str, str]:
+    spec = VARIANTS[variant]
+    overrides = {
+        "QA_LAYER_ENABLED": "true",
+        "QA_MODE": "full",
+        "QA_REQUIRE_VERIFIED": "true",
+        "QA_DIRECT_MODE": "confirmed",
+        "QA_CONFIRM_SHOW_MATCHED": "true" if spec["show_matched"] else "false",
+        "QA_CONFIRM_BAND_MAX_DISTANCE": "0.40",
+        "EXACT_CACHE_ENABLED": "false",
+        "SEMANTIC_CACHE_ENABLED": "false",
+        "CHUNKER_VERSION": "2",
+    }
+    if spec["matched_prompt_version"] is not None:
+        overrides["QA_CONFIRM_MATCHED_PROMPT_VERSION"] = str(spec["matched_prompt_version"])
+    if variant == "v3":
+        overrides["QA_CONFIRM_BAND_SELECTED"] = "false"
+    return overrides
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--variant", choices=("v1", "v2"), required=True)
+    parser.add_argument("--variant", choices=("v1", "v2", "v3"), required=True)
     parser.add_argument("--run", type=int, required=True)
     parser.add_argument("--out", required=True)
-    args = parser.parse_args()
+    parser.add_argument("--dev-file")
+    return parser.parse_args(argv)
+
+
+def prepare_run(args: argparse.Namespace) -> dict:
+    refuse_existing_out(Path(args.out))
+    _path, prompt_sha = require_prompt(args.variant)
+    settings = load_settings(cli_overrides=variant_overrides(args.variant))
+    dev_path = Path(args.dev_file) if args.dev_file else settings.resolve_path("QA_DEV_FILE")
+    if not dev_path.is_absolute():
+        dev_path = (PROJECT_ROOT / dev_path).resolve()
+    data = load_question_set(dev_path)
+    return {
+        "settings": settings,
+        "dev_path": dev_path,
+        "questions": data["questions"],
+        "prompt_sha": prompt_sha,
+        "dev_sha": file_sha256(dev_path),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
     require_morph()
-    settings = load_settings(
-        cli_overrides={
-            "QA_LAYER_ENABLED": "true",
-            "QA_MODE": "full",
-            "QA_REQUIRE_VERIFIED": "true",
-            "QA_DIRECT_MODE": "confirmed",
-            "QA_CONFIRM_SHOW_MATCHED": "true" if args.variant == "v2" else "false",
-            "QA_CONFIRM_BAND_MAX_DISTANCE": "0.40",
-            "EXACT_CACHE_ENABLED": "false",
-            "SEMANTIC_CACHE_ENABLED": "false",
-            "CHUNKER_VERSION": "2",
-        }
-    )
-    cases = yaml.safe_load(settings.resolve_path("QA_DEV_FILE").read_text(encoding="utf-8"))["questions"]
+    prepared = prepare_run(args)
+    settings = prepared["settings"]
+    cases = prepared["questions"]
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with ProcessLock(settings.data_dir(), "eval"):
@@ -183,13 +275,23 @@ def main() -> int:
                     },
                 )
             print(f"{case['id']} {decision.decision} {decision.qa_id} {reason}", flush=True)
+        qa_base_sha = pipeline.qa.qa_base_sha256
+        kb_version = pipeline.kb_version
     payload = {
         "variant": args.variant,
         "run": args.run,
-        "show_matched": args.variant == "v2",
+        "show_matched": bool(settings.QA_CONFIRM_SHOW_MATCHED),
         "band_max": 0.40,
         "memory_isolation": "per_item",
         "cache": False,
+        "git_sha": git_sha(),
+        "prompt_version": VARIANTS[args.variant]["prompt_version"],
+        "prompt_sha256": prepared["prompt_sha"],
+        "dev_file": str(prepared["dev_path"]),
+        "dev_sha256": prepared["dev_sha"],
+        "qa_base_sha256": qa_base_sha,
+        "kb_version": kb_version,
+        "model": settings.LLM_MODEL,
         "results": rows,
     }
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
