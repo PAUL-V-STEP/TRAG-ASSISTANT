@@ -130,7 +130,11 @@ def test_v3_report_does_not_change_v2_report(tmp_path):
     text = Path(report["path"]).read_text(encoding="utf-8")
     assert "проверяемый вариант: v3" in text
     assert "сумма v3:" in text
+    assert "unstable v3:" in text
     assert "v2" not in text
+    saved = json.loads(Path(report["path"]).with_suffix(".json").read_text(encoding="utf-8"))
+    assert "v3_correct" in saved["verdict"]
+    assert "v2_correct" not in saved["verdict"]
     assert hashlib.sha256(v2_md.read_bytes()).hexdigest() == before["md"]
     assert hashlib.sha256(v2_json.read_bytes()).hexdigest() == before["json"]
 
@@ -172,7 +176,7 @@ def test_write_reports_v3_uses_new_names(tmp_path, monkeypatch):
         ]
     }
     for i in (1, 2, 3):
-        (folder / f"confirm_ab_v1_run{i}.json").write_text(json.dumps(stub), encoding="utf-8")
+        (folder / f"confirm_ab_v1r_run{i}.json").write_text(json.dumps(stub), encoding="utf-8")
         (folder / f"confirm_ab_v3_run{i}.json").write_text(json.dumps(stub), encoding="utf-8")
     monkeypatch.setattr("scripts.write_confirm_ab_reports.ROOT", tmp_path)
     (tmp_path / "assistant_api" / "prompts").mkdir(parents=True)

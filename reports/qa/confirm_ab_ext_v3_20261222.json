@@ -1,0 +1,1036 @@
+{
+  "candidate": "v3",
+  "set": "ext",
+  "verdict": {
+    "accepted": false,
+    "v1_correct": 45,
+    "candidate_correct": 42,
+    "none_answered_v1": 0,
+    "none_answered_candidate": 0,
+    "none_wide_ok": true,
+    "none_confirm_called": 4,
+    "none_confirm_insufficient": true,
+    "questions": [
+      {
+        "id": "e001",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3471471667289734,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.34733688831329346,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3471471667289734,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3471471667289734,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3471471667289734,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.34722399711608887,
+            "confirm_called": false
+          }
+        ],
+        "question": "Сколько моющего средства уходит на полную уборку одного фургона?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e002",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3972664475440979,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3972664475440979,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3972664475440979,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3973314166069031,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3972664475440979,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3972664475440979,
+            "confirm_called": false
+          }
+        ],
+        "question": "Сколько минут отстаивать пробу гидрожидкости, чтобы вода осела на дно?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e003",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.273356556892395,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.2733866572380066,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.27337563037872314,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.273356556892395,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.273356556892395,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.2733866572380066,
+            "confirm_called": false
+          }
+        ],
+        "question": "Какая норма времени отведена на санитарную уборку фургона?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e004",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3964574933052063,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3964574933052063,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3964574933052063,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.39641380310058594,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3964574933052063,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.3964574933052063,
+            "confirm_called": false
+          }
+        ],
+        "question": "Какова трудоемкость замены гидрожидкости?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e005",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.299502968788147,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.299502968788147,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.29940950870513916,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.299502968788147,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.299502968788147,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.299502968788147,
+            "confirm_called": true
+          }
+        ],
+        "question": "До какой минимальной температуры нужно прогреть гидрожидкость перед началом работы?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e006",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.26443594694137573,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2644834518432617,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2644834518432617,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2644834518432617,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2644834518432617,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2644834518432617,
+            "confirm_called": true
+          }
+        ],
+        "question": "Как часто старый фильтроэлемент гидросистемы меняют на новый?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e007",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2681981921195984,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2681981921195984,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2681981921195984,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2681981921195984,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2681981921195984,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.2681981921195984,
+            "confirm_called": true
+          }
+        ],
+        "question": "Какой маркой смазки шприцуют шарнирные соединения при ТО-1?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e008",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.4305342435836792,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.4305342435836792,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.4305342435836792,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.4305342435836792,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.4305342435836792,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.4305342435836792,
+            "confirm_called": false
+          }
+        ],
+        "question": "При каком износе ходовых дорожек ролики стрелы пантографа нужно заменить?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e009",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.42410147190093994,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.42410147190093994,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.42410147190093994,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.42410147190093994,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.42410147190093994,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.42410147190093994,
+            "confirm_called": false
+          }
+        ],
+        "question": "Какую краску применяют для восстановления лакокрасочного покрытия оборудования?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e010",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.343791663646698,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.34360480308532715,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.343791663646698,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.343791663646698,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.343791663646698,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_reject",
+            "d1": 0.343791663646698,
+            "confirm_called": true
+          }
+        ],
+        "question": "При каком износе пальцы крепления гидроцилиндров подлежат замене?",
+        "expected_decision": "none"
+      },
+      {
+        "id": "e011",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.40402114391326904,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.40402114391326904,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.40402114391326904,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.40402114391326904,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.40402114391326904,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.40402114391326904,
+            "confirm_called": false
+          }
+        ],
+        "question": "Нужно ли перед выездом проверять тормозную жидкость?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e012",
+        "v1": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa011",
+            "reason": "confirm_scope",
+            "d1": 0.3394979238510132,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa011",
+            "reason": "confirm_scope",
+            "d1": 0.3394979238510132,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa011",
+            "reason": "confirm_scope",
+            "d1": 0.3394979238510132,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "direct",
+            "qa_id": "qa011",
+            "reason": "confirmed_wide",
+            "d1": 0.3394979238510132,
+            "confirm_called": true
+          },
+          {
+            "decision": "direct",
+            "qa_id": "qa011",
+            "reason": "confirmed_wide",
+            "d1": 0.3394979238510132,
+            "confirm_called": true
+          },
+          {
+            "decision": "direct",
+            "qa_id": "qa011",
+            "reason": "confirmed_wide",
+            "d1": 0.3394979238510132,
+            "confirm_called": true
+          }
+        ],
+        "question": "Проверяют ли проблесковый маяк после пуска двигателя?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e013",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.619008481502533,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.619008481502533,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.619008481502533,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.619008481502533,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.619008481502533,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.619008481502533,
+            "confirm_called": false
+          }
+        ],
+        "question": "Как поступают с участками ржавчины, найденными после смены?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e014",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.38679075241088867,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.38688957691192627,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.38679075241088867,
+            "confirm_called": false
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.38679075241088867,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.38679075241088867,
+            "confirm_called": false
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "above_hybrid",
+            "d1": 0.38679075241088867,
+            "confirm_called": false
+          }
+        ],
+        "question": "Допускается ли смазывать двигатель, пока он работает?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e015",
+        "v1": [
+          {
+            "decision": "direct",
+            "qa_id": "qa049",
+            "reason": "confirmed",
+            "d1": 0.20852148532867432,
+            "confirm_called": true
+          },
+          {
+            "decision": "direct",
+            "qa_id": "qa049",
+            "reason": "confirmed",
+            "d1": 0.20854365825653076,
+            "confirm_called": true
+          },
+          {
+            "decision": "direct",
+            "qa_id": "qa049",
+            "reason": "confirmed",
+            "d1": 0.20852148532867432,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "direct",
+            "qa_id": "qa049",
+            "reason": "confirmed",
+            "d1": 0.20852148532867432,
+            "confirm_called": true
+          },
+          {
+            "decision": "direct",
+            "qa_id": "qa049",
+            "reason": "confirmed",
+            "d1": 0.20852148532867432,
+            "confirm_called": true
+          },
+          {
+            "decision": "direct",
+            "qa_id": "qa049",
+            "reason": "confirmed",
+            "d1": 0.20852148532867432,
+            "confirm_called": true
+          }
+        ],
+        "question": "Какая предельная скорость ветра установлена для эксплуатации автолифта?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e016",
+        "v1": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_other",
+            "d1": 0.28218382596969604,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_other",
+            "d1": 0.28220057487487793,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_other",
+            "d1": 0.28220057487487793,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_other",
+            "d1": 0.28220057487487793,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_other",
+            "d1": 0.28220057487487793,
+            "confirm_called": true
+          },
+          {
+            "decision": "none",
+            "qa_id": null,
+            "reason": "confirm_other",
+            "d1": 0.28220057487487793,
+            "confirm_called": true
+          }
+        ],
+        "question": "Какие требования к освещению помещения, где обслуживают автолифт?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e017",
+        "v1": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa019",
+            "reason": "confirm_switch",
+            "d1": 0.2837183475494385,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa019",
+            "reason": "confirm_switch",
+            "d1": 0.2837183475494385,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa019",
+            "reason": "confirm_switch",
+            "d1": 0.2837165594100952,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa019",
+            "reason": "confirm_switch",
+            "d1": 0.2837183475494385,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa019",
+            "reason": "confirm_switch",
+            "d1": 0.28380465507507324,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa019",
+            "reason": "confirm_switch",
+            "d1": 0.2837183475494385,
+            "confirm_called": true
+          }
+        ],
+        "question": "Какие поверхности внутри фургона промывают раствором и в какой очередности?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e018",
+        "v1": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa044",
+            "reason": "confirm_intent",
+            "d1": 0.3911321759223938,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa044",
+            "reason": "confirm_intent",
+            "d1": 0.3911321759223938,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa044",
+            "reason": "confirm_intent",
+            "d1": 0.3911321759223938,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa044",
+            "reason": "confirm_intent",
+            "d1": 0.3911321759223938,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa044",
+            "reason": "confirm_intent",
+            "d1": 0.3911321759223938,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa044",
+            "reason": "confirm_intent",
+            "d1": 0.3911321759223938,
+            "confirm_called": true
+          }
+        ],
+        "question": "Регулировочные работы при обслуживании обязательны или делаются по необходимости?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e019",
+        "v1": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa042",
+            "reason": "confirm_scope",
+            "d1": 0.27337944507598877,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa042",
+            "reason": "confirm_scope",
+            "d1": 0.2733886241912842,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa042",
+            "reason": "confirm_scope",
+            "d1": 0.2733886241912842,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa042",
+            "reason": "confirm_scope",
+            "d1": 0.2733886241912842,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa042",
+            "reason": "confirm_scope",
+            "d1": 0.2733886241912842,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa042",
+            "reason": "confirm_scope",
+            "d1": 0.2733886241912842,
+            "confirm_called": true
+          }
+        ],
+        "question": "Как заменить гидрожидкость и сколько литров для этого потребуется?",
+        "expected_decision": "hybrid"
+      },
+      {
+        "id": "e020",
+        "v1": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa045",
+            "reason": "confirm_scope",
+            "d1": 0.29104483127593994,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa045",
+            "reason": "confirm_scope",
+            "d1": 0.29104483127593994,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa045",
+            "reason": "confirm_scope",
+            "d1": 0.2908197045326233,
+            "confirm_called": true
+          }
+        ],
+        "candidate": [
+          {
+            "decision": "hybrid",
+            "qa_id": "qa045",
+            "reason": "confirm_scope",
+            "d1": 0.29104483127593994,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa045",
+            "reason": "confirm_scope",
+            "d1": 0.29104483127593994,
+            "confirm_called": true
+          },
+          {
+            "decision": "hybrid",
+            "qa_id": "qa045",
+            "reason": "confirm_scope",
+            "d1": 0.29104483127593994,
+            "confirm_called": true
+          }
+        ],
+        "question": "Кого допускают к обслуживанию автолифта и как часто нужно пересдавать зачет?",
+        "expected_decision": "hybrid"
+      }
+    ]
+  }
+}

@@ -63,6 +63,7 @@ def write_ext_report(folder: Path, candidate: str, stamp: str, verdict: dict) ->
         f"- none с direct/hybrid у v1: {verdict['none_answered_v1']}",
         f"- none с direct/hybrid у {candidate}: {verdict['none_answered_candidate']}",
         f"- вопросов none с вызовом модели: {verdict['none_confirm_called']}",
+        f"- не больше одного none с direct/hybrid в полосе 0,25–0,40: {'да' if verdict['none_wide_ok'] else 'нет'}",
     ]
     if verdict["none_confirm_insufficient"]:
         lines.append("- защита от ложных direct проверена недостаточно")

@@ -120,11 +120,14 @@ def write_confirm_ab(
     verdict = accept_matched(v1_runs, candidate_runs)
     if candidate != "v2":
         verdict = {
-            **verdict,
-            f"{candidate}_correct": verdict["v2_correct"],
-            f"subset_{candidate}": verdict["subset_v2"],
-            f"unstable_{candidate}": verdict["unstable_v2"],
+            key: value
+            for key, value in verdict.items()
+            if key not in {"v2_correct", "subset_v2", "unstable_v2"}
         }
+        raw = accept_matched(v1_runs, candidate_runs)
+        verdict[f"{candidate}_correct"] = raw["v2_correct"]
+        verdict[f"subset_{candidate}"] = raw["subset_v2"]
+        verdict[f"unstable_{candidate}"] = raw["unstable_v2"]
     chosen_runs = candidate_runs if verdict["accepted"] else v1_runs
     band = select_band(band_runs or chosen_runs)
     differing = []
@@ -195,8 +198,21 @@ def write_confirm_ab(
         lines.append("- подмножество пусто, условие суммы выполнено")
     else:
         lines.append(f"- вопросы: {', '.join(verdict['subset'])}")
-        subset_cand = verdict.get(f"subset_{candidate}", verdict["subset_v2"])
+        subset_cand = verdict["subset_v2"] if candidate == "v2" else verdict[f"subset_{candidate}"]
         lines.append(f"- сумма v1: {verdict['subset_v1']}, сумма {candidate}: {subset_cand}")
+    unstable_cand = verdict["unstable_v2"] if candidate == "v2" else verdict[f"unstable_{candidate}"]
+    correct_cand = verdict["v2_correct"] if candidate == "v2" else verdict[f"{candidate}_correct"]
+    false_direct_runs = [sum(1 for row in run["results"] if row.get("false_direct")) for run in candidate_runs]
+    lines.extend(
+        [
+            "",
+            "## Условия принятия",
+            "",
+            f"- ложных direct по прогонам {candidate}: {', '.join(str(item) for item in false_direct_runs)}",
+            f"- сумма верных v1: {verdict['v1_correct']}, сумма {candidate}: {correct_cand}",
+            f"- unstable v1: {verdict['unstable_v1']}, unstable {candidate}: {unstable_cand}, предел: {verdict['unstable_v1'] + 2}",
+        ]
+    )
     lines.extend(["", "## Вне подмножества", ""])
     for item in verdict["excluded"]:
         lines.append(f"- {item['id']}: {item['reason']}")
