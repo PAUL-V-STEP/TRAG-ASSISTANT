@@ -1170,6 +1170,10 @@ class RequestLog:
         records = {}
         if stored and current and stored == current:
             records = {item["id"]: item for item in (load_qa_base(path).get("records") or [])}
+        from assistant_api.qa_layer.items import configured_rows
+
+        # Строки по пунктам восстанавливаются по действующим QA_ITEM_ROWS и QA_ITEM_TEXT.
+        item_texts = {vid: text for vid, _qa_id, text in configured_rows(list(records.values()), self.settings)}
         restored = []
         for row in rows:
             item = {"qa_id": row["qa_id"], "matched_vid": row["matched_vid"], "matched_kind": row["matched_kind"]}
@@ -1177,10 +1181,13 @@ class RequestLog:
                 item["matched_text"] = None
                 item["note"] = "текст базы изменился"
             elif row["matched_vid"]:
-                qa_id, _kind, index = parse_matched_vid(row["matched_vid"])
+                qa_id, kind, index = parse_matched_vid(row["matched_vid"])
                 record = records.get(qa_id) or {}
                 forms = [record.get("question") or "", *(record.get("paraphrases") or [])]
-                item["matched_text"] = forms[index] if 0 <= index < len(forms) else None
+                if kind == "item":
+                    item["matched_text"] = item_texts.get(row["matched_vid"])
+                else:
+                    item["matched_text"] = forms[index] if 0 <= index < len(forms) else None
                 item["note"] = None
             restored.append(item)
         return restored

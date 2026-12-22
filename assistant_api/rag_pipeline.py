@@ -884,6 +884,7 @@ class RAGPipeline:
             "slot_unknown": bool(getattr(qa_dec, "slot_unknown", False)) if qa_dec else False,
             "qa_base_sha256": self._qa_base_sha256(),
             "qa_reason": getattr(qa_dec, "reason", None) if qa_dec else None,
+            "qa_step": getattr(qa_dec, "step", None) if qa_dec else None,
             "ref_notices": [notice.as_dict() for notice in ref_notices],
             "ref_marker_invalid": ref_marker_invalid,
             "retriever_query": search_text,

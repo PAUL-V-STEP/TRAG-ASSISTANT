@@ -198,6 +198,8 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("QA_CONFIRM_BAND_SELECTED", "bool", True),
     FieldSpec("QA_OVERLAP_ISOLATED_DISTANCE", "float", 0.40, min_v=0, max_v=1),
     FieldSpec("QA_EMBED_TEXT_VERSION", "str", "1"),
+    FieldSpec("QA_ITEM_ROWS", "enum", "off", enum=("off", "answer", "facts")),
+    FieldSpec("QA_ITEM_TEXT", "enum", "with_question", enum=("with_question", "item_only")),
     FieldSpec("FACT_MATCH_VERSION", "str", "2"),
     FieldSpec("QA_CONFIRM_TOP_K", "int", 5, min_v=1, max_v=20),
     FieldSpec("QA_CONFIRM_ANSWER_MAX_CHARS", "int", 1500, min_v=100, max_v=8000),

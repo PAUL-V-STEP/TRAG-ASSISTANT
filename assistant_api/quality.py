@@ -174,6 +174,9 @@ def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
             vector_store,
             kb_version,
         )
+        problem = runtime.items_problem()
+        if problem:
+            raise SystemExit(f"{problem}: выполните qa_tool build")
         run_tests_fn = run_tests_fn or (
             lambda: run_tests(settings, runtime, client)
         )
@@ -225,6 +228,7 @@ def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
         f"SHA: `{sha}`",
         "memory_isolation=per_item",
         "cache=off",
+        f"QA_ITEM_ROWS={getattr(settings, 'QA_ITEM_ROWS', 'off')}, QA_ITEM_TEXT={getattr(settings, 'QA_ITEM_TEXT', 'with_question')}",
         "",
         "## Три прогона",
         "",

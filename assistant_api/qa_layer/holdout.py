@@ -241,6 +241,7 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
             "expected_reason": reason,
             "completed": completed,
             "qa_reason": result.get("qa_reason"),
+            "qa_step": result.get("qa_step"),
         }
         details.append(row)
         if expected_decision == "none" or in_band:
@@ -276,6 +277,8 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
         "confirmed_direct_in_band": confirmed_direct,
         "direct_in_band": direct_in_band,
         "confirm_outcomes": confirm_outcomes,
+        "second_step": sum(row["qa_step"] == 2 for row in details),
+        "second_step_correct": sum(row["qa_step"] == 2 and bool(row["decision_correct"]) for row in details),
         "factual_semantic": None,
         "passed": passed,
         "memory_isolation": "per_item",
@@ -298,6 +301,9 @@ def write_h2_report(report: dict, path: Path, *, source: str) -> None:
         f"- direct_over_hybrid: {report.get('direct_over_hybrid', 0)}",
         f"- out_of_band_share: {report['out_of_band_share']:.2%}",
         f"- Подтверждённых direct среди direct в полосе: {report['confirmed_direct_in_band']}/{report['direct_in_band']}",
+        "- Решения второго шага по пунктам ответа: "
+        f"{report.get('second_step', 0)}, верных {report.get('second_step_correct', 0)}, "
+        f"неверных {report.get('second_step', 0) - report.get('second_step_correct', 0)}",
         f"- factual_semantic: не выполнялась, gate не является",
         f"- Итог: {'пройден' if report['passed'] else 'не пройден'}",
         f"- memory_isolation={report.get('memory_isolation', 'per_item')}",

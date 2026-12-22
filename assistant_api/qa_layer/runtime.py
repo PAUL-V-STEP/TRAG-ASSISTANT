@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -8,9 +9,12 @@ from assistant_api.qa_layer.loader import load_qa_base
 from assistant_api.qa_layer.document import DocumentParts
 from assistant_api.qa_layer.review import qa_content_version, verified_state
 from assistant_api.kb import load_kb_text
-from assistant_api.qa_layer.matcher import QADecision, decide
+from assistant_api.qa_layer.items import configured_rows, enrich, items_enabled
+from assistant_api.qa_layer.matcher import QADecision, decide, decide_by_items, second_step_allowed
 from assistant_api.qa_layer.store import QAStore
 from assistant_api.normalization.canonicalizer import canonicalize
+
+logger = logging.getLogger(__name__)
 
 
 class QARuntime:
@@ -62,36 +66,26 @@ class QARuntime:
         units = self.manifest.get("out_of_corpus_units") or ["МПа", "Н·м"]
         from assistant_api.qa_layer.query_text import embedding_text
 
-        hits = self.store.query(
-            embedding_text(nq.standalone, self.settings),
-            lambda text: self.vs._create_embedding(
+        vectors = []
+
+        def embed(text):
+            vector = self.vs._create_embedding(
                 text,
                 kind="embed_qa",
                 request_uuid=request_uuid,
                 origin=origin,
-            ),
-            getattr(self.settings, "QA_VECTOR_QUERY_K", 60),
-        )
+            )
+            vectors.append(vector)
+            return vector
+
+        query_k = getattr(self.settings, "QA_VECTOR_QUERY_K", 60)
+        hits = self.store.query(embedding_text(nq.standalone, self.settings), embed, query_k)
         from assistant_api.qa_layer.store import collapse_hits
 
         matched = collapse_hits(hits)
         dist = {qa_id: item["distance"] for qa_id, item in matched.items()}
         dec = decide(nq, self.records, dist, self.settings, ignore_verified=ignore_verified, out_units=units)
-        records_by_id = {record["id"]: record for record in self.records}
-        mismatch = False
-        for candidate in dec.candidates:
-            info = matched.get(candidate["qa_id"]) or {}
-            candidate.update(info)
-            record = records_by_id.get(candidate["qa_id"]) or {}
-            forms = [record.get("question") or "", *(record.get("paraphrases") or [])]
-            index = info.get("matched_index")
-            kind = info.get("matched_kind")
-            if not info:
-                continue
-            if index is None or index < 0 or index >= len(forms) or (index == 0) != (kind == "question"):
-                mismatch = True
-            else:
-                candidate["matched_text"] = forms[index]
+        mismatch = self._attach_matched(dec, matched)
         if mismatch and dec.decision != "none":
             dec.decision = "none"
             dec.reason = "qa_matched_mismatch"
@@ -100,6 +94,22 @@ class QARuntime:
             dec.needs_confirm = False
         if dec.needs_confirm:
             dec = self._confirm(nq, dec, llm_client, request_uuid, origin)
+            if dec.decision == "none" and dec.reason == "confirm_other" and vectors and self._items_ready():
+                from assistant_api.qa_layer.confirm import switch_by_item
+
+                items = collapse_hits(self.store.query_items(vectors[0], query_k))
+                dec = switch_by_item(
+                    dec,
+                    {record["id"]: record for record in self.records},
+                    {qa_id: item["distance"] for qa_id, item in items.items()},
+                    float(self.settings.QA_CONFIRM_BAND_MAX_DISTANCE),
+                )
+        elif (
+            not mismatch and vectors and second_step_allowed(dec, nq, self.settings) and self._items_ready()
+        ):
+            items = collapse_hits(self.store.query_items(vectors[0], query_k))
+            second = self._second_step(nq, matched, items, units, llm_client, request_uuid, origin)
+            dec = second or dec
         if self.settings.QA_MODE == "hybrid_only" and dec.decision == "direct":
             dec.decision = "hybrid"
             dec.reason = "hybrid_only"
@@ -114,19 +124,83 @@ class QARuntime:
         self._log(nq, dec, request_uuid)
         return dec
 
-    def _confirm(self, nq, dec: QADecision, llm_client, request_uuid, origin) -> QADecision:
-        from assistant_api.qa_layer.confirm import apply_confirm, confirm_messages, parse_confirm_reply
+    def _attach_matched(self, dec: QADecision, matched: dict) -> bool:
+        """Дополняет кандидатов найденной строкой. True — строка не соответствует записи базы."""
+        records_by_id = {record["id"]: record for record in self.records}
+        mismatch = False
+        for candidate in dec.candidates:
+            info = matched.get(candidate["qa_id"]) or {}
+            candidate.update(info)
+            if not info or info.get("matched_kind") == "item":
+                continue
+            record = records_by_id.get(candidate["qa_id"]) or {}
+            forms = [record.get("question") or "", *(record.get("paraphrases") or [])]
+            index = info.get("matched_index")
+            kind = info.get("matched_kind")
+            if index is None or index < 0 or index >= len(forms) or (index == 0) != (kind == "question"):
+                mismatch = True
+            else:
+                candidate["matched_text"] = forms[index]
+        return mismatch
+
+    def items_problem(self) -> str | None:
+        """Причина, по которой строки по пунктам не работают; None — готовы или выключены."""
+        if not items_enabled(self.settings):
+            return None
+        return self.store.items_problem(self.records)
+
+    def _items_ready(self) -> bool:
+        if not items_enabled(self.settings):
+            return False
+        ready = getattr(self, "_items_state", None)
+        if ready is None:
+            problem = self.items_problem()
+            if problem:
+                logger.warning("Второй шаг Q-A не работает: %s. Выполните qa_tool build и перезапуск.", problem)
+            ready = self._items_state = problem is None
+        return ready
+
+    def _second_step(self, nq, matched, items, units, llm_client, request_uuid, origin) -> QADecision | None:
+        """Второй шаг по пунктам ответа (5.8.1 п. 10). None — остаётся решение первого шага."""
+        from assistant_api.qa_layer.confirm import apply_item_confirm
+
+        item_distance = {qa_id: item["distance"] for qa_id, item in items.items()}
+        dec = decide_by_items(
+            nq,
+            enrich(self.records, configured_rows(self.records, self.settings)),
+            {qa_id: item["distance"] for qa_id, item in matched.items()},
+            item_distance,
+            self.settings,
+            out_units=units,
+        )
+        if dec is None:
+            return None
+        nearest = dict(matched)
+        for qa_id, item in items.items():
+            if qa_id not in nearest or item["distance"] < nearest[qa_id]["distance"]:
+                nearest[qa_id] = item
+        self._attach_matched(dec, nearest)
+        reply = self._ask_model(nq, dec, llm_client, request_uuid, origin, timeout_as_unavailable=True)
+        return apply_item_confirm(
+            dec,
+            reply,
+            {record["id"]: record for record in self.records},
+            item_distance,
+            float(self.settings.QA_CONFIRM_BAND_MAX_DISTANCE),
+        )
+
+    def _ask_model(
+        self, nq, dec: QADecision, llm_client, request_uuid, origin, timeout_as_unavailable=False
+    ) -> dict | None:
+        """Один вызов qa_confirm. None — ответа нет или он невалиден."""
+        from assistant_api.qa_layer.confirm import confirm_messages, parse_confirm_reply
 
         records = {record["id"]: record for record in self.records}
         top_k = int(getattr(self.settings, "QA_CONFIRM_TOP_K", 5))
         limit = int(getattr(self.settings, "QA_CONFIRM_ANSWER_MAX_CHARS", 1500))
         candidates = dec.candidates[:top_k]
         if llm_client is None:
-            return apply_confirm(
-                dec, None, records, nq,
-                hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE),
-                band_max=float(getattr(self.settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25)),
-            )
+            return None
         try:
             result = llm_client.chat(
                 confirm_messages(nq, candidates, records, limit, self.settings),
@@ -140,19 +214,21 @@ class QARuntime:
             from assistant_api.errors import TRAGError
             from assistant_api.llm_client import LLMError
 
+            if timeout_as_unavailable and isinstance(exc, LLMError) and exc.error_code == "TRAG-302":
+                return None
             if isinstance(exc, (TRAGError, LLMError)):
                 raise
-            return apply_confirm(
-                dec, None, records, nq,
-                hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE),
-                band_max=float(getattr(self.settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25)),
-            )
+            return None
         allowed = {item["qa_id"] for item in candidates}
-        reply = parse_confirm_reply(getattr(result, "content", "") or "", allowed)
+        return parse_confirm_reply(getattr(result, "content", "") or "", allowed)
+
+    def _confirm(self, nq, dec: QADecision, llm_client, request_uuid, origin) -> QADecision:
+        from assistant_api.qa_layer.confirm import apply_confirm
+
         return apply_confirm(
             dec,
-            reply,
-            records,
+            self._ask_model(nq, dec, llm_client, request_uuid, origin),
+            {record["id"]: record for record in self.records},
             nq,
             hybrid_max=float(self.settings.QA_HYBRID_MAX_DISTANCE),
             band_max=float(getattr(self.settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25)),
@@ -176,6 +252,7 @@ class QARuntime:
             "margin": dec.margin,
             "reason": dec.reason,
             "slot_soft": dec.slot_soft,
+            "step": dec.step,
             "verified_state": dec.verified_state,
             "step_id": 7,
             "kb_version": self.kb_version,

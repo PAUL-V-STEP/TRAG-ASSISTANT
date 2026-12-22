@@ -31,6 +31,10 @@ class QADecision:
     wide_direct_ok: bool = True
     wide_block_reason: Optional[str] = None
     slot_soft: Optional[str] = None
+    step: int = 1  # 2 — решение второго шага по пунктам ответа (1.4.22)
+
+
+SECOND_STEP_REASONS = {"above_hybrid", "no_candidates"}
 
 
 def stop_rules(text: str, out_of_corpus_units: list[str]) -> Optional[str]:
@@ -441,6 +445,53 @@ def decide(
         wide_block_reason=wide_block_reason,
         slot_soft=slot_soft,
     )
+
+
+def second_step_allowed(first: QADecision, nq: NormalizedQuery, settings) -> bool:
+    """5.8.1 п. 10.2: первый шаг дал none без вызова модели, standalone надёжен."""
+    return (
+        first.decision == "none"
+        and not first.needs_confirm
+        and first.reason in SECOND_STEP_REASONS
+        and getattr(settings, "QA_DIRECT_MODE", "confirmed") == "confirmed"
+        and getattr(nq, "rewrite_source", "raw") != "fallback"
+        and not nq.needs_clarification
+    )
+
+
+def decide_by_items(
+    nq: NormalizedQuery,
+    enriched: list[dict],
+    form_distance: dict[str, float],
+    item_distance: dict[str, float],
+    settings,
+    out_units: list[str] | None = None,
+) -> QADecision | None:
+    """5.8.1 п. 10.3: решение для вызова модели по пункту ответа или None.
+
+    enriched — копии записей со строками пунктов; в record решения они не попадают.
+    """
+    both = dict(form_distance)
+    for qa_id, value in item_distance.items():
+        both[qa_id] = min(value, both.get(qa_id, math.inf))
+    decision = decide(nq, enriched, both, settings, out_units=out_units)
+    if not decision.candidates or decision.verified_state != "verified":
+        return None
+    winner = decision.candidates[0]["qa_id"]
+    by_item = item_distance.get(winner, math.inf) < form_distance.get(winner, math.inf)
+    margin = math.inf if decision.margin is None else decision.margin
+    if not by_item or decision.d1 > settings.QA_CONFIRM_BAND_MAX_DISTANCE or margin < settings.QA_MIN_MARGIN:
+        return None
+    decision.step = 2
+    decision.decision = "none"
+    decision.qa_id = None
+    decision.record = None
+    decision.reason = "confirm_pending"
+    decision.needs_confirm = True
+    decision.direct_band = None
+    decision.qa_direct_basis = None
+    decision.wide_direct_ok = False
+    return decision
 
 
 def _slot_extra(nq: NormalizedQuery, rec: dict) -> tuple[bool, bool]:

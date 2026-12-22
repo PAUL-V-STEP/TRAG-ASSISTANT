@@ -23,6 +23,7 @@ from assistant_api.process_lock import ProcessLock
 from assistant_api.qa_layer.confirm import PROMPT_DIR
 from assistant_api.qa_layer.facts import facts_found
 from assistant_api.qa_layer.holdout import classify_direct
+from assistant_api.qa_layer.items import QA_ITEM_RULES_VERSION, configured_rows
 from assistant_api.rag_pipeline import RAGPipeline
 from assistant_api.settings import PROJECT_ROOT, load_settings
 
@@ -35,6 +36,8 @@ CONFIRM_REASONS = {
     "confirm_other",
     "confirm_reject",
     "confirm_unavailable",
+    "confirm_item",
+    "confirm_item_switch",
     "intent_mismatch",
     "slot_extra",
     "query_number",
@@ -170,6 +173,11 @@ def main(argv: list[str] | None = None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     with ProcessLock(settings.data_dir(), "eval"):
         pipeline = RAGPipeline(settings=settings)
+        problem = pipeline.qa.items_problem()
+        if problem:
+            raise SystemExit(f"{problem}: выполните qa_tool build")
+        print(f"QA_ITEM_ROWS={settings.QA_ITEM_ROWS} QA_ITEM_TEXT={settings.QA_ITEM_TEXT}", flush=True)
+        item_texts = {vid: text for vid, _qa_id, text in configured_rows(pipeline.qa.records, settings)}
         records = {record["id"]: record for record in pipeline.qa.records}
         groups = {rid: (record.get("answer_group") or rid) for rid, record in records.items()}
         rows = []
@@ -224,7 +232,10 @@ def main(argv: list[str] | None = None) -> int:
                 record = records.get(item.get("qa_id")) or {}
                 forms = _forms(record)
                 index_m = item.get("matched_index")
-                text = forms[index_m] if isinstance(index_m, int) and 0 <= index_m < len(forms) else None
+                if item.get("matched_kind") == "item":
+                    text = item_texts.get(item.get("matched_vid"))
+                else:
+                    text = forms[index_m] if isinstance(index_m, int) and 0 <= index_m < len(forms) else None
                 matched.append(
                     {
                         "qa_id": item.get("qa_id"),
@@ -245,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
                     "qa_id": decision.qa_id,
                     "d1": decision.d1,
                     "reason": reason,
+                    "step": decision.step,
                     "slot_soft": decision.slot_soft,
                     "confirm_called": confirm_called,
                     "confirm_qa_id": decision.confirm_qa_id,
@@ -278,6 +290,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{case['id']} {decision.decision} {decision.qa_id} {reason}", flush=True)
         qa_base_sha = pipeline.qa.qa_base_sha256
         kb_version = pipeline.kb_version
+    second = [row for row in rows if row["step"] == 2]
+    second_ok = sum(bool(row["decision_correct"]) for row in second)
+    switched = [row for row in rows if row["step"] == 1 and row["reason"] == "confirm_item_switch"]
     payload = {
         "variant": args.variant,
         "run": args.run,
@@ -293,9 +308,18 @@ def main(argv: list[str] | None = None) -> int:
         "qa_base_sha256": qa_base_sha,
         "kb_version": kb_version,
         "model": settings.LLM_MODEL,
+        "qa_item_rows": settings.QA_ITEM_ROWS,
+        "qa_item_text": settings.QA_ITEM_TEXT,
+        "qa_item_rules_version": QA_ITEM_RULES_VERSION,
+        "second_step": {"total": len(second), "correct": second_ok, "wrong": len(second) - second_ok},
+        "first_step_item_switch": {
+            "total": len(switched),
+            "correct": sum(bool(row["decision_correct"]) for row in switched),
+        },
         "results": rows,
     }
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"второй шаг: решений {len(second)}, верных {second_ok}; переключений первого шага {len(switched)}")
     print(f"wrote {out}")
     return 0
 

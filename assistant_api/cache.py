@@ -19,6 +19,8 @@ RESPONSE_SCHEMA_VERSION = "1"
 POSTPROCESSING_VERSION = "1"
 # 2 — правила отбора 1.4.20: тип ответа при близких расстояниях, отказ модели, мягкие слоты.
 QA_HYBRID_VERSION = "2"
+# 3 — второй шаг по пунктам ответа (1.4.22), только при включённом QA_ITEM_ROWS.
+QA_HYBRID_VERSION_ITEMS = "3"
 
 
 def utc_now() -> datetime:
@@ -130,6 +132,7 @@ class RAGCache:
     ) -> dict[str, Any]:
         del canonical  # Канонический вопрос хранится, но не блокирует semantic lookup.
         from assistant_api.normalization.topic_guard import TOPIC_GUARD_VERSION
+        from assistant_api.qa_layer.items import QA_ITEM_RULES_VERSION, items_enabled
         from assistant_api.qa_layer.review import QA_SOURCE_HASH_VERSION, REVIEW_HASH_VERSION
 
         settings = self.settings
@@ -153,7 +156,10 @@ class RAGCache:
             "llm_max_tokens": settings.LLM_MAX_TOKENS,
             "normalizer_max_tokens": settings.NORMALIZER_MAX_TOKENS,
             "postprocessing_version": POSTPROCESSING_VERSION,
-            "qa_hybrid_version": QA_HYBRID_VERSION,
+            "qa_hybrid_version": QA_HYBRID_VERSION_ITEMS if items_enabled(settings) else QA_HYBRID_VERSION,
+            "qa_item_rows": str(getattr(settings, "QA_ITEM_ROWS", "off")),
+            "qa_item_text": str(getattr(settings, "QA_ITEM_TEXT", "with_question")),
+            "qa_item_rules_version": QA_ITEM_RULES_VERSION,
             "qa_hybrid_number_check": settings.QA_HYBRID_NUMBER_CHECK,
             "qa_hybrid_draft_mode": getattr(settings, "QA_HYBRID_DRAFT_MODE", "exclude"),
             "qa_content_version": self.qa_content_version,

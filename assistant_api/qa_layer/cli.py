@@ -139,6 +139,14 @@ def cmd_build(settings, rebuild=False, dry_run=False):
         _output("изменений нет")
     else:
         _output(stats)
+    from assistant_api.qa_layer.items import items_enabled
+
+    if items_enabled(settings):
+        items = store.build_items(data.get("records") or [], rebuild=rebuild)
+        _output(
+            f"строки по пунктам ({settings.QA_ITEM_ROWS}, {settings.QA_ITEM_TEXT}): записей {items['records']}, "
+            f"строк {items['rows']}, добавлено {items['added']}, обновлено {items['updated']}, удалено {items['deleted']}"
+        )
     manifest_path = settings.resolve_path("QA_MANIFEST_FILE")
     if manifest_path and manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -358,7 +366,8 @@ def cmd_clear(settings, yes=False, stale_only=False):
     prefix = settings.QA_COLLECTION_PREFIX
     names = [c.name for c in vs.client.list_collections() if c.name.startswith(prefix)]
     if stale_only:
-        names = [n for n in names if not n.endswith(kbv)]
+        current = f"{prefix}{kbv}"
+        names = [n for n in names if n != current and not n.startswith(f"{current}__")]
     _output("будет удалено:", names)
     if not yes and settings.QA_TOOL_CONFIRM:
         ans = input("да/yes: ").strip().lower()

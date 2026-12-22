@@ -186,6 +186,63 @@ def apply_confirm(
     return decision
 
 
+def _item_in_band(chosen: dict | None, item_distance: dict[str, float], band_max: float) -> bool:
+    """Запись, названная моделью, допустима как hybrid: проверена, и её пункт в границе полосы."""
+    if not chosen or chosen.get("_verified_state") != "verified":
+        return False
+    distance = item_distance.get(chosen["id"])
+    return distance is not None and distance <= band_max
+
+
+def _set(decision: QADecision, reason: str, record: dict | None = None) -> QADecision:
+    decision.decision = "hybrid" if record else "none"
+    decision.qa_id = record["id"] if record else None
+    decision.record = record
+    decision.reason = reason
+    decision.qa_direct_basis = None
+    return decision
+
+
+def apply_item_confirm(
+    decision: QADecision,
+    reply: dict | None,
+    records_by_id: dict[str, dict],
+    item_distance: dict[str, float],
+    band_max: float,
+) -> QADecision:
+    """Исходы второго шага (5.8.1 п. 10.4). direct здесь невозможен."""
+    decision.needs_confirm = False
+    decision.confirm_qa_id = None if reply is None else reply["qa_id"]
+    decision.confirm_scope = None if reply is None else reply["scope"]
+    decision.confirm_intent = None if reply is None else reply["intent"]
+    if reply is None:
+        return _set(decision, "confirm_unavailable")
+    if reply["qa_id"] == "none" or reply["scope"] == "other":
+        return _set(decision, "confirm_reject")
+    winner = records_by_id[decision.candidates[0]["qa_id"]]
+    chosen = records_by_id.get(reply["qa_id"])
+    if chosen is None:
+        return _set(decision, "confirm_unavailable")
+    if _same_group(winner, chosen):
+        return _set(decision, "confirm_item", winner)
+    if _item_in_band(chosen, item_distance, band_max):
+        return _set(decision, "confirm_item_switch", chosen)
+    return _set(decision, "confirm_other")
+
+
+def switch_by_item(
+    decision: QADecision,
+    records_by_id: dict[str, dict],
+    item_distance: dict[str, float],
+    band_max: float,
+) -> QADecision:
+    """5.8.1 п. 10.5: первый шаг дал none/confirm_other, но пункт выбранной записи в полосе."""
+    chosen = records_by_id.get(decision.confirm_qa_id)
+    if _item_in_band(chosen, item_distance, band_max):
+        return _set(decision, "confirm_item_switch", chosen)
+    return decision
+
+
 def confirm_messages(nq, candidates: list[dict], records_by_id: dict[str, dict], answer_limit: int, settings=None) -> list[dict]:
     lines = [
         f"Исходный вопрос: {nq.raw}",

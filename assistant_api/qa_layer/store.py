@@ -10,6 +10,7 @@ import chromadb
 from assistant_api.normalization.canonicalizer import canonicalize
 from assistant_api.qa_layer.loader import load_qa_base
 from assistant_api.qa_layer.document import DocumentParts
+from assistant_api.qa_layer.items import QA_ITEM_RULES_VERSION, configured_rows
 from assistant_api.qa_layer.review import verified_state
 from assistant_api.kb import load_kb_text
 
@@ -28,6 +29,17 @@ def collection_name(settings, kb_version: str) -> str:
     if str(getattr(settings, "QA_EMBED_TEXT_VERSION", "1")) == "2":
         return f"{name}__t2"
     return name
+
+
+def items_collection_name(settings, kb_version: str) -> str:
+    """Коллекция строк по пунктам: у каждого варианта и версии правил своё имя."""
+    source = getattr(settings, "QA_ITEM_ROWS", "off")
+    form = "wq" if getattr(settings, "QA_ITEM_TEXT", "with_question") == "with_question" else "io"
+    return f"{collection_name(settings, kb_version)}__items_{source}_{form}_r{QA_ITEM_RULES_VERSION}"
+
+
+def _text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def parse_matched_vid(vid: str) -> tuple[str, str, int]:
@@ -181,13 +193,84 @@ class QAStore:
         mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         return {"added": added, "updated": updated, "deleted": len(stale), "unchanged": unchanged, "vectors": len(wanted_ids)}
 
+    def _item_hashes(self, coll) -> dict[str, str | None]:
+        got = coll.get(include=["metadatas"])
+        metas = got.get("metadatas") or []
+        return {vid: (metas[i] or {}).get("text_hash") for i, vid in enumerate(got.get("ids") or [])}
+
+    def build_items(self, records: list[dict], rebuild=False) -> dict:
+        """Строит отдельную коллекцию строк по пунктам. Основная коллекция не затрагивается."""
+        rows = configured_rows(records, self.settings)
+        name = items_collection_name(self.settings, self.kb_version)
+        try:
+            coll = self.client.get_collection(name)
+        except Exception:
+            coll = self.client.create_collection(name, metadata={"hnsw:space": "cosine"})
+        existing = self._item_hashes(coll)
+        changed = [row for row in rows if rebuild or existing.get(row[0]) != _text_hash(row[2])]
+        # Сначала все embeddings: при сбое оплаты прежние строки остаются целыми.
+        vectors = []
+        for _vid, _qa_id, text in changed:
+            source = text
+            if str(getattr(self.settings, "QA_EMBED_TEXT_VERSION", "1")) == "2":
+                from assistant_api.qa_layer.query_text import embedding_text
+
+                source = embedding_text(text, self.settings)
+            vectors.append(
+                self.vs._create_embedding(
+                    source, kind="embed_qa", origin="index", index_version=self.vs.index_version
+                )
+            )
+        wanted = {vid for vid, _qa_id, _text in rows}
+        stale = [vid for vid in existing if vid not in wanted]
+        replaced = [vid for vid, _qa_id, _text in changed if vid in existing]
+        if stale or replaced:
+            coll.delete(ids=stale + replaced)
+        if changed:
+            coll.add(
+                ids=[vid for vid, _qa_id, _text in changed],
+                documents=[text for _vid, _qa_id, text in changed],
+                embeddings=vectors,
+                metadatas=[
+                    {"qa_id": qa_id, "kind": "item", "text_hash": _text_hash(text)} for _vid, qa_id, text in changed
+                ],
+            )
+        return {
+            "rows": len(rows),
+            "records": len({qa_id for _vid, qa_id, _text in rows}),
+            "added": len(changed) - len(replaced),
+            "updated": len(replaced),
+            "deleted": len(stale),
+        }
+
+    def items_problem(self, records: list[dict]) -> str | None:
+        """None, если коллекция строк построена и соответствует базе; иначе причина."""
+        try:
+            coll = self.client.get_collection(items_collection_name(self.settings, self.kb_version))
+        except Exception:
+            return "коллекция строк по пунктам не построена"
+        wanted = {vid: _text_hash(text) for vid, _qa_id, text in configured_rows(records, self.settings)}
+        if self._item_hashes(coll) != wanted:
+            return "коллекция строк по пунктам не соответствует базе"
+        return None
+
     def query(self, text: str, embed, top_k: int) -> list[dict]:
         try:
             coll = self.client.get_collection(self.name)
         except Exception:
             return []
-        qe = embed(text)
-        res = coll.query(query_embeddings=[qe], n_results=top_k)
+        return self._search(coll, embed(text), top_k)
+
+    def query_items(self, vector, top_k: int) -> list[dict]:
+        """Поиск по строкам пунктов готовым вектором вопроса, без нового embedding."""
+        try:
+            coll = self.client.get_collection(items_collection_name(self.settings, self.kb_version))
+        except Exception:
+            return []
+        return self._search(coll, vector, top_k)
+
+    def _search(self, coll, vector, top_k: int) -> list[dict]:
+        res = coll.query(query_embeddings=[vector], n_results=top_k)
         out = []
         if not res.get("ids"):
             return out
