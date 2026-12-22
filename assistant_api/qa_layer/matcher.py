@@ -117,6 +117,28 @@ def slots_ok(nq: NormalizedQuery, rec: dict) -> tuple[bool, str]:
     return True, "ok"
 
 
+def _prefer_intent(nq: NormalizedQuery, pool: list[dict], settings) -> None:
+    """При почти равном расстоянии победителем становится запись с типом ответа вопроса.
+
+    Пороги и веса не меняются.
+    Правило действует только до QA_HYBRID_MAX_DISTANCE: в широкой полосе решает модель.
+    """
+    best = pool[0]
+    if nq.intent == "other" or best["record"].get("intent") == nq.intent:
+        return
+    limit = settings.QA_HYBRID_MAX_DISTANCE
+    if best["d_eff"] > limit:
+        return
+    for index, candidate in enumerate(pool[1:], 1):
+        if (
+            candidate["record"].get("intent") == nq.intent
+            and candidate["d_eff"] <= limit
+            and candidate["d_eff"] - best["d_eff"] < settings.QA_MIN_MARGIN
+        ):
+            pool.insert(0, pool.pop(index))
+            return
+
+
 def _minmax(values: list[float]) -> list[float]:
     lo = min(values)
     hi = max(values)
@@ -184,6 +206,7 @@ def decide(
         candidate["lex_norm"] = lex_norm[i]
         candidate["combined_score"] = embedding_weight * emb_norm[i] + lexical_weight * lex_norm[i]
     pool.sort(key=lambda c: (-c["combined_score"], c["d_eff"], c["record"]["id"]))
+    _prefer_intent(nq, pool, settings)
 
     # 1.6: победитель и margin по d_eff между answer groups.
     best = pool[0]

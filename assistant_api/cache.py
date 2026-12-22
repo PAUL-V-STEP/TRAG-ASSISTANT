@@ -17,7 +17,8 @@ from assistant_api.settings import get_settings
 
 RESPONSE_SCHEMA_VERSION = "1"
 POSTPROCESSING_VERSION = "1"
-QA_HYBRID_VERSION = "1"
+# 2 — правила отбора 1.4.20: тип ответа при близких расстояниях, отказ модели, мягкие слоты.
+QA_HYBRID_VERSION = "2"
 
 
 def utc_now() -> datetime:
