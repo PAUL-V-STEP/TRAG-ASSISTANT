@@ -78,12 +78,12 @@ records:
   tags: [периодичность, из_файла_QA]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
-  review_note: "Финальная direct-настройка; diagnostic 94/94, direct 30/50; пакет review_20261220_213236_0.md"
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "4.3.1": "f35d950951b86fd67f60d2f3562fd0033b3c779cb8a0e11179b0c53b10d9fe3f"
     "4.3.3": "3e46a4cf264c29508c0559f3574c17f9a6f193c0bb21652881309360c664271f"
-  verified_hash: "60e15cc78d28138a29ca4a704301942c1715fd6365755eff994698af93d0f7bc"
+  verified_hash: "d0e3881f7308d9076ebe6c588527e2a72042576d04955c690d545a60d10f7c75"
 - id: qa003
   question: "Через сколько часов работы гидросистемы проводится ТО-1 автолифта АЛ 3У-М6?"
   paraphrases:
@@ -125,13 +125,13 @@ records:
   facts: ["два раза в год", "весной и осенью"]
   tags: [периодичность, из_файла_QA]
   status: active
-  verified_by: Степанов П.В.
-  verified_at: 2026-12-20
-
+  verified_by: "Степанов П.В."
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "4.3.1": "f35d950951b86fd67f60d2f3562fd0033b3c779cb8a0e11179b0c53b10d9fe3f"
     "4.3.4": "ec6db09cf8eaf52d2d15d4b9819508ac9eb7287237ef3e777c0580d67df62d30"
-  verified_hash: "cf11c823537217286f4dcb7af4b9f74a65ec00b01d47a930057f35307db2e9f5"
+  verified_hash: "56264731f5594eb3f2f67759474925f83cbeb647f85a1a20357246e661eaa7e8"
 # ── Трудоемкость видов ТО ─────────────────────────────────────────────
 
 - id: qa005
@@ -255,12 +255,12 @@ records:
   facts: ["подготовка автолифта к выезду", "обслуживание его после окончания работы", "внутри фургона"]
   tags: [состав_работ, из_файла_QA]
   status: active
-  verified_by: Степанов П.В.
-  verified_at: 2026-12-20
-
+  verified_by: "Степанов П.В."
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "4.3.2": "7916539ab22e7c95dd81f0e62da52b342b6a31a89c4624d9049a683873f3d4a5"
-  verified_hash: "bd0423e83061beca4b5f56d696f6e908bffe6aeda5172b85f935bcc2c7ec8bf0"
+  verified_hash: "c520afb57760e26f2117a7843d87f6d699565f2172f190b304c0826cffa4cb65"
 - id: qa010
   question: "Что нужно проверить при подготовке автолифта АЛ 3У-М6 к выезду?"
   paraphrases:
@@ -283,11 +283,11 @@ records:
   tags: [ЕО, подготовка_к_выезду, из_файла_QA]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
-  review_note: "Финальные standalone paraphrases; diagnostic 94/94; пакет review_20261220_204627_0.md"
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "4.3.2": "7916539ab22e7c95dd81f0e62da52b342b6a31a89c4624d9049a683873f3d4a5"
-  verified_hash: "c3885ace9ae99adea93b9f3feaf21569fe1e9fdf097681bf2cb9f9270b6bd12c"
+  verified_hash: "06eae3a01d4267936c665dac6047890215292f5d74bf44c6d2d342839d37b72a"
 - id: qa011
   question: "Что нужно проверить после запуска двигателя автолифта АЛ 3У-М6 при ежедневном обслуживании?"
   paraphrases: ["Какие проверки выполняют после пуска двигателя при ЕО?", "Что проверять, когда двигатель запущен?", "Что проверить сразу после запуска двигателя при ежедневном осмотре?", "Что проверить при ежедневном осмотре после того как завели двигатель?"]
@@ -369,11 +369,11 @@ records:
   tags: [ЕО, после_работы, из_файла_QA]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
+  verified_at: "2026-12-22"
   verified_sections:
     "4.3.2": "7916539ab22e7c95dd81f0e62da52b342b6a31a89c4624d9049a683873f3d4a5"
-  verified_hash: "202d8d176aa36b4e2fdb841979a8b4999fc22936de6bb6f1b6536e4a7608041a"
-  review_note: "Финальная direct-настройка; diagnostic 94/94, direct 30/50; пакет review_20261220_213236_0.md"
+  verified_hash: "a14cf01d1aaccc157fd19636d734584882b96b76319b87969d4322739776b088"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
 # ── Санитарная обработка фургона ─────────────────────────────────────
 
 - id: qa015
@@ -417,11 +417,11 @@ records:
   tags: [санобработка, инвентарь, из_файла_QA]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
-  review_note: "Подтверждено владельцем после AI-предпросмотра ai_precheck_20261220.md"
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "4.3.2": "7916539ab22e7c95dd81f0e62da52b342b6a31a89c4624d9049a683873f3d4a5"
-  verified_hash: "dbf2081af40ff759ac6327ba81c23a78f1ca7aa7cfefb4a14b65d554ec00d202"
+  verified_hash: "0ceaf06a0e95509f0189b6930f4c0cb46a0639b43d727f28d58271be19e038f5"
 - id: qa017
   question: "Как приготовить моющий раствор для санитарной уборки фургона?"
   paraphrases:
@@ -618,11 +618,11 @@ records:
   tags: [состав_работ, из_файла_QA]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
-  review_note: "Финальные standalone paraphrases; diagnostic 94/94; пакет review_20261220_204627_0.md"
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "4.3.4": "ec6db09cf8eaf52d2d15d4b9819508ac9eb7287237ef3e777c0580d67df62d30"
-  verified_hash: "0b5b375a77a00ca24687636fde10496d3a5e428a219155bcf9803e71fa5b378e"
+  verified_hash: "eb253defc01666114a6c1f782c14cf2d6b03a1eb528cd405caf87568d5e0a3dd"
 - id: qa026
   question: "Какова трудоемкость проверки затяжки резьбовых соединений при СО?"
   paraphrases: ["Сколько времени занимает подтяжка резьбовых соединений при сезонном ТО?", "Норма времени на проверку затяжки при СО?", "Длительность подтяжки резьбовых соединений при сезонном обслуживании?"]
@@ -836,11 +836,11 @@ records:
   tags: [гидрожидкость, нормы, число, из_файла_QA]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
-  review_note: "Финальные standalone paraphrases; diagnostic 94/94; пакет review_20261220_204627_0.md"
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "4.3.5": "d1545f246f80aa484906ae63b17659ccd7f1d36261540ccbbfc779e6a5482ef6"
-  verified_hash: "4ebf1ec0e00feb94170eb459829c7f3c7881bc83570fd81b00e7ba8c7d39be6c"
+  verified_hash: "027011f2b8ac49bebaa2e2c6d2b0ee9bf152274dd77cc90d66a2d3e882eee0e7"
 - id: qa036
   question: "Какая максимальная рабочая температура гидрожидкости автолифта АЛ 3У-М6?"
   paraphrases:
@@ -1006,12 +1006,12 @@ records:
   tags: [запреты, из_файла_QA]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
+  verified_at: "2026-12-22"
   verified_sections:
     "4.1.3": "0802365c0bf7ebd7818b60866e0f1e90e71fa6d45f09ca8c3c70e7a432a9150c"
     "4.2.2": "c280dfaa7ee20993f3403c47d533ec5d21b5307e3eee3cda4a1738d51dfdf4af"
-  verified_hash: "73f940cd3506d44503c6e5b1b62f1ac16588209a62127b5bb9382c9e33f06f4d"
-  review_note: "Финальные standalone paraphrases; diagnostic 94/94; пакет review_20261220_204627_0.md"
+  verified_hash: "708c5c98a18e691e23a7a0f8c383e847d0fe7ff37a537acb5c88b090cf231e4e"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
 - id: qa044
   question: "Можно ли сокращать объем работ по техническому обслуживанию и какие работы обязательны?"
   paraphrases: ["Какие работы ТО выполняются обязательно, а какие по потребности?", "Разрешается ли пропускать часть работ ТО?", "Можно ли не делать смазку при ТО из-за нехватки времени?", "Допустимо ли не делать смазочные работы при ТО, если нет времени?"]
@@ -1073,12 +1073,12 @@ records:
   tags: [место, учет, из_файла_QA]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
-  review_note: "Финальные standalone paraphrases; diagnostic 94/94; пакет review_20261220_204627_0.md"
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "4.1.2": "d3b52e02c0db411705629757f0c3dd08a3bd4a97cf6f0b3200f2406b065e35a8"
     "4.1.4": "b4b6aa41bc146f65ef1dbb1f27bc420dba91a982fcbdd16435425891a7c4d87f"
-  verified_hash: "04034d1e6e0b7295c3dbb84ff06cd3ffe09dbed57d26641be2e0d455e04c6552"
+  verified_hash: "b2e87fe518398b8a35da30566e2753c1966ea26429f9fe9ea11794f71ad77ab6"
 - id: qa047
   question: "Для чего нужно техническое обслуживание автолифта АЛ 3У-М6?"
   paraphrases:
@@ -1098,11 +1098,11 @@ records:
   tags: [назначение]
   status: active
   verified_by: "Степанов П.В."
-  verified_at: "2026-12-20"
+  verified_at: "2026-12-22"
   verified_sections:
     "4.1.1": "95ce41e1b03d5ce54c9e55ab72160cff67b24aaec43582e11fa8cdc100ed949a"
-  verified_hash: "a8b444ce48710ae2ae80b66be12d9eae7cb5cfd1872816997930591e219d5bb2"
-  review_note: "Финальные standalone paraphrases; diagnostic 94/94; пакет review_20261220_204627_0.md"
+  verified_hash: "6a6e468ed5f1807909e3b4cbe62eadcd94a196a0af0d7f2fc967cbda32feb064"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
 - id: qa048
   question: "Как обслуживать шасси автолифта АЛ 3У-М6?"
   paraphrases:
@@ -1171,8 +1171,9 @@ records:
   facts: ["специализированная подъемно-транспортная машина", "для транспортировки и загрузки-выгрузки бортового питания на борт воздушных судов", "на аэродромах гражданской авиации", "на перронах с асфальтобетонным покрытием", "Эксплуатация на дорогах общего пользования не предусматривается"]
   tags: [назначение]
   status: active
-  verified_by: Степанов П.В.
-  verified_at: 2026-12-20
+  verified_by: "Степанов П.В."
+  verified_at: "2026-12-22"
+  review_note: "Формулировки приняты владельцем 22.12.2026, включая qa010 и qa014; ответы не менялись; пакет review_20261222_191011_0.md"
   verified_sections:
     "Раздел 4. Общие положения": "3b4c362a4821a91520088031aa818a5b66dbeeb1c7cbf1bbceedb3521aa3ad64"
-  verified_hash: "c96ab5588f9821f8594942a6093de3bbf6361e048ef0fd1878d3c8ae45a6bb9b"
+  verified_hash: "d1830a4d27292a5c5248c4652e6f3704576ee4b42526143dcac8d0f9222c4df4"
