@@ -10,11 +10,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import chromadb
 import tiktoken
 import yaml
 from rapidfuzz import fuzz
 
+from assistant_api.chroma_client import open_chroma
 from assistant_api.index_registry import (
     IndexConsistencyError,
     IndexRegistry,
@@ -90,7 +90,7 @@ class IndexManager:
     @property
     def chroma(self):
         if self._chroma is None:
-            self._chroma = chromadb.PersistentClient(path=str(self.settings.chroma_dir()))
+            self._chroma = open_chroma(self.settings.chroma_dir())
         return self._chroma
 
     def expected(self, kb_version: str) -> tuple[dict[str, Any], str]:

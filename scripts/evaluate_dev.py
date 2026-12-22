@@ -8,7 +8,6 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import chromadb
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from assistant_api.accounting import SpendAccounting
+from assistant_api.chroma_client import open_chroma
 from assistant_api.context import RequestContext
 from assistant_api.llm_client import ProxyAPIClient
 from assistant_api.normalization.canonicalizer import require_morph
@@ -63,7 +63,7 @@ def _run(settings, args) -> int:
     )["questions"]
     request_log = RequestLog(settings)
     client = ProxyAPIClient(settings, accounting=SpendAccounting(settings, request_log))
-    chroma = chromadb.PersistentClient(path=str(settings.resolve_path("CHROMA_DIR")))
+    chroma = open_chroma(settings.resolve_path("CHROMA_DIR"))
     store_host = SimpleNamespace(client=chroma)
     store = QAStore(settings, store_host, KB_VERSION)
     from assistant_api.qa_layer.runtime import QARuntime

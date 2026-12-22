@@ -173,7 +173,7 @@ def cmd_overlap(settings, band_max=None, ids=None, strict=False):
             _output("ERR выполняется build")
             return 2
         lock.release()
-    import chromadb
+    from assistant_api.chroma_client import open_chroma
 
     _, _, kbv = load_kb_text(settings)
     from assistant_api.qa_layer.store import QAStore
@@ -182,7 +182,7 @@ def cmd_overlap(settings, band_max=None, ids=None, strict=False):
         def __init__(self, client):
             self.client = client
 
-    store = QAStore(settings, _ChromaOnly(chromadb.PersistentClient(path=str(settings.chroma_dir()))), kbv)
+    store = QAStore(settings, _ChromaOnly(open_chroma(settings.chroma_dir())), kbv)
     try:
         report = build_overlap_report(
             settings,

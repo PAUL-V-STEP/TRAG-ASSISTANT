@@ -7,10 +7,10 @@ import json
 import math
 from types import SimpleNamespace
 
-import chromadb
 import pytest
 
 from assistant_api.cache import RAGCache
+from assistant_api.chroma_client import open_chroma
 from assistant_api.errors import BudgetLimitError
 from assistant_api.llm_client import LLMError
 from assistant_api.qa_layer.confirm import confirm_messages
@@ -95,7 +95,7 @@ class Model:
 
 @pytest.fixture
 def make(tmp_path):
-    client = chromadb.PersistentClient(path=str(tmp_path / "chroma"))
+    client = open_chroma(tmp_path / "chroma")
 
     def _make(forms, items, *, build=True, records=None, **overrides):
         values = {

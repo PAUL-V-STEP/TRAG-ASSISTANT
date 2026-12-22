@@ -5,8 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List
 
-import chromadb
-
+from assistant_api.chroma_client import open_chroma
 from assistant_api.indexing import _legacy_chunk_text
 from assistant_api.llm_client import ProxyAPIClient
 
@@ -35,7 +34,7 @@ class VectorStore:
         self.kb_version = kb_version
         self.index_version = index_version
         self.llm_client = llm_client or ProxyAPIClient()
-        self.client = client or chromadb.PersistentClient(path=persist_directory)
+        self.client = client or open_chroma(persist_directory)
         self.collection = collection
 
     def _chunk_text(self, text: str, chunk_size: int = 500, overlap: int = 100) -> List[str]:
