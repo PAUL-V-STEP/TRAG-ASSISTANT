@@ -63,6 +63,9 @@ def _git_sha() -> str:
     return sha
 
 
+PASS_THRESHOLD = 87
+
+
 def _summarize_run(settings, results: list[dict], client, sha: str) -> dict:
     real = [result for result in results if result.get("status") != "skipped"]
     passed = sum(result.get("pass") is True for result in real)
@@ -82,7 +85,7 @@ def _summarize_run(settings, results: list[dict], client, sha: str) -> dict:
     complete = len(real) == 94 and all(result.get("pass") is not None for result in real)
     accepted = (
         complete
-        and passed >= 87
+        and passed >= PASS_THRESHOLD
         and direct_share >= float(settings.QA_TEST_MIN_DIRECT_SHARE)
         and contrast_errors <= int(settings.QA_TEST_MAX_CONTRAST_ERRORS)
         and nomatch_errors <= int(settings.QA_TEST_MAX_NOMATCH_ERRORS)
@@ -104,6 +107,24 @@ def _summarize_run(settings, results: list[dict], client, sha: str) -> dict:
         "results": results,
         "real": real,
     }
+
+
+def _gate_reasons(settings, summaries: list[dict], runs_required: int) -> list[str]:
+    """Условия приёмки, не выполненные хотя бы в одном прогоне."""
+    reasons = []
+    if len(summaries) != runs_required or any(not item["complete"] for item in summaries):
+        reasons.append("прогон неполный")
+    if any(item["passed"] < PASS_THRESHOLD for item in summaries):
+        reasons.append(f"пройдено меньше {PASS_THRESHOLD}")
+    if any(item["direct_share"] < float(settings.QA_TEST_MIN_DIRECT_SHARE) for item in summaries):
+        reasons.append("доля direct ниже предела")
+    if any(item["contrast_errors"] > int(settings.QA_TEST_MAX_CONTRAST_ERRORS) for item in summaries):
+        reasons.append("ошибки contrast")
+    if any(item["nomatch_errors"] > int(settings.QA_TEST_MAX_NOMATCH_ERRORS) for item in summaries):
+        reasons.append("ошибки no_match")
+    if any(not item["dg4_ok"] for item in summaries):
+        reasons.append("dg4 не пройден")
+    return reasons
 
 
 def _stability_rows(runs: list[dict]) -> list[dict]:
@@ -187,6 +208,10 @@ def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
                 }
             )
     accepted = all(item["accepted"] for item in summaries) and len(summaries) == runs_required
+    threshold_ok = len(summaries) == runs_required and all(
+        item["complete"] and item["passed"] >= PASS_THRESHOLD for item in summaries
+    )
+    reasons = _gate_reasons(settings, summaries, runs_required)
     worst = min(summaries, key=lambda item: (item["accepted"], item["passed"], item["direct_share"]))
     stability = _stability_rows(summaries)
     unstable = [row for row in stability if row["unstable"]]
@@ -216,7 +241,10 @@ def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
         [
             "",
             f"**Итог по худшему прогону: {worst['passed']} / {worst['total']}**",
-            f"**Порог 87/94 в каждом прогоне: {'пройден' if accepted else 'не пройден'}**",
+            f"**Порог 87/94 в каждом прогоне: {'пройден' if threshold_ok else 'не пройден'}**",
+            "**Общий итог приёмки: "
+            + ("пройден" if accepted else f"не пройден ({'; '.join(reasons)})")
+            + "**",
             f"Доля direct среди match в худшем прогоне: {worst['direct_share']:.2%}",
             f"Ошибок contrast: {worst['contrast_errors']}; ошибок no_match: {worst['nomatch_errors']}",
             "",

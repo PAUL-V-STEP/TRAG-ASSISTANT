@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Файлы, чей SHA-256 сверяется побайтно: на всех машинах только LF
+assistant_api/data/qa/*.yaml text eol=lf
+assistant_api/prompts/*.txt text eol=lf
