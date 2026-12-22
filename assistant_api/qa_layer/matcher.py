@@ -30,6 +30,7 @@ class QADecision:
     slot_unknown: bool = False
     wide_direct_ok: bool = True
     wide_block_reason: Optional[str] = None
+    slot_soft: Optional[str] = None
 
 
 def stop_rules(text: str, out_of_corpus_units: list[str]) -> Optional[str]:
@@ -117,6 +118,73 @@ def slots_ok(nq: NormalizedQuery, rec: dict) -> tuple[bool, str]:
     return True, "ok"
 
 
+def slot_soft_reason(nq: NormalizedQuery, rec: dict) -> str | None:
+    """Мягкое несовпадение: запись можно показать модели, но прямой ответ запрещён.
+
+    level — в вопросе названы несколько видов обслуживания, вид записи среди них;
+    period — период вопроса отличается от периода записи;
+    condition — условие есть у записи, но в вопросе не названо и не исключено.
+    Два и более несовпадения сразу, другой узел или условие, которого нет в записи, — конфликт.
+    """
+    entities = nq.entities
+    level = rec.get("maintenance_level")
+    level_bad = bool(entities.maintenance_level and level and entities.maintenance_level != level)
+    if level_bad and level not in nq.named_levels:
+        return None
+    if entities.node and rec.get("node") and entities.node != rec.get("node"):
+        return None
+    recorded = rec.get("period")
+    periods = recorded if isinstance(recorded, list) else ([recorded] if recorded else [])
+    period_bad = bool(entities.period and periods and entities.period not in periods)
+    condition = rec.get("condition") or None
+    condition_bad = condition != (entities.condition or None)
+    if condition_bad and (entities.condition or nq.condition_excluded):
+        return None
+    found = [
+        name
+        for name, bad in (("level", level_bad), ("period", period_bad), ("condition", condition_bad))
+        if bad
+    ]
+    return found[0] if len(found) == 1 else None
+
+
+def _promote_soft(nq: NormalizedQuery, pool: list[dict], soft: list[dict], settings, limit: float) -> list[dict]:
+    """Ставит мягкие записи первыми, если точных записей ближе QA_HYBRID_MAX_DISTANCE нет.
+
+    Мягкая запись должна быть ближе любой точной не менее чем на QA_MIN_MARGIN.
+    Иначе пул не меняется, поэтому решения с d1 <= QA_HYBRID_MAX_DISTANCE остаются прежними.
+    """
+    if pool and pool[0]["d_eff"] <= settings.QA_HYBRID_MAX_DISTANCE:
+        return pool
+    nearest = min((c["d_eff"] for c in pool), default=math.inf)
+    eligible = [
+        c
+        for c in soft
+        if c["d_eff"] <= limit
+        and nearest - c["d_eff"] >= settings.QA_MIN_MARGIN
+        and nq.intent in {"other", c["record"].get("intent")}
+    ]
+    if not eligible:
+        return pool
+    _score(nq, eligible, settings)
+    return eligible + pool
+
+
+def _score(nq: NormalizedQuery, pool: list[dict], settings) -> None:
+    lexical = [_lexical_score(nq, c["record"]) for c in pool]
+    emb_norm = _minmax([1.0 - c["d_eff"] for c in pool])
+    lex_norm = _minmax(lexical)
+    lexical_weight = getattr(settings, "QA_LEXICAL_WEIGHT", 0.3)
+    embedding_weight = 1.0 - lexical_weight
+    for i, candidate in enumerate(pool):
+        candidate["emb_score"] = 1.0 - candidate["d_eff"]
+        candidate["lex_score"] = lexical[i]
+        candidate["emb_norm"] = emb_norm[i]
+        candidate["lex_norm"] = lex_norm[i]
+        candidate["combined_score"] = embedding_weight * emb_norm[i] + lexical_weight * lex_norm[i]
+    pool.sort(key=lambda c: (-c["combined_score"], c["d_eff"], c["record"]["id"]))
+
+
 def _prefer_intent(nq: NormalizedQuery, pool: list[dict], settings) -> None:
     """При почти равном расстоянии победителем становится запись с типом ответа вопроса.
 
@@ -190,36 +258,51 @@ def decide(
             existing["d_eff"] = 0.0
 
     # 1.4: конфликтующие slots удаляются до rerank.
-    pool = [c for c in pool if slots_ok(nq, c["record"])[0]]
+    # Мягкие несовпадения откладываются: они участвуют только после точных записей (1.4.20).
+    direct_mode = getattr(settings, "QA_DIRECT_MODE", "confirmed")
+    band_max = float(getattr(settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25))
+    confirm_limit = max(
+        float(getattr(settings, "QA_DIRECT_CONFIRM_MAX_DISTANCE", settings.QA_HYBRID_MAX_DISTANCE)),
+        band_max,
+    )
+    standalone_ok = getattr(nq, "rewrite_source", "raw") != "fallback" and not nq.needs_clarification
+    verification_override = ignore_verified or not settings.QA_REQUIRE_VERIFIED
+    exact, soft = [], []
+    for c in pool:
+        if slots_ok(nq, c["record"])[0]:
+            exact.append(c)
+            continue
+        soft_reason = slot_soft_reason(nq, c["record"])
+        usable = verification_override or (c["record"].get("_verified_state") or "draft") == "verified"
+        if soft_reason and usable and direct_mode == "confirmed" and standalone_ok:
+            c["slot_soft"] = soft_reason
+            soft.append(c)
+    pool = exact
+
+    # 1.5: lexical/embedding rerank.
+    if pool:
+        _score(nq, pool, settings)
+        _prefer_intent(nq, pool, settings)
+    pool = _promote_soft(nq, pool, soft, settings, confirm_limit)
     if not pool:
         return QADecision(decision="none", reason="no_candidates")
 
-    # 1.5: lexical/embedding rerank.
-    emb_norm = _minmax([1.0 - c["d_eff"] for c in pool])
-    lex_norm = _minmax([_lexical_score(nq, c["record"]) for c in pool])
-    lexical_weight = getattr(settings, "QA_LEXICAL_WEIGHT", 0.3)
-    embedding_weight = 1.0 - lexical_weight
-    for i, candidate in enumerate(pool):
-        candidate["emb_score"] = 1.0 - candidate["d_eff"]
-        candidate["lex_score"] = _lexical_score(nq, candidate["record"])
-        candidate["emb_norm"] = emb_norm[i]
-        candidate["lex_norm"] = lex_norm[i]
-        candidate["combined_score"] = embedding_weight * emb_norm[i] + lexical_weight * lex_norm[i]
-    pool.sort(key=lambda c: (-c["combined_score"], c["d_eff"], c["record"]["id"]))
-    _prefer_intent(nq, pool, settings)
-
     # 1.6: победитель и margin по d_eff между answer groups.
+    # У мягкого победителя запас проверен по точным записям; прямой ответ ему всё равно запрещён.
     best = pool[0]
+    slot_soft = best.get("slot_soft")
     best_group = best["record"].get("answer_group") or best["record"]["id"]
     other_distances = [
-        c["d_eff"] for c in pool if (c["record"].get("answer_group") or c["record"]["id"]) != best_group
+        c["d_eff"]
+        for c in pool
+        if (c["record"].get("answer_group") or c["record"]["id"]) != best_group
+        and not (slot_soft and c.get("slot_soft"))
     ]
     margin = min(other_distances) - best["d_eff"] if other_distances else math.inf
     rec = best["record"]
     d1 = best["d_eff"]
 
     review_state = rec.get("_verified_state") or "draft"
-    verification_override = ignore_verified or not settings.QA_REQUIRE_VERIFIED
     verified = (review_state == "verified") or verification_override
     intent_ok = rec.get("intent") == nq.intent
     nums_block_direct = False
@@ -231,12 +314,6 @@ def decide(
     # 1.7: режим distance сохраняет пороги 1.4.8; confirmed и off обрабатываются ниже.
     decision = "none"
     reason = "above_hybrid"
-    direct_mode = getattr(settings, "QA_DIRECT_MODE", "confirmed")
-    band_max = float(getattr(settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25))
-    confirm_limit = max(
-        float(getattr(settings, "QA_DIRECT_CONFIRM_MAX_DISTANCE", settings.QA_HYBRID_MAX_DISTANCE)),
-        band_max,
-    )
     direct_band = None
     if d1 <= settings.QA_DIRECT_MAX_DISTANCE:
         direct_band = "core"
@@ -247,7 +324,6 @@ def decide(
     rules_intent = nq.intent
     intent_allows_confirm = rules_intent == rec.get("intent") or rules_intent == "other"
     slot_extra, slot_unknown = _slot_extra(nq, rec)
-    standalone_ok = getattr(nq, "rewrite_source", "raw") != "fallback" and not nq.needs_clarification
     wide = direct_band == "wide" and band_max > settings.QA_HYBRID_MAX_DISTANCE
     confirm_ready = (
         direct_mode == "confirmed"
@@ -257,6 +333,7 @@ def decide(
         and standalone_ok
         and (
             wide
+            or slot_soft
             or (intent_allows_confirm and not nums_block_direct and not slot_extra)
         )
     )
@@ -268,6 +345,9 @@ def decide(
         wide_block_reason = "query_number"
     elif wide and slot_extra:
         wide_block_reason = "slot_extra"
+    if slot_soft:
+        wide_direct_ok = False
+        wide_block_reason = "slot_soft"
     distance_direct = (
         d1 <= settings.QA_DIRECT_MAX_DISTANCE
         and margin >= settings.QA_MIN_MARGIN
@@ -336,7 +416,8 @@ def decide(
                 "rank_vector": vector_ranks[rid],
                 "rank": rank,
                 "match_kind": match_kind,
-                "slots_ok": True,
+                "slots_ok": not candidate.get("slot_soft"),
+                "slot_soft": candidate.get("slot_soft"),
                 "group": candidate["record"].get("answer_group") or rid,
                 "overlap": _overlap(nq.standalone or nq.raw, candidate["record"]),
                 "decision_reason": reason if rid == rec["id"] else None,
@@ -352,12 +433,13 @@ def decide(
         reason=reason,
         candidates=candidates[:top_k],
         verified_state=review_state,
-        needs_confirm=confirm_ready and decision != "direct",
+        needs_confirm=bool(confirm_ready) and decision != "direct",
         direct_band=direct_band if (confirm_ready or decision == "direct" or reason == "direct_off") else None,
         qa_direct_basis="distance" if decision == "direct" and direct_mode == "distance" else None,
         slot_unknown=bool(slot_unknown and (confirm_ready or decision == "direct")),
         wide_direct_ok=wide_direct_ok,
         wide_block_reason=wide_block_reason,
+        slot_soft=slot_soft,
     )
 
 

@@ -413,4 +413,7 @@ def canonicalize(
         "canonical": canonical,
         "cache_key": cache_key,
         "neg_flag": neg_flag,
+        # Все названные виды обслуживания: в entities остаётся только первый.
+        "named_levels": sorted({t.canonical for t in found if t.type == "level" and t.canonical in LEVELS}),
+        "condition_excluded": bool(excluded_condition),
     }

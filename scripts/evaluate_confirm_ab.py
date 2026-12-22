@@ -245,6 +245,7 @@ def main(argv: list[str] | None = None) -> int:
                     "qa_id": decision.qa_id,
                     "d1": decision.d1,
                     "reason": reason,
+                    "slot_soft": decision.slot_soft,
                     "confirm_called": confirm_called,
                     "confirm_qa_id": decision.confirm_qa_id,
                     "confirm_scope": decision.confirm_scope,

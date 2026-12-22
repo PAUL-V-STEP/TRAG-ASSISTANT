@@ -175,6 +175,7 @@ class QARuntime:
             "d1": dec.d1,
             "margin": dec.margin,
             "reason": dec.reason,
+            "slot_soft": dec.slot_soft,
             "verified_state": dec.verified_state,
             "step_id": 7,
             "kb_version": self.kb_version,

@@ -191,6 +191,8 @@ def normalize_query(
         nq.entities = can["entities"]
         nq.canonical = can["canonical"]
         nq.cache_key = can["cache_key"]
+        nq.named_levels = can["named_levels"]
+        nq.condition_excluded = can["condition_excluded"]
         if tracer:
             tracer.add(6, "canonicalize", f"intent={nq.intent} canonical «{nq.canonical}»")
     else:
@@ -199,6 +201,8 @@ def normalize_query(
         nq.cache_key = can["cache_key"]
         nq.intent = can["intent"]
         nq.entities = can["entities"]
+        nq.named_levels = can["named_levels"]
+        nq.condition_excluded = can["condition_excluded"]
 
     if nq.topic_switch_source != "llm":
         if hist and (not gate or nq.rewrite_source == "fallback" or not settings.CONTEXTUALIZATION_ENABLED):

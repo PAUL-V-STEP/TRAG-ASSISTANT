@@ -7,9 +7,14 @@ import json
 import pytest
 
 from assistant_api.cache import QA_HYBRID_VERSION
+from assistant_api.normalization.history import DialogMemory
+from assistant_api.normalization.pipeline import normalize_query
+from assistant_api.normalization.schema import Entities
 from assistant_api.qa_layer.confirm import apply_confirm
-from assistant_api.qa_layer.matcher import decide
-from assistant_api.settings import PROJECT_ROOT
+from assistant_api.qa_layer.loader import load_qa_base
+from assistant_api.qa_layer.matcher import decide, slot_soft_reason, slots_ok
+from assistant_api.qa_layer.overlap import blocks_direct
+from assistant_api.settings import PROJECT_ROOT, load_settings
 from tests.qa_layer.test_stage3_1412 import nq, record, settings
 
 
@@ -85,3 +90,99 @@ def test_224_unavailable_model_keeps_previous_behaviour():
     decision = decide(query, records, {"qa001": 0.2, "qa002": 0.6}, settings())
     result = apply_confirm(decision, None, {r["id"]: r for r in records}, query)
     assert (result.decision, result.qa_id, result.reason) == ("hybrid", "qa001", "confirm_unavailable")
+
+
+WIDE = {"QA_CONFIRM_BAND_MAX_DISTANCE": 0.40}
+QUESTIONS = {
+    "d008": ("Какая полная норма времени указана для СО с разбивкой на собственные работы и работы ТО-1?", "qa008", "level"),
+    "d013": ("Сколько минимум должен работать насос без нагрузки, чтобы прогреть гидрожидкость?", "qa013", "condition"),
+    "d015": ("Какая рекомендованная частота мойки фургона и в каком случае её проводят каждый день?", "qa015", "period"),
+}
+
+
+def _real(text):
+    cfg = load_settings(cli_overrides={"QA_CONFIRM_BAND_MAX_DISTANCE": "0.40"})
+    base = {r["id"]: dict(r, _verified_state="verified") for r in load_qa_base(cfg.resolve_path("QA_BASE_FILE"))["records"]}
+    return normalize_query(text, DialogMemory(cfg), settings=cfg), base, cfg
+
+
+@pytest.mark.parametrize("case", sorted(QUESTIONS))
+def test_225_soft_record_reaches_model_and_never_becomes_direct(case):
+    text, rid, soft = QUESTIONS[case]
+    query, base, cfg = _real(text)
+    assert not slots_ok(query, base[rid])[0]
+    assert slot_soft_reason(query, base[rid]) == soft
+    for distance in (0.10, 0.20, 0.30):
+        for scope, reason in (("exact", "slot_soft"), ("narrower", "confirm_scope")):
+            decision = decide(query, list(base.values()), {rid: distance, "qa035": 0.45}, cfg)
+            assert decision.needs_confirm and decision.slot_soft == soft
+            assert decision.candidates[0]["qa_id"] == rid
+            assert decision.candidates[0]["slots_ok"] is False
+            result = apply_confirm(
+                decision, {"qa_id": rid, "scope": scope, "intent": base[rid]["intent"]}, base, query, band_max=0.40
+            )
+            assert (result.decision, result.qa_id) == ("hybrid", rid)
+            assert result.reason in ({reason, "confirm_intent"})
+
+
+@pytest.mark.parametrize("reply", [None, {"qa_id": "none", "scope": "other", "intent": "other"}])
+@pytest.mark.parametrize("distance", [0.10, 0.30])
+def test_225_soft_record_without_confirmation_is_not_used(reply, distance):
+    query, base, cfg = _real(QUESTIONS["d013"][0])
+    decision = decide(query, list(base.values()), {"qa013": distance}, cfg)
+    assert apply_confirm(decision, reply, base, query, band_max=0.40).decision == "none"
+
+
+@pytest.mark.parametrize(
+    "text, rid",
+    [
+        ("Сколько длится ЕО без зимней поправки?", "qa006"),  # условие исключено
+        ("Сколько длится ЕО зимой?", "qa005"),  # условия нет в записи
+        ("Какова трудоемкость ТО-1?", "qa008"),  # назван один вид обслуживания
+        ("Как часто мыть фургон каждый день?", "qa032"),  # другой узел
+    ],
+)
+def test_225_hard_conflicts_stay_hard(text, rid):
+    query, base, _cfg = _real(text)
+    assert not slots_ok(query, base[rid])[0]
+    assert slot_soft_reason(query, base[rid]) is None
+
+
+def test_225_two_mismatches_are_a_conflict():
+    query = nq(entities=Entities(period="1/день"))
+    assert slot_soft_reason(query, record(period="2/год", condition="зима")) is None
+
+
+@pytest.mark.parametrize(
+    "d_clean, d_soft",
+    [(0.05, 0.0), (0.25, 0.01), (0.30, 0.29), (0.30, 0.41)],
+)
+def test_225_soft_record_does_not_displace_exact_one(d_clean, d_soft):
+    clean = record("qa005")
+    winter = record("qa006", condition="зима")
+    with_soft = decide(nq(), [clean, winter], {"qa005": d_clean, "qa006": d_soft}, settings(**WIDE))
+    without = decide(nq(), [clean], {"qa005": d_clean}, settings(**WIDE))
+    assert with_soft == without
+
+
+@pytest.mark.parametrize("overrides", [{"QA_DIRECT_MODE": "distance"}, {"QA_DIRECT_MODE": "off"}])
+def test_225_soft_records_need_confirmed_mode(overrides):
+    decision = decide(nq(), [record(condition="зима")], {"qa001": 0.05}, settings(**WIDE, **overrides))
+    assert (decision.decision, decision.reason) == ("none", "no_candidates")
+
+
+@pytest.mark.parametrize("query", [nq(rewrite_source="fallback"), nq(intent="procedure")])
+def test_225_soft_record_needs_reliable_question_and_same_intent(query):
+    decision = decide(query, [record(condition="зима")], {"qa001": 0.05}, settings(**WIDE))
+    assert decision.decision == "none"
+
+
+def test_225_unverified_record_is_not_soft():
+    decision = decide(nq(), [record(condition="зима", _verified_state="draft")], {"qa001": 0.05}, settings(**WIDE))
+    assert decision.reason == "no_candidates"
+
+
+def test_225_overlap_rules_do_not_use_soft_mismatch():
+    cfg = load_settings()
+    base = {r["id"]: r for r in load_qa_base(cfg.resolve_path("QA_BASE_FILE"))["records"]}
+    assert blocks_direct(QUESTIONS["d013"][0], base["qa013"], cfg)

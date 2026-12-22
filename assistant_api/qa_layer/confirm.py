@@ -85,12 +85,14 @@ def apply_confirm(
     decision.confirm_scope = None if reply is None else reply.get("scope")
     decision.confirm_intent = None if reply is None else reply.get("intent")
     wide = decision.direct_band == "wide"
+    # Без подтверждения моделью мягкая запись не используется, как и запись широкой полосы.
+    strict = wide or bool(getattr(decision, "slot_soft", None))
     limit = band_max if band_max is not None else hybrid_max
     if reply is None:
-        decision.decision = "none" if wide else "hybrid"
+        decision.decision = "none" if strict else "hybrid"
         decision.reason = "confirm_unavailable"
         decision.qa_direct_basis = None
-        if wide:
+        if strict:
             decision.qa_id = None
             decision.record = None
         return decision
@@ -113,9 +115,9 @@ def apply_confirm(
 
     chosen = records_by_id.get(chosen_id)
     if chosen is None:
-        decision.decision = "none" if wide else "hybrid"
+        decision.decision = "none" if strict else "hybrid"
         decision.reason = "confirm_unavailable"
-        if wide:
+        if strict:
             decision.qa_id = None
             decision.record = None
         return decision
@@ -129,7 +131,7 @@ def apply_confirm(
             decision.reason = "confirmed_wide" if wide else "confirmed"
             decision.qa_direct_basis = "confirmed_wide" if wide else "confirmed"
             return decision
-        if wide and scope == "exact" and not direct_allowed:
+        if scope == "exact" and not direct_allowed:
             decision.decision = "hybrid"
             decision.qa_id = winner_id
             decision.record = winner
@@ -159,7 +161,7 @@ def apply_confirm(
             decision.record = chosen
             decision.reason = "confirm_switch"
             return decision
-        if wide:
+        if strict:
             decision.decision = "none"
             decision.qa_id = None
             decision.record = None
@@ -171,7 +173,7 @@ def apply_confirm(
         decision.reason = "confirm_other"
         return decision
 
-    if wide:
+    if strict:
         decision.decision = "none"
         decision.qa_id = None
         decision.record = None

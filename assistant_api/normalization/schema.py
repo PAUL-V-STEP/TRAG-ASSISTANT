@@ -70,6 +70,8 @@ class NormalizedQuery(BaseModel):
     standalone: str
     canonical: str = ""
     cache_key: str = ""
+    named_levels: list[str] = Field(default_factory=list)
+    condition_excluded: bool = False
     intent: Intent = "other"
     intent_source: Literal["rules", "llm", "default"] = "default"
     entities: Entities = Field(default_factory=Entities)
