@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from assistant_api.normalization.text_clean import numbers_in, tokenize
+from assistant_api.normalization.text_clean import content_numbers, tokenize
 from assistant_api.settings import get_settings
 
 NEG = {"не", "нельзя", "без", "кроме", "только"}
@@ -18,8 +18,8 @@ def validate_rewrite(
     settings=None,
 ) -> tuple[bool, str | None]:
     settings = settings or get_settings()
-    orig_nums = numbers_in(original)
-    stand_nums = numbers_in(standalone)
+    orig_nums = content_numbers(original)
+    stand_nums = content_numbers(standalone)
     for n in orig_nums:
         if n not in stand_nums:
             return False, "missing_number"
@@ -29,7 +29,7 @@ def validate_rewrite(
         if not (stand_toks & NEG) and not any(t.startswith("запрещ") for t in stand_toks):
             return False, "missing_negation"
     answers = " ".join(assistant_answers or [])
-    ans_nums = set(numbers_in(answers))
+    ans_nums = set(content_numbers(answers))
     for n in stand_nums:
         if n not in orig_nums and n in ans_nums:
             return False, "answer_leak_number"

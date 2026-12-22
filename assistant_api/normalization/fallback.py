@@ -6,10 +6,12 @@ import re
 
 from assistant_api.normalization.canonicalizer import canonicalize
 from assistant_api.normalization.history_gate import needs_history
+from assistant_api.normalization.intent_rules import detect_intent
 from assistant_api.normalization.schema import Entities
 
 
 _LEVEL_RE = re.compile(r"(?<![\w-])(ЕО|ТО-1|СО)(?![\w-])")
+_ORDER_RE = re.compile(r"\bпоряд(?:ок|к)|\bпоследовательност", re.I)
 _DURATION_RE = re.compile(r"сколько\s+(?:времени|минут|часов)|как\s+долго|не\s+меньше\s+скольки", re.I)
 
 
@@ -69,6 +71,9 @@ def fallback_contextualize(question: str, history: list[dict], state, settings=N
     settings = settings or None
     current = canonicalize(question, settings=settings)["entities"]
     historical = _history_entities(history, state, settings)
+    if not current.parameter and detect_intent(question)[0] == "procedure":
+        # Вопрос о порядке работ не наследует параметр прошлого вопроса.
+        historical.parameter = None
     ent = _combined_entities(current, historical)
     historical_text = " ".join(t.get("content", "") for t in history)
     if not ent.condition and re.search(r"отрицательн\w*\s+температур|мороз|зим", historical_text, re.I):
@@ -126,7 +131,7 @@ def fallback_contextualize(question: str, history: list[dict], state, settings=N
         return {"standalone": text, "needs_clarification": False, "clarification_question": None}
 
     if operation:
-        if "порядок" in question.lower():
+        if _ORDER_RE.search(question):
             text = f"В каком порядке выполняется {operation}?"
         else:
             text = f"Как выполняется {operation}?"

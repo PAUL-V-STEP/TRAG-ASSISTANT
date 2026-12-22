@@ -6,10 +6,11 @@ import re
 
 from assistant_api.normalization.canonicalizer import canonicalize
 from assistant_api.normalization.intent_rules import detect_intent
-from assistant_api.normalization.text_clean import clean_text, numbers_in, tokenize
+from assistant_api.normalization.text_clean import clean_text, content_numbers, tokenize
 
 TOPIC_GUARD_VERSION = "2"
 _LEVEL_RE = re.compile(r"(?<![\w-])(ЕО|ТО-1|ТО-2|СО)(?![\w-])")
+_LEVEL_NO_RE = re.compile(r"(?:техобслуживани|техническо\w*\s+обслуживани)\w*\s*(?:№|No)\s*([12])(?![\w.,]*\d)", re.I)
 _NEGATION = {"не", "нельзя", "без", "кроме", "только"}
 _SLOT_FIELDS = ("node", "operation", "part", "parameter", "condition", "period")
 
@@ -18,6 +19,7 @@ def extract_slots(text: str, settings=None) -> dict:
     text = clean_text(text or "")
     entities = canonicalize(text, settings=settings)["entities"]
     levels = set(_LEVEL_RE.findall(text))
+    levels.update(f"ТО-{number}" for number in _LEVEL_NO_RE.findall(text))
     if entities.maintenance_level:
         levels.add(entities.maintenance_level)
     tokens = set(tokenize(text or ""))
@@ -29,7 +31,7 @@ def extract_slots(text: str, settings=None) -> dict:
         "parameter": entities.parameter,
         "condition": entities.condition,
         "period": entities.period,
-        "numbers": sorted(set(numbers_in(_LEVEL_RE.sub(" ", text)))),
+        "numbers": sorted(set(content_numbers(text))),
         "negation": bool(tokens & _NEGATION),
         "enumeration": text.count(",") + text.count(";"),
     }

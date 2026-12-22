@@ -65,3 +65,17 @@ def tokenize(text: str) -> list[str]:
 
 def numbers_in(text: str) -> list[str]:
     return re.findall(r"\d+(?:[.,]\d+)?", text or "")
+
+
+# Цифры в обозначениях изделия и вида обслуживания не являются числами вопроса.
+_DESIGNATION_RE = re.compile(
+    r"(?<!\w)АЛ[\s-]*3\s*У[\s-]*М\s*6(?!\w)"
+    r"|(?<!\w)ТО\s*-\s*[12](?!\w)"
+    r"|(?<!\w)(?:техобслуживани|техническо\w*\s+обслуживани)\w*\s*(?:№|No)\s*[12](?![\w.,]*\d)",
+    re.IGNORECASE,
+)
+
+
+def content_numbers(text: str) -> list[str]:
+    """Числа текста без цифр из «АЛ 3У-М6», «ТО-1» и «техобслуживание № 1»."""
+    return numbers_in(_DESIGNATION_RE.sub(" ", text or ""))
