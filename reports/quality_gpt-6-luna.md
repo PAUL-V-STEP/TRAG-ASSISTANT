@@ -1,9 +1,9 @@
 # Q-A качество TRAG — gpt-6-luna
 
-Дата UTC: 2026-12-22T19:03:17.830086+00:00
+Дата UTC: 2026-12-22T19:36:39.488080+00:00
 Модель: `openai/gpt-6-luna`, reasoning_effort=`none`
 index_version: `a7a044118a60`
-SHA: `66c2dd5f2e97c88dc2bb42d165b43495fa59565a+worktree`
+SHA: `670b7f0ba647dfc8ffa50fb11bf1bd6689609c63+worktree`
 memory_isolation=per_item
 cache=off
 QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
@@ -12,17 +12,17 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 
 | Прогон | Пройдено | Доля direct | contrast | no_match | run_id | SHA | Итог |
 |---|---:|---:|---:|---:|---|---|---|
-| 1 | 94/94 | 98.00% | 0 | 0 | `2c2ed2ce-0d16-4cd9-aebc-fd3cbe8ba6ac` | `66c2dd5f2e97c88dc2bb42d165b43495fa59565a+worktree` | пройден |
-| 2 | 93/94 | 98.00% | 0 | 1 | `7ac33e0c-591d-4357-8a16-959e15dfc871` | `66c2dd5f2e97c88dc2bb42d165b43495fa59565a+worktree` | не пройден |
-| 3 | 94/94 | 98.00% | 0 | 0 | `819258dc-4f1c-402f-a6a0-76a3b8e4c1ba` | `66c2dd5f2e97c88dc2bb42d165b43495fa59565a+worktree` | пройден |
+| 1 | 94/94 | 98.00% | 0 | 0 | `606bd34d-9a47-4c69-9a59-04b773672d18` | `670b7f0ba647dfc8ffa50fb11bf1bd6689609c63+worktree` | пройден |
+| 2 | 94/94 | 98.00% | 0 | 0 | `c8dc2af0-86be-4431-a13f-a6cf72394497` | `670b7f0ba647dfc8ffa50fb11bf1bd6689609c63+worktree` | пройден |
+| 3 | 94/94 | 96.00% | 0 | 0 | `ec09b7da-3a68-465a-b2d8-a7b2cab1eeb1` | `670b7f0ba647dfc8ffa50fb11bf1bd6689609c63+worktree` | пройден |
 
-**Итог по худшему прогону: 93 / 94**
+**Итог по худшему прогону: 94 / 94**
 **Порог 87/94 в каждом прогоне: пройден**
-**Общий итог приёмки: не пройден (ошибки no_match)**
-Доля direct среди match в худшем прогоне: 98.00%
-Ошибок contrast: 0; ошибок no_match: 1
+**Общий итог приёмки: пройден**
+Доля direct среди match в худшем прогоне: 96.00%
+Ошибок contrast: 0; ошибок no_match: 0
 
-Неустойчивых тестов: 2
+Неустойчивых тестов: 1
 
 ## Устойчивость
 
@@ -31,7 +31,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 | `t001` |  | direct/qa001/confirmed/pass/confirm=qa001:exact | direct/qa001/confirmed/pass/confirm=qa001:exact | direct/qa001/confirmed/pass/confirm=qa001:exact |
 | `t002` |  | direct/qa002/confirmed/pass/confirm=qa002:exact | direct/qa002/confirmed/pass/confirm=qa002:exact | direct/qa002/confirmed/pass/confirm=qa002:exact |
 | `t003` |  | direct/qa003/confirmed/pass/confirm=qa003:exact | direct/qa003/confirmed/pass/confirm=qa003:exact | direct/qa003/confirmed/pass/confirm=qa003:exact |
-| `t004` |  | direct/qa004/confirmed/pass/confirm=qa004:exact | direct/qa004/confirmed/pass/confirm=qa004:exact | direct/qa004/confirmed/pass/confirm=qa004:exact |
+| `t004` | unstable | direct/qa004/confirmed/pass/confirm=qa004:exact | direct/qa004/confirmed/pass/confirm=qa004:exact | hybrid/qa004/confirm_other/pass/confirm=qa025:broader |
 | `t005` |  | direct/qa005/confirmed/pass/confirm=qa005:exact | direct/qa005/confirmed/pass/confirm=qa005:exact | direct/qa005/confirmed/pass/confirm=qa005:exact |
 | `t006` |  | direct/qa006/confirmed/pass/confirm=qa006:exact | direct/qa006/confirmed/pass/confirm=qa006:exact | direct/qa006/confirmed/pass/confirm=qa006:exact |
 | `t007` |  | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact |
@@ -106,7 +106,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 | `c13b` |  | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact |
 | `n01` |  | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other |
 | `n02` |  | none/None/unit_out_of_corpus/pass/confirm=-:- | none/None/unit_out_of_corpus/pass/confirm=-:- | none/None/unit_out_of_corpus/pass/confirm=-:- |
-| `n03` | unstable | none/None/confirm_reject/pass/confirm=none:other | hybrid/qa026/confirm_scope/fail/confirm=qa026:narrower | none/None/confirm_reject/pass/confirm=none:other |
+| `n03` |  | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other |
 | `n04` |  | none/None/level_out_of_corpus/pass/confirm=-:- | none/None/level_out_of_corpus/pass/confirm=-:- | none/None/level_out_of_corpus/pass/confirm=-:- |
 | `n05` |  | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- |
 | `n06` |  | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- |
@@ -117,7 +117,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 | `n11` |  | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- |
 | `n12` |  | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other |
 | `dg1` |  | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact |
-| `dg2` | unstable | hybrid/qa040/confirm_switch/pass/confirm=qa040:exact | direct/qa040/confirmed/pass/confirm=qa040:exact | hybrid/qa040/confirm_switch/pass/confirm=qa040:exact |
+| `dg2` |  | hybrid/qa040/confirm_switch/pass/confirm=qa040:exact | hybrid/qa040/confirm_switch/pass/confirm=qa040:exact | hybrid/qa040/confirm_switch/pass/confirm=qa040:exact |
 | `dg3` |  | direct/qa019/confirmed/pass/confirm=qa019:exact | direct/qa019/confirmed/pass/confirm=qa019:exact | direct/qa019/confirmed/pass/confirm=qa019:exact |
 | `dg4` |  | none/None/None/pass/confirm=-:- | none/None/None/pass/confirm=-:- | none/None/None/pass/confirm=-:- |
 | `dg5` |  | hybrid/qa013/within_hybrid/pass/confirm=-:- | hybrid/qa013/within_hybrid/pass/confirm=-:- | hybrid/qa013/within_hybrid/pass/confirm=-:- |
@@ -125,7 +125,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 
 ## Непройденные тесты худшего прогона
 
-- `n03`: decision=hybrid, got=qa026, reason=confirm_scope
+Нет.
 
 Порог 87/94 — учебный критерий приёмки. Итог считается по худшему из трёх прогонов.
 Стоимость unknown не считается фактическим нулём; для неё отдельно показан ledger-резерв.

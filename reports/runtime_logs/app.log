@@ -16043,3 +16043,1071 @@ verified | 50 | qa001, qa002, qa003, qa004, qa005, qa006, qa007, qa008, qa009, q
 2026-12-22 19:03:16,545 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=239.978 cost_source=actual cost_rub=0.0002 error=None
 2026-12-22 19:03:17,734 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
 2026-12-22 19:03:17,738 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1115.970 cost_source=actual cost_rub=0.0178 error=None
+2026-12-22 19:28:17,686 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:17,686 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=1885.287 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:18,954 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:18,963 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1003.811 cost_source=actual cost_rub=0.0329 error=None
+2026-12-22 19:28:19,388 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:19,395 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=209.866 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:20,397 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:20,397 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=937.612 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:28:20,830 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:20,830 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=222.974 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:22,021 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:22,021 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1128.638 cost_source=actual cost_rub=0.032 error=None
+2026-12-22 19:28:22,578 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:22,578 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=368.335 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:23,634 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:23,638 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=983.880 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:28:24,145 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:24,145 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=290.301 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:25,194 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:25,194 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=977.916 cost_source=actual cost_rub=0.0317 error=None
+2026-12-22 19:28:25,693 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:25,693 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=270.449 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:26,710 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:26,710 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=928.098 cost_source=actual cost_rub=0.0229 error=None
+2026-12-22 19:28:27,214 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:27,215 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=206.512 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:28,095 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:28,114 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=849.995 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:28:28,594 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:28,610 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=277.330 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:29,824 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:29,825 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1166.727 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:28:30,200 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:30,205 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=211.135 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:31,275 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:31,275 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=995.105 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:28:31,709 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:31,709 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=238.908 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:32,572 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:32,572 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=784.952 cost_source=actual cost_rub=0.0332 error=None
+2026-12-22 19:28:32,999 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:33,001 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=213.969 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:34,007 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:34,007 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=960.434 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:28:34,435 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:34,438 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=218.916 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:35,506 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:35,506 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1030.146 cost_source=actual cost_rub=0.0209 error=None
+2026-12-22 19:28:36,066 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:36,070 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=353.720 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:28:37,232 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:37,232 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1092.782 cost_source=actual cost_rub=0.0235 error=None
+2026-12-22 19:28:37,697 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:37,700 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=209.357 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:38,625 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:38,625 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=829.519 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:28:39,090 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:39,093 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=257.700 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:40,328 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:40,330 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1132.205 cost_source=actual cost_rub=0.0303 error=None
+2026-12-22 19:28:41,424 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:41,434 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=256.352 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:42,474 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:42,474 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=945.752 cost_source=actual cost_rub=0.0295 error=None
+2026-12-22 19:28:42,844 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:42,851 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=207.138 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:43,969 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:43,969 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1075.652 cost_source=actual cost_rub=0.029 error=None
+2026-12-22 19:28:44,430 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:44,430 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=227.618 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:28:45,539 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:45,540 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1065.059 cost_source=actual cost_rub=0.0285 error=None
+2026-12-22 19:28:45,917 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:45,917 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=207.176 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:46,951 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:46,951 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=998.227 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:28:47,715 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:47,718 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=196.708 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:48,923 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:48,923 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1090.521 cost_source=actual cost_rub=0.0303 error=None
+2026-12-22 19:28:49,369 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:49,374 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=214.076 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:50,457 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:50,458 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1012.715 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:28:50,843 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:50,849 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=199.489 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:28:51,849 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:51,849 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=970.905 cost_source=actual cost_rub=0.0299 error=None
+2026-12-22 19:28:52,475 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:52,477 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=205.965 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:53,517 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:53,517 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=968.709 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:28:53,941 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:53,949 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=246.321 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:55,733 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:55,734 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1698.453 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:28:56,164 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:56,164 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=269.468 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:28:57,765 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:57,765 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1528.000 cost_source=actual cost_rub=0.033 error=None
+2026-12-22 19:28:58,294 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:58,296 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=317.053 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:28:59,525 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:28:59,525 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1159.599 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:28:59,912 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:28:59,931 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=203.693 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:01,034 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:01,038 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=991.955 cost_source=actual cost_rub=0.0307 error=None
+2026-12-22 19:29:01,486 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:01,488 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=206.104 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:02,503 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:02,509 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=953.074 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:29:02,971 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:02,971 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=249.396 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:04,288 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:04,289 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1228.776 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:29:04,705 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:04,708 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=227.502 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:06,243 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:06,243 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1483.219 cost_source=actual cost_rub=0.0329 error=None
+2026-12-22 19:29:06,642 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:06,642 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=206.656 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:09,485 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:09,488 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=2782.335 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:29:09,926 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:09,926 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=227.139 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:29:11,168 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:11,169 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1169.564 cost_source=actual cost_rub=0.0274 error=None
+2026-12-22 19:29:11,705 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:11,720 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=306.331 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:29:12,640 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:12,640 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=857.391 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:29:13,055 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:13,055 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=205.145 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:14,206 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:14,223 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1059.501 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:29:14,945 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:14,950 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=484.333 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:15,821 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:15,821 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=797.531 cost_source=actual cost_rub=0.0313 error=None
+2026-12-22 19:29:16,305 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:16,320 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=292.580 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:17,249 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:17,255 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=894.535 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:29:17,820 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:17,823 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=353.768 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:18,741 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:18,741 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=880.679 cost_source=actual cost_rub=0.0314 error=None
+2026-12-22 19:29:19,189 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:19,189 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=214.227 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:20,287 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:20,287 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1023.454 cost_source=actual cost_rub=0.0283 error=None
+2026-12-22 19:29:20,811 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:20,811 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=284.613 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:23,093 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:23,098 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=2223.474 cost_source=actual cost_rub=0.0322 error=None
+2026-12-22 19:29:23,603 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:23,603 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=260.548 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:24,574 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:24,578 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=917.081 cost_source=actual cost_rub=0.0309 error=None
+2026-12-22 19:29:25,011 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:25,016 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=217.296 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:25,896 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:25,901 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=804.725 cost_source=actual cost_rub=0.0326 error=None
+2026-12-22 19:29:26,334 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:26,347 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=215.642 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:27,217 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:27,217 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=844.237 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:29:27,700 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:27,719 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=225.186 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:28,715 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:28,715 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=921.233 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:29:29,175 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:29,179 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=255.141 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:30,431 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:30,439 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1209.041 cost_source=actual cost_rub=0.0329 error=None
+2026-12-22 19:29:31,115 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:31,115 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=491.463 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:32,373 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:32,377 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1178.290 cost_source=actual cost_rub=0.0063 error=None
+2026-12-22 19:29:32,964 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:32,964 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=376.214 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:34,496 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:34,513 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1432.174 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:29:35,014 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:35,029 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=301.833 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:36,296 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:36,296 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1188.161 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:29:36,879 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:36,879 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=334.192 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:38,258 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:38,259 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1301.508 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:29:38,915 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:38,924 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=480.937 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:39,846 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:39,846 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=648.034 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:41,772 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:41,773 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1798.588 cost_source=actual cost_rub=0.0062 error=None
+2026-12-22 19:29:42,281 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:42,281 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=271.480 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:44,126 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:44,126 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1793.607 cost_source=actual cost_rub=0.0319 error=None
+2026-12-22 19:29:45,068 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:45,072 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=533.499 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:46,200 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:46,202 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1047.309 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:29:46,578 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:46,595 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=206.839 cost_source=actual cost_rub=0.0 error=None
+2026-12-22 19:29:47,497 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:47,499 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=842.116 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:29:47,961 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:47,965 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=272.321 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:49,136 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:49,152 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1120.301 cost_source=actual cost_rub=0.0228 error=None
+2026-12-22 19:29:49,720 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:49,722 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=316.979 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:51,439 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:51,439 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1687.627 cost_source=actual cost_rub=0.0326 error=None
+2026-12-22 19:29:51,905 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:51,905 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=287.376 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:53,241 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:53,243 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1284.808 cost_source=actual cost_rub=0.0336 error=None
+2026-12-22 19:29:53,815 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:53,818 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=310.299 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:55,096 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:55,098 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1197.805 cost_source=actual cost_rub=0.0294 error=None
+2026-12-22 19:29:55,508 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:55,509 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=231.190 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:56,401 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:56,402 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=829.530 cost_source=actual cost_rub=0.0289 error=None
+2026-12-22 19:29:56,769 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:56,776 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=208.066 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:58,056 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:58,057 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1183.210 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:29:58,470 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:29:58,470 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=243.840 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:29:59,633 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:29:59,636 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1112.336 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:30:00,095 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:00,095 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=291.455 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:01,198 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:01,200 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1065.106 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:30:01,585 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:01,585 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=226.577 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:02,086 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:02,102 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=298.465 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:03,079 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:03,082 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=934.768 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:30:03,590 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:03,593 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=263.924 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:05,018 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:05,023 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1382.595 cost_source=actual cost_rub=0.0333 error=None
+2026-12-22 19:30:05,517 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:05,517 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=242.446 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:06,695 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:06,700 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1118.010 cost_source=actual cost_rub=0.0311 error=None
+2026-12-22 19:30:07,198 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:07,198 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=239.033 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:07,690 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:07,692 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=281.435 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:09,582 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:09,582 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1840.229 cost_source=actual cost_rub=0.0289 error=None
+2026-12-22 19:30:10,000 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:10,029 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=246.581 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:11,254 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:11,255 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1180.644 cost_source=actual cost_rub=0.0303 error=None
+2026-12-22 19:30:11,731 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:11,736 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=273.771 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:12,769 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:12,771 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=963.320 cost_source=actual cost_rub=0.0309 error=None
+2026-12-22 19:30:13,262 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:13,267 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=282.251 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:14,245 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:14,245 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=917.864 cost_source=actual cost_rub=0.029 error=None
+2026-12-22 19:30:14,677 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:14,687 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=226.307 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:15,875 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:15,880 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1120.608 cost_source=actual cost_rub=0.0278 error=None
+2026-12-22 19:30:16,317 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:16,318 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=228.191 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:17,344 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:17,344 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=998.958 cost_source=actual cost_rub=0.0328 error=None
+2026-12-22 19:30:17,809 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:17,812 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=263.662 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:18,739 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:18,739 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=868.417 cost_source=actual cost_rub=0.032 error=None
+2026-12-22 19:30:19,230 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:19,246 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=273.112 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:20,375 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:20,380 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1052.689 cost_source=actual cost_rub=0.0324 error=None
+2026-12-22 19:30:20,919 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:20,921 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=238.759 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:21,348 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:21,350 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=224.879 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:22,557 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:22,562 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1160.707 cost_source=actual cost_rub=0.0327 error=None
+2026-12-22 19:30:23,042 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:23,042 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=278.915 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:30:23,964 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:23,965 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=870.839 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:30:24,339 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:24,361 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=223.830 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:24,759 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:24,761 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=217.843 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:25,674 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:25,692 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=820.493 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:30:26,363 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:26,366 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=237.851 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:26,967 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:26,971 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=222.694 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:27,688 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:27,704 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=433.353 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:28,165 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:28,176 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=244.371 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:28,576 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:28,579 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=181.074 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:29,084 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:29,087 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=251.355 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:29,525 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:29,525 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=212.384 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:30,371 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:30,374 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=214.050 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:31,241 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:31,246 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=220.503 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:32,538 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:32,538 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1175.362 cost_source=actual cost_rub=0.0298 error=None
+2026-12-22 19:30:34,131 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:34,136 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1345.537 cost_source=actual cost_rub=0.0185 error=None
+2026-12-22 19:30:34,678 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:34,682 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=239.818 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:35,647 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:35,649 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=915.111 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:30:37,264 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:37,265 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1383.902 cost_source=actual cost_rub=0.0196 error=None
+2026-12-22 19:30:37,840 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:37,840 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=195.631 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:30:38,947 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:38,956 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1041.532 cost_source=actual cost_rub=0.0301 error=None
+2026-12-22 19:30:40,618 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:40,620 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1385.542 cost_source=actual cost_rub=0.0186 error=None
+2026-12-22 19:30:41,138 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:41,147 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=222.830 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:30:42,266 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:42,270 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1070.184 cost_source=actual cost_rub=0.0301 error=None
+2026-12-22 19:30:43,978 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:43,982 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1467.606 cost_source=actual cost_rub=0.0217 error=None
+2026-12-22 19:30:46,658 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:46,659 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1828.809 cost_source=actual cost_rub=0.0221 error=None
+2026-12-22 19:30:47,325 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:47,327 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=287.548 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:30:50,772 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:50,774 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=3118.329 cost_source=actual cost_rub=0.0187 error=None
+2026-12-22 19:30:51,316 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:51,318 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=258.508 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:30:52,261 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:52,261 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=905.866 cost_source=actual cost_rub=0.0178 error=None
+2026-12-22 19:30:52,832 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:52,838 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=253.734 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:54,109 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:54,112 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1173.967 cost_source=actual cost_rub=0.0329 error=None
+2026-12-22 19:30:54,729 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:54,731 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=396.352 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:55,612 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:55,614 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=829.784 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:30:56,061 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:56,073 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=281.258 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:30:57,868 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:30:57,869 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1708.915 cost_source=actual cost_rub=0.032 error=None
+2026-12-22 19:30:58,610 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:30:58,625 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=574.537 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:00,270 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:00,272 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1578.265 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:31:01,514 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:01,526 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=1020.030 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:03,161 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:03,164 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1584.383 cost_source=actual cost_rub=0.0317 error=None
+2026-12-22 19:31:03,607 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:03,607 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=254.852 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:05,037 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:05,040 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1366.398 cost_source=actual cost_rub=0.0229 error=None
+2026-12-22 19:31:05,481 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:05,491 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=222.713 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:09,340 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:09,342 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=3817.572 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:31:09,954 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:09,958 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=391.110 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:13,281 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:13,282 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=3290.463 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:31:14,052 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:14,053 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=528.883 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:15,177 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:15,181 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1017.149 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:31:15,636 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:15,641 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=208.334 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:16,785 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:16,800 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1079.917 cost_source=actual cost_rub=0.0332 error=None
+2026-12-22 19:31:17,230 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:17,232 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=237.107 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:18,403 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:18,406 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1127.964 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:31:18,777 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:18,788 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=204.349 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:19,713 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:19,715 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=874.459 cost_source=actual cost_rub=0.0209 error=None
+2026-12-22 19:31:20,200 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:20,203 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=281.849 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:31:21,278 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:21,281 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1033.716 cost_source=actual cost_rub=0.0235 error=None
+2026-12-22 19:31:21,660 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:21,671 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=210.779 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:22,809 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:22,814 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1084.017 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:31:23,374 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:23,380 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=305.538 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:24,550 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:24,554 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1107.188 cost_source=actual cost_rub=0.0309 error=None
+2026-12-22 19:31:24,968 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:24,977 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=224.595 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:26,047 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:26,051 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=980.072 cost_source=actual cost_rub=0.0295 error=None
+2026-12-22 19:31:26,522 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:26,523 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=208.453 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:27,497 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:27,499 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=934.620 cost_source=actual cost_rub=0.029 error=None
+2026-12-22 19:31:28,069 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:28,071 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=309.215 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:31:29,143 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:29,147 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1031.775 cost_source=actual cost_rub=0.0285 error=None
+2026-12-22 19:31:29,580 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:29,585 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=243.114 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:30,526 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:30,533 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=880.893 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:31:31,056 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:31,059 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=299.471 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:31,893 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:31,900 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=797.806 cost_source=actual cost_rub=0.0303 error=None
+2026-12-22 19:31:32,330 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:32,332 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=211.219 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:33,370 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:33,371 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=935.761 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:31:33,902 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:33,904 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=351.595 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:31:35,219 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:35,222 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1280.513 cost_source=actual cost_rub=0.0299 error=None
+2026-12-22 19:31:35,877 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:35,880 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=321.228 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:37,098 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:37,098 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1168.719 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:31:37,723 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:37,726 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=219.248 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:38,634 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:38,637 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=825.149 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:31:39,260 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:39,263 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=289.354 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:41,000 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:41,000 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1668.983 cost_source=actual cost_rub=0.033 error=None
+2026-12-22 19:31:41,405 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:41,409 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=228.798 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:31:42,775 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:42,775 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1320.920 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:31:43,232 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:43,235 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=286.883 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:44,313 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:44,316 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1037.327 cost_source=actual cost_rub=0.0307 error=None
+2026-12-22 19:31:44,893 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:44,897 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=253.369 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:45,775 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:45,778 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=814.707 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:31:46,212 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:46,225 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=226.241 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:47,234 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:47,234 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=946.943 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:31:47,655 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:47,661 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=225.264 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:48,923 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:48,925 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1212.368 cost_source=actual cost_rub=0.033 error=None
+2026-12-22 19:31:49,338 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:49,338 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=238.469 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:50,477 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:50,479 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1087.878 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:31:50,883 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:50,892 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=230.085 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:31:52,398 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:52,400 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1462.221 cost_source=actual cost_rub=0.0274 error=None
+2026-12-22 19:31:53,044 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:53,046 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=219.866 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:31:54,100 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:54,102 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=971.935 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:31:54,632 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:54,636 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=335.213 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:55,722 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:55,723 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=976.957 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:31:56,223 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:56,239 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=304.068 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:57,152 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:57,152 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=863.375 cost_source=actual cost_rub=0.0313 error=None
+2026-12-22 19:31:57,562 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:57,570 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=216.126 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:31:58,785 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:31:58,789 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1152.552 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:31:59,254 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:31:59,255 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=243.521 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:00,308 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:00,325 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=989.226 cost_source=actual cost_rub=0.0314 error=None
+2026-12-22 19:32:00,982 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:00,990 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=467.156 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:02,346 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:02,347 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1271.763 cost_source=actual cost_rub=0.0283 error=None
+2026-12-22 19:32:02,934 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:02,937 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=351.369 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:04,305 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:04,307 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1310.368 cost_source=actual cost_rub=0.0322 error=None
+2026-12-22 19:32:04,785 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:04,787 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=268.590 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:05,801 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:05,803 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=915.433 cost_source=actual cost_rub=0.0309 error=None
+2026-12-22 19:32:06,241 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:06,252 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=215.784 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:07,209 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:07,212 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=899.576 cost_source=actual cost_rub=0.0326 error=None
+2026-12-22 19:32:07,715 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:07,718 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=291.736 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:08,643 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:08,644 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=883.063 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:32:09,020 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:09,021 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=199.986 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:09,899 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:09,901 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=843.742 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:32:10,282 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:10,287 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=213.491 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:11,244 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:11,246 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=879.879 cost_source=actual cost_rub=0.0329 error=None
+2026-12-22 19:32:11,653 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:11,654 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=200.943 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:12,681 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:12,685 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=987.184 cost_source=actual cost_rub=0.0063 error=None
+2026-12-22 19:32:13,294 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:13,296 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=286.041 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:14,328 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:14,329 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=992.047 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:32:14,797 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:14,799 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=257.538 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:16,238 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:16,244 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1387.959 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:32:16,910 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:16,924 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=227.463 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:18,354 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:18,358 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1345.241 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:32:18,876 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:18,876 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=304.893 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:19,329 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:19,335 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=226.046 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:20,111 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:20,117 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=746.995 cost_source=actual cost_rub=0.0062 error=None
+2026-12-22 19:32:20,665 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:20,673 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=310.868 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:21,702 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:21,702 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=972.750 cost_source=actual cost_rub=0.0319 error=None
+2026-12-22 19:32:22,098 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:22,098 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=205.039 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:23,109 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:23,117 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=933.862 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:32:23,605 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:23,609 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=288.653 cost_source=actual cost_rub=0.0 error=None
+2026-12-22 19:32:24,809 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:24,814 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1148.956 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:32:25,275 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:25,284 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=233.022 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:26,199 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:26,201 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=823.220 cost_source=actual cost_rub=0.0228 error=None
+2026-12-22 19:32:26,621 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:26,636 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=203.939 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:27,708 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:27,710 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1038.699 cost_source=actual cost_rub=0.0326 error=None
+2026-12-22 19:32:28,066 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:28,070 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=194.064 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:29,103 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:29,103 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1006.795 cost_source=actual cost_rub=0.0336 error=None
+2026-12-22 19:32:29,737 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:29,741 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=432.427 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:30,903 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:30,906 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1129.644 cost_source=actual cost_rub=0.0294 error=None
+2026-12-22 19:32:31,392 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:31,395 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=309.902 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:32,447 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:32,449 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1010.438 cost_source=actual cost_rub=0.0289 error=None
+2026-12-22 19:32:32,876 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:32,876 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=212.569 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:34,034 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:34,036 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1061.173 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:32:34,452 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:34,458 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=225.525 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:35,445 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:35,451 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=891.463 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:32:35,894 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:35,903 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=233.956 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:37,132 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:37,136 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1198.108 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:32:37,609 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:37,612 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=278.185 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:37,999 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:37,999 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=203.794 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:39,037 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:39,038 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=969.406 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:32:39,435 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:39,441 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=206.057 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:40,657 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:40,657 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1130.115 cost_source=actual cost_rub=0.0333 error=None
+2026-12-22 19:32:41,375 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:41,392 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=255.212 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:42,600 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:42,605 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1116.974 cost_source=actual cost_rub=0.0311 error=None
+2026-12-22 19:32:43,009 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:43,016 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=200.891 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:43,535 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:43,537 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=284.339 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:44,538 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:44,540 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=945.900 cost_source=actual cost_rub=0.0289 error=None
+2026-12-22 19:32:44,948 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:44,950 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=233.391 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:45,907 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:45,908 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=912.784 cost_source=actual cost_rub=0.0303 error=None
+2026-12-22 19:32:46,326 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:46,330 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=223.463 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:47,187 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:47,187 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=802.461 cost_source=actual cost_rub=0.0309 error=None
+2026-12-22 19:32:47,632 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:47,634 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=184.293 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:48,645 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:48,645 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=957.728 cost_source=actual cost_rub=0.029 error=None
+2026-12-22 19:32:49,070 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:49,072 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=251.904 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:50,088 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:50,094 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=966.497 cost_source=actual cost_rub=0.0278 error=None
+2026-12-22 19:32:50,521 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:50,523 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=213.410 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:51,432 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:51,434 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=819.956 cost_source=actual cost_rub=0.0328 error=None
+2026-12-22 19:32:52,293 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:52,298 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=670.341 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:55,611 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:55,617 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=3233.082 cost_source=actual cost_rub=0.032 error=None
+2026-12-22 19:32:56,032 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:56,035 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=204.268 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:57,057 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:57,059 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=970.274 cost_source=actual cost_rub=0.0324 error=None
+2026-12-22 19:32:57,531 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:57,531 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=291.463 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:57,967 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:32:57,977 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=239.584 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:32:59,651 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:32:59,652 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1614.112 cost_source=actual cost_rub=0.0327 error=None
+2026-12-22 19:33:00,064 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:00,066 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=228.252 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:33:03,217 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:03,220 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=3115.834 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:33:03,747 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:03,752 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=334.538 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:04,206 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:04,215 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=252.404 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:05,244 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:05,245 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=981.132 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:33:05,727 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:05,729 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=236.659 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:06,179 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:06,188 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=256.632 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:06,736 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:06,745 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=247.933 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:07,252 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:07,254 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=290.474 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:07,683 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:07,685 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=215.695 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:08,107 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:08,110 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=203.290 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:08,560 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:08,560 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=200.079 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:09,005 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:09,010 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=221.451 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:09,617 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:09,618 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=272.126 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:10,518 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:10,519 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=863.714 cost_source=actual cost_rub=0.0298 error=None
+2026-12-22 19:33:12,031 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:12,033 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1261.580 cost_source=actual cost_rub=0.0188 error=None
+2026-12-22 19:33:12,854 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:12,856 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=214.440 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:13,896 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:13,901 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=916.087 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:33:15,520 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:15,524 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1279.155 cost_source=actual cost_rub=0.0196 error=None
+2026-12-22 19:33:16,570 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:16,570 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=409.121 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:33:18,202 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:18,204 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1493.056 cost_source=actual cost_rub=0.0301 error=None
+2026-12-22 19:33:20,132 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:20,132 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1624.722 cost_source=actual cost_rub=0.0186 error=None
+2026-12-22 19:33:20,641 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:20,645 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=209.002 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:33:21,949 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:21,952 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1257.633 cost_source=actual cost_rub=0.0301 error=None
+2026-12-22 19:33:23,765 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:23,766 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1518.623 cost_source=actual cost_rub=0.0207 error=None
+2026-12-22 19:33:25,715 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:25,719 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1443.470 cost_source=actual cost_rub=0.0221 error=None
+2026-12-22 19:33:29,585 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:29,594 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=284.309 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:33:33,355 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:33,358 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1426.247 cost_source=actual cost_rub=0.0187 error=None
+2026-12-22 19:33:34,803 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:34,808 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=210.706 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:33:35,942 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:35,946 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=888.339 cost_source=actual cost_rub=0.0178 error=None
+2026-12-22 19:33:38,396 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:38,398 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=227.214 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:39,579 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:39,581 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1062.489 cost_source=actual cost_rub=0.0329 error=None
+2026-12-22 19:33:40,278 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:40,281 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=288.740 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:41,438 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:41,438 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1086.633 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:33:42,923 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:42,927 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=214.533 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:43,949 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:43,952 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=919.100 cost_source=actual cost_rub=0.032 error=None
+2026-12-22 19:33:44,601 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:44,605 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=206.481 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:45,677 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:45,677 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=981.547 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:33:46,633 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:46,639 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=246.698 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:47,822 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:47,838 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1071.861 cost_source=actual cost_rub=0.0317 error=None
+2026-12-22 19:33:49,865 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:49,869 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=219.056 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:50,844 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:50,847 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=857.183 cost_source=actual cost_rub=0.0229 error=None
+2026-12-22 19:33:53,258 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:53,265 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=343.852 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:54,398 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:54,398 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=999.910 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:33:55,922 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:55,922 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=252.890 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:57,003 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:57,007 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1010.129 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:33:58,325 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:33:58,329 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=433.065 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:33:59,363 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:33:59,369 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=963.385 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:34:00,024 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:00,024 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=223.046 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:00,922 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:00,924 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=789.012 cost_source=actual cost_rub=0.0332 error=None
+2026-12-22 19:34:01,434 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:01,436 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=246.713 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:02,530 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:02,531 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1054.601 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:34:02,953 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:02,963 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=241.238 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:03,992 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:03,996 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=983.860 cost_source=actual cost_rub=0.0209 error=None
+2026-12-22 19:34:04,495 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:04,495 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=326.210 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:34:05,779 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:05,788 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1211.022 cost_source=actual cost_rub=0.0235 error=None
+2026-12-22 19:34:06,583 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:06,587 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=337.916 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:07,716 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:07,718 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1015.879 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:34:08,297 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:08,304 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=324.910 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:10,286 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:10,289 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1933.099 cost_source=actual cost_rub=0.0309 error=None
+2026-12-22 19:34:10,821 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:10,821 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=329.117 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:12,052 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:12,054 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1180.773 cost_source=actual cost_rub=0.0295 error=None
+2026-12-22 19:34:12,530 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:12,544 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=224.170 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:13,529 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:13,533 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=915.476 cost_source=actual cost_rub=0.029 error=None
+2026-12-22 19:34:14,102 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:14,105 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=359.734 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:34:15,185 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:15,187 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1036.343 cost_source=actual cost_rub=0.0285 error=None
+2026-12-22 19:34:15,577 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:15,581 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=215.936 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:16,744 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:16,746 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1092.713 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:34:17,294 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:17,296 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=194.794 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:18,409 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:18,411 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1070.599 cost_source=actual cost_rub=0.0303 error=None
+2026-12-22 19:34:18,865 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:18,867 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=271.525 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:19,757 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:19,758 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=829.397 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:34:20,395 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:20,399 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=216.469 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:34:21,289 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:21,292 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=799.174 cost_source=actual cost_rub=0.0299 error=None
+2026-12-22 19:34:21,904 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:21,907 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=223.003 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:22,917 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:22,921 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=966.322 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:34:23,371 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:23,375 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=229.911 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:24,149 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:24,150 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=720.698 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:34:24,575 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:24,577 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=233.120 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:25,600 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:25,604 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=958.352 cost_source=actual cost_rub=0.033 error=None
+2026-12-22 19:34:26,124 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:26,129 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=312.203 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:34:27,276 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:27,277 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1086.768 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:34:27,728 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:27,732 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=224.834 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:28,801 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:28,801 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1022.616 cost_source=actual cost_rub=0.0307 error=None
+2026-12-22 19:34:29,255 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:29,262 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=249.307 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:30,385 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:30,385 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1067.466 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:34:30,846 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:30,850 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=245.905 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:31,943 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:31,944 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1018.053 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:34:32,403 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:32,408 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=247.519 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:33,670 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:33,673 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1214.605 cost_source=actual cost_rub=0.0329 error=None
+2026-12-22 19:34:34,150 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:34,150 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=218.125 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:35,081 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:35,086 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=869.744 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:34:36,175 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:36,177 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=884.070 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:34:37,155 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:37,159 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=942.861 cost_source=actual cost_rub=0.0274 error=None
+2026-12-22 19:34:37,663 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:37,669 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=272.898 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:34:39,061 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:39,062 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1329.775 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:34:39,547 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:39,549 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=300.282 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:41,613 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:41,618 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=2030.506 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:34:42,061 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:42,063 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=221.448 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:42,977 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:42,984 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=871.514 cost_source=actual cost_rub=0.0313 error=None
+2026-12-22 19:34:43,423 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:43,429 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=239.803 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:44,561 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:44,563 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1068.443 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:34:45,055 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:45,057 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=276.063 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:46,147 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:46,151 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1034.795 cost_source=actual cost_rub=0.0314 error=None
+2026-12-22 19:34:46,616 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:46,619 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=255.708 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:47,714 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:47,717 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1017.963 cost_source=actual cost_rub=0.0283 error=None
+2026-12-22 19:34:48,122 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:48,123 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=200.618 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:49,826 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:49,831 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1668.885 cost_source=actual cost_rub=0.0322 error=None
+2026-12-22 19:34:50,247 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:50,247 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=222.205 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:51,651 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:51,654 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1352.513 cost_source=actual cost_rub=0.0309 error=None
+2026-12-22 19:34:52,110 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:52,115 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=215.380 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:54,406 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:54,407 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=2208.568 cost_source=actual cost_rub=0.0326 error=None
+2026-12-22 19:34:54,866 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:54,868 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=230.325 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:55,992 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:55,993 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1078.510 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:34:56,434 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:56,436 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=221.405 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:57,368 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:57,370 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=893.998 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:34:57,850 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:57,854 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=282.523 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:34:58,799 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:34:58,803 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=892.470 cost_source=actual cost_rub=0.0329 error=None
+2026-12-22 19:34:59,303 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:34:59,310 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=288.924 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:01,654 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:01,656 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=2247.872 cost_source=actual cost_rub=0.0063 error=None
+2026-12-22 19:35:02,056 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:02,059 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=225.027 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:03,052 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:03,060 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=961.077 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:35:03,513 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:03,516 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=232.251 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:04,529 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:04,530 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=930.649 cost_source=actual cost_rub=0.0059 error=None
+2026-12-22 19:35:04,934 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:04,945 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=237.400 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:05,933 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:05,933 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=938.677 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:35:06,449 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:06,456 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=247.018 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:06,994 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:06,996 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=275.561 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:08,542 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:08,544 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1502.410 cost_source=actual cost_rub=0.0062 error=None
+2026-12-22 19:35:09,026 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:09,026 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=286.637 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:10,148 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:10,153 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1071.517 cost_source=actual cost_rub=0.0319 error=None
+2026-12-22 19:35:10,642 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:10,647 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=252.207 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:11,487 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:11,489 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=793.285 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:35:11,988 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:11,990 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=276.792 cost_source=actual cost_rub=0.0 error=None
+2026-12-22 19:35:13,075 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:13,078 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1046.407 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:35:13,476 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:13,477 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=209.103 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:14,702 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:14,707 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1184.282 cost_source=actual cost_rub=0.0228 error=None
+2026-12-22 19:35:15,142 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:15,148 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=205.840 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:16,222 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:16,224 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1031.597 cost_source=actual cost_rub=0.0326 error=None
+2026-12-22 19:35:16,638 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:16,640 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=233.223 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:18,076 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:18,076 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1393.497 cost_source=actual cost_rub=0.0336 error=None
+2026-12-22 19:35:18,507 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:18,510 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=220.216 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:19,497 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:19,497 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=917.299 cost_source=actual cost_rub=0.0294 error=None
+2026-12-22 19:35:19,959 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:19,970 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=220.262 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:21,224 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:21,227 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1199.586 cost_source=actual cost_rub=0.0289 error=None
+2026-12-22 19:35:21,703 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:21,705 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=254.062 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:22,687 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:22,689 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=935.439 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:35:23,106 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:23,108 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=212.403 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:24,277 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:24,278 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1123.062 cost_source=actual cost_rub=0.0064 error=None
+2026-12-22 19:35:24,742 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:24,760 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=296.415 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:25,686 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:25,687 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=856.895 cost_source=actual cost_rub=0.0323 error=None
+2026-12-22 19:35:26,096 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:26,096 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=200.030 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:26,580 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:26,599 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=287.957 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:28,101 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:28,103 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1429.944 cost_source=actual cost_rub=0.0061 error=None
+2026-12-22 19:35:28,613 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:28,618 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=287.674 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:29,758 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:29,758 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=908.750 cost_source=actual cost_rub=0.0333 error=None
+2026-12-22 19:35:31,167 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:31,172 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=258.141 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:32,501 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:32,504 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1251.174 cost_source=actual cost_rub=0.0311 error=None
+2026-12-22 19:35:32,929 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:32,931 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=209.986 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:33,421 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:33,424 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=300.403 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:34,834 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:34,841 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1354.388 cost_source=actual cost_rub=0.0289 error=None
+2026-12-22 19:35:35,306 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:35,311 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=195.993 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:36,391 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:36,396 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1049.567 cost_source=actual cost_rub=0.0303 error=None
+2026-12-22 19:35:36,905 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:36,908 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=262.998 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:37,805 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:37,807 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=836.945 cost_source=actual cost_rub=0.0309 error=None
+2026-12-22 19:35:38,306 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:38,316 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=294.450 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:39,148 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:39,148 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=756.076 cost_source=actual cost_rub=0.029 error=None
+2026-12-22 19:35:39,577 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:39,580 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=235.230 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:41,852 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:41,854 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=2226.879 cost_source=actual cost_rub=0.0278 error=None
+2026-12-22 19:35:42,304 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:42,304 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=240.060 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:43,191 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:43,192 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=834.337 cost_source=actual cost_rub=0.0328 error=None
+2026-12-22 19:35:43,933 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:43,949 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=284.455 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:44,859 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:44,862 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=837.524 cost_source=actual cost_rub=0.032 error=None
+2026-12-22 19:35:46,782 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:46,786 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=224.490 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:48,227 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:48,230 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1312.212 cost_source=actual cost_rub=0.0324 error=None
+2026-12-22 19:35:50,395 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:50,397 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=328.187 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:51,363 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:51,372 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=289.878 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:52,790 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:52,795 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1159.242 cost_source=actual cost_rub=0.0327 error=None
+2026-12-22 19:35:55,227 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:55,231 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=227.878 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:35:56,790 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:35:56,794 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1277.286 cost_source=actual cost_rub=0.0305 error=None
+2026-12-22 19:35:58,075 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:58,075 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=285.399 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:35:59,202 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:35:59,202 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=225.061 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:00,274 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:00,277 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1008.997 cost_source=actual cost_rub=0.0318 error=None
+2026-12-22 19:36:01,753 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:01,759 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=220.796 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:03,008 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:03,012 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=272.635 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:03,877 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:03,885 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=233.659 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:05,462 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:05,462 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=369.782 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:07,206 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:07,216 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=235.683 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:09,525 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:09,544 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=225.177 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:11,283 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:11,288 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=258.466 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:13,172 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:13,176 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=305.243 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:15,637 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:15,641 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=271.428 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:16,988 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:16,991 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1110.962 cost_source=actual cost_rub=0.0298 error=None
+2026-12-22 19:36:20,417 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:20,422 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1440.812 cost_source=actual cost_rub=0.0185 error=None
+2026-12-22 19:36:20,959 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:20,968 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=197.470 cost_source=actual cost_rub=0.0001 error=None
+2026-12-22 19:36:22,870 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:22,873 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1862.560 cost_source=actual cost_rub=0.006 error=None
+2026-12-22 19:36:24,677 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:24,678 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1565.879 cost_source=actual cost_rub=0.0196 error=None
+2026-12-22 19:36:25,172 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:25,175 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=209.549 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:36:26,200 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:26,202 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=943.585 cost_source=actual cost_rub=0.0301 error=None
+2026-12-22 19:36:27,766 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:27,768 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1290.987 cost_source=actual cost_rub=0.0186 error=None
+2026-12-22 19:36:28,297 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:28,300 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=217.578 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:36:29,257 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:29,269 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=930.927 cost_source=actual cost_rub=0.0301 error=None
+2026-12-22 19:36:31,297 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:31,299 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1751.980 cost_source=actual cost_rub=0.0207 error=None
+2026-12-22 19:36:33,152 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:33,154 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1408.605 cost_source=actual cost_rub=0.0214 error=None
+2026-12-22 19:36:34,074 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:34,081 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=508.307 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:36:35,892 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:35,896 INFO assistant_api.llm_client ProxyAPI kind=normalize attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1234.950 cost_source=actual cost_rub=0.0187 error=None
+2026-12-22 19:36:36,637 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-22 19:36:36,639 INFO assistant_api.llm_client ProxyAPI kind=embed_qa attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=230.784 cost_source=actual cost_rub=0.0002 error=None
+2026-12-22 19:36:39,436 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-22 19:36:39,437 INFO assistant_api.llm_client ProxyAPI kind=qa_confirm attempt=1 model=openai/gpt-6-luna status=200 latency_ms=2732.908 cost_source=actual cost_rub=0.0178 error=None
