@@ -138,7 +138,7 @@ def test_197_band_gate_threshold_and_undefined_when_small():
     assert small["eligible"] == 10
     assert small["decision_gate"] == "не определён"
     assert small["out_of_band_share"] == 0.8
-    assert small["passed"] is False
+    assert small["passed"] is True  # с 1.4.26 решение по полосе не входит в итог
 
     missing = _results(cases)
     missing[0]["expected_d"] = None

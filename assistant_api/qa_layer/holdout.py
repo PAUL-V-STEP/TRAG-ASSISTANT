@@ -16,6 +16,10 @@ from assistant_api.settings import load_settings
 
 HOLDOUT_SIZE = 50
 MIN_CORRECT = 43
+H3_DECISION_NOTE = (
+    "Порог точности решений 85% снят решением владельца от 26.12.2026 после результатов H2 (28 из 44); "
+    "этот прогон не подтверждает качество выбора записи"
+)
 
 
 def assert_frozen(path: Path, changelog: Path, expected_sha: str, name: str) -> str:
@@ -182,7 +186,10 @@ def _record_ok(actual: str | None, expected: str | None, records: dict) -> bool:
 
 
 def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = None, min_eligible: int = 35, band_max: float = 0.25, *, regression: bool = False) -> dict:
-    """Gate 5.10.5. При ``regression=True`` (H2, п. 7) решение по полосе в итог не входит."""
+    """Метрики 5.10.5. Итог H2 (5.10.5 п. 7) и H3 (5.10.6 п. 5) — факты и ложные direct.
+
+    Решение по полосе вычисляется и публикуется информационно. ``regression=True`` — H2, иначе H3.
+    """
     import math
 
     if len(cases) != HOLDOUT_SIZE or len(results) != HOLDOUT_SIZE:
@@ -265,8 +272,7 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
     decision_defined = len(eligible) >= min_eligible
     decision_passed = decision_defined and eligible_ok >= need
     facts_passed = factual_ok >= MIN_CORRECT and false_direct == 0
-    passed = bool(facts_passed and (regression or decision_passed))
-    return {
+    report = {
         "decision_accuracy": decision_all / HOLDOUT_SIZE,
         "decision_accuracy_in_band": (eligible_ok / len(eligible)) if eligible else 0.0,
         "eligible": len(eligible),
@@ -286,31 +292,62 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
         "second_step": sum(row["qa_step"] == 2 for row in details),
         "second_step_correct": sum(row["qa_step"] == 2 and bool(row["decision_correct"]) for row in details),
         "factual_semantic": None,
-        "passed": passed,
+        "passed": facts_passed,
+        "decision_is_gate": False,
         "regression": regression,
         "memory_isolation": "per_item",
         "details": details,
     }
+    if not regression:
+        report["gate"] = {
+            "factual_correct_min": MIN_CORRECT,
+            "factual_passed": factual_ok >= MIN_CORRECT,
+            "false_direct_max": 0,
+            "false_direct_passed": false_direct == 0,
+        }
+        report["former_decision_threshold"] = {
+            "status": "информационно",
+            "need": need,
+            "correct": eligible_ok,
+            "eligible": len(eligible),
+            "min_eligible": min_eligible,
+            "reached": decision_passed,
+        }
+        report["decision_note"] = H3_DECISION_NOTE
+    return report
 
 
 def write_h2_report(report: dict, path: Path, *, source: str, name: str = "H2", sha256: str = "") -> None:
     """Отчёт 5.10.5 для H2 (регрессия) и H3 (приёмка)."""
     regression = bool(report.get("regression"))
-    band_note = " (информационно)" if regression else ""
+    former = report.get("former_decision_threshold") or {}
+    if regression:
+        decision_lines = [f"- Gate решения: {report['decision_gate']} (информационно)"]
+    else:
+        gate = report["gate"]
+        reached = "достигнут" if former["reached"] else "не достигнут"
+        if former["eligible"] < former["min_eligible"]:
+            reached += f"; вопросов в полосе меньше {former['min_eligible']}"
+        decision_lines = [
+            f"- Прежний порог решений 85%: {reached} (информационно)",
+            f"- {report['decision_note']}.",
+            f"- Условие 1, факты не менее 43 из 50: {'выполнено' if gate['factual_passed'] else 'не выполнено'}",
+            f"- Условие 2, ложных direct 0: {'выполнено' if gate['false_direct_passed'] else 'не выполнено'}",
+        ]
     lines = [
         f"# {'Регрессия' if regression else 'Приёмка'} {name}",
         "",
         "- Назначение: " + (
             "регрессия; gate — факты не менее 43 из 50 и 0 ложных direct"
             if regression
-            else "приёмка; gate — решение по полосе, факты не менее 43 из 50 и 0 ложных direct"
+            else "приёмка; gate — факты не менее 43 из 50 и 0 ложных direct (ТЗ 1.4.26, 5.10.6 п. 5)"
         ),
         *([f"- SHA-256 набора: `{sha256}`"] if sha256 else []),
         f"- Источник: `{source}`",
         f"- Дата UTC: {datetime.now(timezone.utc).isoformat()}",
         f"- decision_accuracy по всем 50: {report['decision_accuracy']:.2%} (информационно)",
-        f"- decision_accuracy_in_band: {report['eligible_correct']}/{report['eligible']}; нужно {report['eligible_need']}",
-        f"- Gate решения: {report['decision_gate']}{band_note}",
+        f"- decision_accuracy_in_band: {report['eligible_correct']}/{report['eligible']}; нужно {report['eligible_need']}{'' if regression else ' (информационно)'}",
+        *decision_lines,
         f"- factual_answer_accuracy: {report['factual_answer_accuracy']:.2%} ({report['factual_correct']}/50)",
         f"- factual_strict: {report.get('factual_strict', 0)}/50 (информационно)",
         f"- Ложных direct: {report['false_direct']}",

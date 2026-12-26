@@ -130,7 +130,7 @@ def test_210_h3_report_and_h2_regression(tmp_path):
     assert not evaluate_h2(cases, _results(cases, wrong_facts=8), records)["passed"]
     results = _results(cases, wrong_decisions=8)
     accepted = evaluate_h2(cases, results, records)
-    assert accepted["decision_gate"] == "не пройден" and not accepted["passed"]
+    assert accepted["decision_gate"] == "не пройден" and accepted["passed"]  # 1.4.26, 5.10.6 п. 5
     regression = evaluate_h2(cases, results, records, regression=True)
     assert regression["decision_gate"] == "не пройден" and regression["passed"]
 
