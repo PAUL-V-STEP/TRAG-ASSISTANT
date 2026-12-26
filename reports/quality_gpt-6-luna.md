@@ -1,9 +1,9 @@
 # Q-A качество TRAG — gpt-6-luna
 
-Дата UTC: 2026-12-26T18:31:21.067667+00:00
+Дата UTC: 2026-12-26T19:28:42.497029+00:00
 Модель: `openai/gpt-6-luna`, reasoning_effort=`none`
 index_version: `a7a044118a60`
-SHA: `3198fe0da04b16fe3e96c975492f6d0ec173be45+worktree`
+SHA: `4b255850e853cdcfd8a3056f33f4ab9c04b0c4e0+worktree`
 Промпт qa_confirm: v3, SHA-256 `eaca1c84b5ab89a084888599c6ffa3e44cd5cbde17afc3db72dd82d4995b211a`
 memory_isolation=per_item
 cache=off
@@ -13,23 +13,22 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 
 | Прогон | Пройдено | Доля direct | contrast | no_match | run_id | SHA | Итог |
 |---|---:|---:|---:|---:|---|---|---|
-| 1 | 93/94 | 92.00% | 0 | 1 | `945586b5-b7ab-4a7e-bf3b-75500c32a143` | `3198fe0da04b16fe3e96c975492f6d0ec173be45+worktree` | не пройден |
-| 2 | 93/94 | 94.00% | 0 | 1 | `e74678d9-8e4d-4328-b7fc-5e8af667958a` | `3198fe0da04b16fe3e96c975492f6d0ec173be45+worktree` | не пройден |
-| 3 | 93/94 | 98.00% | 0 | 0 | `241b1866-fb03-4500-a682-eb25041559dc` | `3198fe0da04b16fe3e96c975492f6d0ec173be45+worktree` | пройден |
+| 1 | 94/94 | 98.00% | 0 | 0 | `81073c6b-c797-40f2-9c65-a00a1c69a2c2` | `4b255850e853cdcfd8a3056f33f4ab9c04b0c4e0+worktree` | пройден |
+| 2 | 94/94 | 96.00% | 0 | 0 | `77a09c02-705f-4cd7-b08e-306bd74c930c` | `4b255850e853cdcfd8a3056f33f4ab9c04b0c4e0+worktree` | пройден |
+| 3 | 94/94 | 94.00% | 0 | 0 | `74e80602-69bb-4d97-ad57-a1ab95db83a0` | `4b255850e853cdcfd8a3056f33f4ab9c04b0c4e0+worktree` | пройден |
 
-**Итог по худшему прогону: 93 / 94**
+**Итог по худшему прогону: 94 / 94**
 **Порог 87/94 в каждом прогоне: пройден**
-**Общий итог приёмки: не пройден (ошибки no_match)**
-Доля direct среди match в худшем прогоне: 92.00%
-Ошибок contrast: 0; ошибок no_match: 1
+**Общий итог приёмки: пройден**
+Доля direct среди match в худшем прогоне: 94.00%
+Ошибок contrast: 0; ошибок no_match: 0
 
-Неустойчивых тестов: 6
-Неустойчивых тестов больше 5: сообщение владельцу, gate не меняется.
+Неустойчивых тестов: 3
 
 ## Отдельные вопросы
 
-- `n03`: hybrid/qa026/confirm_scope/fail; hybrid/qa026/confirm_scope/fail; none/-/confirm_reject/pass
-- `t042`: hybrid/qa042/confirm_scope/pass; direct/qa042/confirmed/pass; direct/qa042/confirmed/pass
+- `n03`: none/-/confirm_reject/pass; none/-/ref_absent/pass; none/-/ref_absent/pass
+- `t042`: direct/qa042/confirmed/pass; direct/qa042/confirmed/pass; direct/qa042/confirmed/pass
 - `t048`: direct/qa048/confirmed/pass; direct/qa048/confirmed/pass; direct/qa048/confirmed/pass
 
 ## Устойчивость
@@ -39,13 +38,13 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 | `t001` |  | direct/qa001/confirmed/pass/confirm=qa001:exact | direct/qa001/confirmed/pass/confirm=qa001:exact | direct/qa001/confirmed/pass/confirm=qa001:exact |
 | `t002` |  | direct/qa002/confirmed/pass/confirm=qa002:exact | direct/qa002/confirmed/pass/confirm=qa002:exact | direct/qa002/confirmed/pass/confirm=qa002:exact |
 | `t003` |  | direct/qa003/confirmed/pass/confirm=qa003:exact | direct/qa003/confirmed/pass/confirm=qa003:exact | direct/qa003/confirmed/pass/confirm=qa003:exact |
-| `t004` | unstable | hybrid/qa004/confirm_other/pass/confirm=qa025:broader | hybrid/qa004/confirm_other/pass/confirm=qa025:broader | direct/qa004/confirmed/pass/confirm=qa004:exact |
+| `t004` | unstable | direct/qa004/confirmed/pass/confirm=qa004:exact | hybrid/qa004/confirm_other/pass/confirm=qa025:broader | hybrid/qa004/confirm_other/pass/confirm=qa025:broader |
 | `t005` |  | direct/qa005/confirmed/pass/confirm=qa005:exact | direct/qa005/confirmed/pass/confirm=qa005:exact | direct/qa005/confirmed/pass/confirm=qa005:exact |
 | `t006` |  | direct/qa006/confirmed/pass/confirm=qa006:exact | direct/qa006/confirmed/pass/confirm=qa006:exact | direct/qa006/confirmed/pass/confirm=qa006:exact |
 | `t007` |  | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact |
 | `t008` |  | direct/qa008/confirmed/pass/confirm=qa008:exact | direct/qa008/confirmed/pass/confirm=qa008:exact | direct/qa008/confirmed/pass/confirm=qa008:exact |
 | `t009` |  | direct/qa009/confirmed/pass/confirm=qa009:exact | direct/qa009/confirmed/pass/confirm=qa009:exact | direct/qa009/confirmed/pass/confirm=qa009:exact |
-| `t010` | unstable | hybrid/qa010/confirm_scope/pass/confirm=qa010:broader | hybrid/qa010/confirm_scope/pass/confirm=qa010:broader | direct/qa010/confirmed/pass/confirm=qa010:exact |
+| `t010` | unstable | direct/qa010/confirmed/pass/confirm=qa010:exact | direct/qa010/confirmed/pass/confirm=qa010:exact | hybrid/qa010/confirm_scope/pass/confirm=qa010:broader |
 | `t011` |  | direct/qa011/confirmed/pass/confirm=qa011:exact | direct/qa011/confirmed/pass/confirm=qa011:exact | direct/qa011/confirmed/pass/confirm=qa011:exact |
 | `t012` |  | direct/qa012/confirmed/pass/confirm=qa012:exact | direct/qa012/confirmed/pass/confirm=qa012:exact | direct/qa012/confirmed/pass/confirm=qa012:exact |
 | `t013` |  | direct/qa013/confirmed/pass/confirm=qa013:exact | direct/qa013/confirmed/pass/confirm=qa013:exact | direct/qa013/confirmed/pass/confirm=qa013:exact |
@@ -77,7 +76,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 | `t039` |  | direct/qa039/confirmed/pass/confirm=qa039:exact | direct/qa039/confirmed/pass/confirm=qa039:exact | direct/qa039/confirmed/pass/confirm=qa039:exact |
 | `t040` |  | direct/qa040/confirmed/pass/confirm=qa040:exact | direct/qa040/confirmed/pass/confirm=qa040:exact | direct/qa040/confirmed/pass/confirm=qa040:exact |
 | `t041` |  | direct/qa041/confirmed/pass/confirm=qa041:exact | direct/qa041/confirmed/pass/confirm=qa041:exact | direct/qa041/confirmed/pass/confirm=qa041:exact |
-| `t042` | unstable | hybrid/qa042/confirm_scope/pass/confirm=qa042:narrower | direct/qa042/confirmed/pass/confirm=qa042:exact | direct/qa042/confirmed/pass/confirm=qa042:exact |
+| `t042` |  | direct/qa042/confirmed/pass/confirm=qa042:exact | direct/qa042/confirmed/pass/confirm=qa042:exact | direct/qa042/confirmed/pass/confirm=qa042:exact |
 | `t043` |  | direct/qa043/confirmed/pass/confirm=qa043:exact | direct/qa043/confirmed/pass/confirm=qa043:exact | direct/qa043/confirmed/pass/confirm=qa043:exact |
 | `t044` |  | direct/qa044/confirmed/pass/confirm=qa044:exact | direct/qa044/confirmed/pass/confirm=qa044:exact | direct/qa044/confirmed/pass/confirm=qa044:exact |
 | `t045` |  | direct/qa045/confirmed/pass/confirm=qa045:exact | direct/qa045/confirmed/pass/confirm=qa045:exact | direct/qa045/confirmed/pass/confirm=qa045:exact |
@@ -98,7 +97,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 | `c05b` |  | direct/qa014/confirmed/pass/confirm=qa014:exact | direct/qa014/confirmed/pass/confirm=qa014:exact | direct/qa014/confirmed/pass/confirm=qa014:exact |
 | `c06a` |  | direct/qa021/confirmed/pass/confirm=qa021:exact | direct/qa021/confirmed/pass/confirm=qa021:exact | direct/qa021/confirmed/pass/confirm=qa021:exact |
 | `c06b` |  | hybrid/qa025/within_hybrid/pass/confirm=-:- | hybrid/qa025/within_hybrid/pass/confirm=-:- | hybrid/qa025/within_hybrid/pass/confirm=-:- |
-| `c07a` | unstable | direct/qa031/confirmed_wide/pass/confirm=qa031:exact | hybrid/qa031/confirm_scope/pass/confirm=qa031:broader | direct/qa031/confirmed_wide/pass/confirm=qa031:exact |
+| `c07a` |  | direct/qa031/confirmed_wide/pass/confirm=qa031:exact | direct/qa031/confirmed_wide/pass/confirm=qa031:exact | direct/qa031/confirmed_wide/pass/confirm=qa031:exact |
 | `c07b` |  | direct/qa032/confirmed/pass/confirm=qa032:exact | direct/qa032/confirmed/pass/confirm=qa032:exact | direct/qa032/confirmed/pass/confirm=qa032:exact |
 | `c08a` |  | direct/qa015/confirmed/pass/confirm=qa015:exact | direct/qa015/confirmed/pass/confirm=qa015:exact | direct/qa015/confirmed/pass/confirm=qa015:exact |
 | `c08b` |  | hybrid/qa019/rerank_inversion/pass/confirm=-:- | hybrid/qa019/rerank_inversion/pass/confirm=-:- | hybrid/qa019/rerank_inversion/pass/confirm=-:- |
@@ -114,7 +113,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 | `c13b` |  | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact |
 | `n01` |  | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other |
 | `n02` |  | none/None/unit_out_of_corpus/pass/confirm=-:- | none/None/unit_out_of_corpus/pass/confirm=-:- | none/None/unit_out_of_corpus/pass/confirm=-:- |
-| `n03` | unstable | hybrid/qa026/confirm_scope/fail/confirm=qa026:narrower | hybrid/qa026/confirm_scope/fail/confirm=qa026:narrower | none/None/confirm_reject/pass/confirm=none:other |
+| `n03` | unstable | none/None/confirm_reject/pass/confirm=none:other | none/None/ref_absent/pass/confirm=qa026:narrower | none/None/ref_absent/pass/confirm=qa026:narrower |
 | `n04` |  | none/None/level_out_of_corpus/pass/confirm=-:- | none/None/level_out_of_corpus/pass/confirm=-:- | none/None/level_out_of_corpus/pass/confirm=-:- |
 | `n05` |  | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- |
 | `n06` |  | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- |
@@ -125,7 +124,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 | `n11` |  | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- | none/None/above_hybrid/pass/confirm=-:- |
 | `n12` |  | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other | none/None/confirm_reject/pass/confirm=none:other |
 | `dg1` |  | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact | direct/qa007/confirmed/pass/confirm=qa007:exact |
-| `dg2` | unstable | direct/qa040/confirmed/pass/confirm=qa040:exact | direct/qa040/confirmed/pass/confirm=qa040:exact | hybrid/qa034/confirm_switch/fail/confirm=qa034:exact |
+| `dg2` |  | direct/qa040/confirmed/pass/confirm=qa040:exact | direct/qa040/confirmed/pass/confirm=qa040:exact | direct/qa040/confirmed/pass/confirm=qa040:exact |
 | `dg3` |  | direct/qa019/confirmed/pass/confirm=qa019:exact | direct/qa019/confirmed/pass/confirm=qa019:exact | direct/qa019/confirmed/pass/confirm=qa019:exact |
 | `dg4` |  | none/None/None/pass/confirm=-:- | none/None/None/pass/confirm=-:- | none/None/None/pass/confirm=-:- |
 | `dg5` |  | hybrid/qa013/within_hybrid/pass/confirm=-:- | hybrid/qa013/within_hybrid/pass/confirm=-:- | hybrid/qa013/within_hybrid/pass/confirm=-:- |
@@ -133,7 +132,7 @@ QA_ITEM_ROWS=facts, QA_ITEM_TEXT=with_question
 
 ## Непройденные тесты худшего прогона
 
-- `n03`: decision=hybrid, got=qa026, reason=confirm_scope
+Нет.
 
 Порог 87/94 — учебный критерий приёмки. Итог считается по худшему из трёх прогонов.
 Стоимость unknown не считается фактическим нулём; для неё отдельно показан ledger-резерв.
