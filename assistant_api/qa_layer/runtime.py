@@ -5,6 +5,7 @@ import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
+from assistant_api.qa_layer.absent_ref import absent_subjects, apply_absent_ref
 from assistant_api.qa_layer.loader import load_qa_base
 from assistant_api.qa_layer.document import DocumentParts
 from assistant_api.qa_layer.review import qa_content_version, verified_state
@@ -50,6 +51,7 @@ class QARuntime:
                 can = canonicalize(r["question"], kb_version=self.kb_version, settings=self.settings)
                 r["_canonical"] = can["canonical"]
                 r["_verified_state"] = verified_state(r, self.document)
+                absent_subjects(r.get("answer") or "")  # заполняет кеш отсылок (1.4.25)
 
     def lookup(
         self,
@@ -110,6 +112,7 @@ class QARuntime:
             items = collapse_hits(self.store.query_items(vectors[0], query_k))
             second = self._second_step(nq, matched, items, units, llm_client, request_uuid, origin)
             dec = second or dec
+        dec = apply_absent_ref(nq.standalone, dec)
         if self.settings.QA_MODE == "hybrid_only" and dec.decision == "direct":
             dec.decision = "hybrid"
             dec.reason = "hybrid_only"
@@ -251,6 +254,7 @@ class QARuntime:
             "d1": dec.d1,
             "margin": dec.margin,
             "reason": dec.reason,
+            "ref_replaced": dec.ref_replaced,
             "slot_soft": dec.slot_soft,
             "step": dec.step,
             "verified_state": dec.verified_state,

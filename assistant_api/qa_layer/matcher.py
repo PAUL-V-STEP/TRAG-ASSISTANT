@@ -32,6 +32,7 @@ class QADecision:
     wide_block_reason: Optional[str] = None
     slot_soft: Optional[str] = None
     step: int = 1  # 2 — решение второго шага по пунктам ответа (1.4.22)
+    ref_replaced: Optional[dict] = None  # решение, заменённое правилом ref_absent (1.4.25)
 
 
 SECOND_STEP_REASONS = {"above_hybrid", "no_candidates"}
