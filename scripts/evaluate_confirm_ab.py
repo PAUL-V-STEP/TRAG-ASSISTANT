@@ -47,12 +47,24 @@ PROMPT_SHA = {
     "v1": "6368ee4a4fa840e4363aa1f6e7ae745b1fbb6e863fd5c8f1028c2c80fda60739",
     "v2": "d73b7c65658e1ec973c3fe6184fac1a4f51bf58d6b668dbb5a1ced0b4a54d4aa",
     "v3": "eaca1c84b5ab89a084888599c6ffa3e44cd5cbde17afc3db72dd82d4995b211a",
+    "v4": "a3dc1f4ec0d75a29a37a8b447ee2d58ec7d5f9468d8e0710dd94955ae5f23a39",
 }
+
+# Общие условия проверки v4 (ТЗ 1.4.23, 5.8.1 п. 2.5.2).
+V4_CONDITIONS = {
+    "qa_base_sha256": "ca6b0fd53359e8e4458758d7998cbeedcb7b817f4595140ffb5e69f2f243443b",
+    "kb_version": "7f27c1309807",
+    "model": "openai/gpt-6-luna",
+    "qa_item_rows": "facts",
+    "qa_item_text": "with_question",
+}
+DEV2_SHA = "2a3a86a2e26592c2a083494babb8f254135aab39609715690fd2c46779d5e2e1"
 
 VARIANTS = {
     "v1": {"show_matched": False, "prompt_version": 1, "matched_prompt_version": None},
     "v2": {"show_matched": True, "prompt_version": 2, "matched_prompt_version": 2},
     "v3": {"show_matched": True, "prompt_version": 3, "matched_prompt_version": 3},
+    "v4": {"show_matched": True, "prompt_version": 4, "matched_prompt_version": 4},
 }
 
 
@@ -117,6 +129,24 @@ def refuse_existing_out(path: Path) -> None:
         raise SystemExit(f"файл результата уже есть: {path}")
 
 
+def run_conditions(settings, pipeline) -> dict:
+    return {
+        "qa_base_sha256": pipeline.qa.qa_base_sha256,
+        "kb_version": pipeline.kb_version,
+        "model": settings.LLM_MODEL,
+        "qa_item_rows": settings.QA_ITEM_ROWS,
+        "qa_item_text": settings.QA_ITEM_TEXT,
+    }
+
+
+def require_v4_conditions(settings, pipeline) -> None:
+    """Останавливает проверку v4 до платных вызовов, если условия отличаются от ТЗ."""
+    actual = run_conditions(settings, pipeline)
+    wrong = [f"{key}={actual[key]}, нужно {value}" for key, value in V4_CONDITIONS.items() if actual[key] != value]
+    if wrong:
+        raise SystemExit("условия проверки v4 не выполнены: " + "; ".join(wrong))
+
+
 def variant_overrides(variant: str) -> dict[str, str]:
     spec = VARIANTS[variant]
     overrides = {
@@ -132,14 +162,17 @@ def variant_overrides(variant: str) -> dict[str, str]:
     }
     if spec["matched_prompt_version"] is not None:
         overrides["QA_CONFIRM_MATCHED_PROMPT_VERSION"] = str(spec["matched_prompt_version"])
-    if variant == "v3":
+    if variant in {"v3", "v4"}:
         overrides["QA_CONFIRM_BAND_SELECTED"] = "false"
+    if variant == "v4":
+        overrides["QA_ITEM_ROWS"] = V4_CONDITIONS["qa_item_rows"]
+        overrides["QA_ITEM_TEXT"] = V4_CONDITIONS["qa_item_text"]
     return overrides
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--variant", choices=("v1", "v2", "v3"), required=True)
+    parser.add_argument("--variant", choices=tuple(VARIANTS), required=True)
     parser.add_argument("--run", type=int, required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--dev-file")
@@ -154,6 +187,8 @@ def prepare_run(args: argparse.Namespace) -> dict:
     if not dev_path.is_absolute():
         dev_path = (PROJECT_ROOT / dev_path).resolve()
     data = load_question_set(dev_path)
+    if args.variant == "v4" and file_sha256(dev_path) != DEV2_SHA:
+        raise SystemExit(f"v4 проверяется на DEV2, укажите --dev-file; SHA-256 набора {dev_path.name} не совпадает")
     return {
         "settings": settings,
         "dev_path": dev_path,
@@ -176,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
         problem = pipeline.qa.items_problem()
         if problem:
             raise SystemExit(f"{problem}: выполните qa_tool build")
+        if args.variant == "v4":
+            require_v4_conditions(settings, pipeline)
         print(f"QA_ITEM_ROWS={settings.QA_ITEM_ROWS} QA_ITEM_TEXT={settings.QA_ITEM_TEXT}", flush=True)
         item_texts = {vid: text for vid, _qa_id, text in configured_rows(pipeline.qa.records, settings)}
         records = {record["id"]: record for record in pipeline.qa.records}

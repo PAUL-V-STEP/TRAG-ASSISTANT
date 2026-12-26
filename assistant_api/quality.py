@@ -64,6 +64,17 @@ def _git_sha() -> str:
 
 
 PASS_THRESHOLD = 87
+WATCHED_TESTS = ("n03", "t042", "t048")
+
+
+def _confirm_prompt(settings) -> dict:
+    """Номер и SHA-256 действующего промпта qa_confirm."""
+    import hashlib
+
+    from assistant_api.qa_layer.confirm import effective_prompt_version, require_confirm_prompt
+
+    path = require_confirm_prompt(settings)
+    return {"version": effective_prompt_version(settings), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
 def _summarize_run(settings, results: list[dict], client, sha: str) -> dict:
@@ -186,6 +197,7 @@ def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
         index_version = getattr(vector_store, "index_version", "")
 
     sha = _git_sha()
+    prompt = _confirm_prompt(settings)
     summaries = []
     for _ in range(runs_required):
         try:
@@ -226,6 +238,7 @@ def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
         "Модель: `openai/gpt-6-luna`, reasoning_effort=`none`",
         f"index_version: `{index_version}`",
         f"SHA: `{sha}`",
+        f"Промпт qa_confirm: v{prompt['version']}, SHA-256 `{prompt['sha256']}`",
         "memory_isolation=per_item",
         "cache=off",
         f"QA_ITEM_ROWS={getattr(settings, 'QA_ITEM_ROWS', 'off')}, QA_ITEM_TEXT={getattr(settings, 'QA_ITEM_TEXT', 'with_question')}",
@@ -257,6 +270,15 @@ def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
     )
     if len(unstable) > 5:
         lines.append("Неустойчивых тестов больше 5: сообщение владельцу, gate не меняется.")
+    lines.extend(["", "## Отдельные вопросы", ""])
+    watched = {row["id"]: row for row in stability if row["id"] in WATCHED_TESTS}
+    for test_id in WATCHED_TESTS:
+        runs_text = "; ".join(
+            f"{item.get('decision')}/{item.get('qa_id') or '-'}/{item.get('reason')}/"
+            f"{'pass' if item.get('pass') else 'fail'}"
+            for item in (watched.get(test_id) or {}).get("runs", [])
+        )
+        lines.append(f"- `{test_id}`: {runs_text or 'нет данных'}")
     lines.extend(["", "## Устойчивость", ""])
     lines.append("| Тест | unstable | прогон 1 | прогон 2 | прогон 3 |")
     lines.append("|---|---|---|---|---|")
@@ -299,6 +321,7 @@ def run_quality(settings, *, run_tests_fn=None, pipeline_parts_fn=None) -> int:
         json.dumps(
             {
                 "sha": sha,
+                "qa_confirm_prompt": prompt,
                 "accepted": accepted,
                 "runs": [
                     {key: value for key, value in item.items() if key != "real"}
