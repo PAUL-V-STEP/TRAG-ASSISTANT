@@ -192,6 +192,8 @@ def test_ragas_receives_explicit_judge_and_embeddings_and_complete_report(tmp_pa
     assert captured["llm"] is judge
     assert captured["embeddings"] is embeddings
     assert captured["raise_exceptions"] is False
+    # До 17 фрагментов на вопрос по очереди, около 50 с на вызов: 180 с по умолчанию мало.
+    assert captured["run_config"].timeout >= 17 * 50 * 2
     assert len(pipeline.calls) == 50
     assert all(call[1]["source"] == "eval" for call in pipeline.calls)
     assert all(call[1]["use_cache"] is False for call in pipeline.calls)

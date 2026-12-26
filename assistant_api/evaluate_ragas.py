@@ -33,6 +33,7 @@ from ragas import evaluate
 from ragas.embeddings import LangchainEmbeddingsWrapper
 from ragas.llms import LangchainLLMWrapper
 from ragas.metrics import context_precision, faithfulness
+from ragas.run_config import RunConfig
 
 from assistant_api.errors import EvaluationIncompleteError
 from assistant_api.llm_client import mask_sensitive
@@ -55,6 +56,10 @@ BASE_CASE_IDS = ("r01", "r02", "r03", "r04", "r05")
 MIN_AVERAGE = 0.7
 MIN_SECTION_CASES = 45
 MIN_FACT_CASES = 43
+
+# Context Precision проверяет фрагменты по очереди (до 17 на вопрос, около 50 с на вызов),
+# поэтому стандартных 180 с на показатель не хватает. На оценки предел не влияет.
+JUDGE_TIMEOUT_S = 3600
 
 
 def _output(*args, **kwargs):
@@ -693,6 +698,7 @@ def run_evaluation(
             llm=judge,
             embeddings=judge_embeddings,
             raise_exceptions=False,
+            run_config=RunConfig(timeout=JUDGE_TIMEOUT_S),
         )
         faithfulness_values, precision_values = validated_metrics(result, len(cases))
         context_verdicts = extract_context_verdicts(result, prepared_cases)
