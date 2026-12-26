@@ -18,12 +18,17 @@ HOLDOUT_SIZE = 50
 MIN_CORRECT = 43
 
 
-def assert_h2_frozen(path: Path, changelog: Path, expected_sha: str) -> str:
+def assert_frozen(path: Path, changelog: Path, expected_sha: str, name: str) -> str:
+    """Проверяет замороженный набор: SHA-256 файла, запись в CHANGELOG.md и 50 вопросов."""
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != expected_sha or expected_sha not in changelog.read_text(encoding="utf-8"):
-        raise ValueError("H2 не совпадает с замороженным SHA-256")
+        raise ValueError(f"{name} не совпадает с замороженным SHA-256")
     load_holdout(path)
     return digest
+
+
+def assert_h2_frozen(path: Path, changelog: Path, expected_sha: str) -> str:
+    return assert_frozen(path, changelog, expected_sha, "H2")
 
 
 def load_holdout(path: Path) -> list[dict]:
@@ -176,7 +181,8 @@ def _record_ok(actual: str | None, expected: str | None, records: dict) -> bool:
     return _group(actual, records) == _group(expected, records)
 
 
-def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = None, min_eligible: int = 35, band_max: float = 0.25) -> dict:
+def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = None, min_eligible: int = 35, band_max: float = 0.25, *, regression: bool = False) -> dict:
+    """Gate 5.10.5. При ``regression=True`` (H2, п. 7) решение по полосе в итог не входит."""
     import math
 
     if len(cases) != HOLDOUT_SIZE or len(results) != HOLDOUT_SIZE:
@@ -259,7 +265,7 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
     decision_defined = len(eligible) >= min_eligible
     decision_passed = decision_defined and eligible_ok >= need
     facts_passed = factual_ok >= MIN_CORRECT and false_direct == 0
-    passed = bool(decision_passed and facts_passed)
+    passed = bool(facts_passed and (regression or decision_passed))
     return {
         "decision_accuracy": decision_all / HOLDOUT_SIZE,
         "decision_accuracy_in_band": (eligible_ok / len(eligible)) if eligible else 0.0,
@@ -281,20 +287,30 @@ def evaluate_h2(cases: list[dict], results: list[dict], records: dict | None = N
         "second_step_correct": sum(row["qa_step"] == 2 and bool(row["decision_correct"]) for row in details),
         "factual_semantic": None,
         "passed": passed,
+        "regression": regression,
         "memory_isolation": "per_item",
         "details": details,
     }
 
 
-def write_h2_report(report: dict, path: Path, *, source: str) -> None:
+def write_h2_report(report: dict, path: Path, *, source: str, name: str = "H2", sha256: str = "") -> None:
+    """Отчёт 5.10.5 для H2 (регрессия) и H3 (приёмка)."""
+    regression = bool(report.get("regression"))
+    band_note = " (информационно)" if regression else ""
     lines = [
-        "# Приёмка H2",
+        f"# {'Регрессия' if regression else 'Приёмка'} {name}",
         "",
+        "- Назначение: " + (
+            "регрессия; gate — факты не менее 43 из 50 и 0 ложных direct"
+            if regression
+            else "приёмка; gate — решение по полосе, факты не менее 43 из 50 и 0 ложных direct"
+        ),
+        *([f"- SHA-256 набора: `{sha256}`"] if sha256 else []),
         f"- Источник: `{source}`",
         f"- Дата UTC: {datetime.now(timezone.utc).isoformat()}",
         f"- decision_accuracy по всем 50: {report['decision_accuracy']:.2%} (информационно)",
         f"- decision_accuracy_in_band: {report['eligible_correct']}/{report['eligible']}; нужно {report['eligible_need']}",
-        f"- Gate решения: {report['decision_gate']}",
+        f"- Gate решения: {report['decision_gate']}{band_note}",
         f"- factual_answer_accuracy: {report['factual_answer_accuracy']:.2%} ({report['factual_correct']}/50)",
         f"- factual_strict: {report.get('factual_strict', 0)}/50 (информационно)",
         f"- Ложных direct: {report['false_direct']}",

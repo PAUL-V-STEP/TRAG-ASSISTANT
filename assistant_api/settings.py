@@ -232,6 +232,7 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("QA_TEST_LEAK_THRESHOLD", "int", 90, min_v=0, max_v=100),
     FieldSpec("QA_HOLDOUT_FILE", "path", "assistant_api/data/qa/qa_holdout.yaml"),
     FieldSpec("QA_HOLDOUT2_FILE", "path", "assistant_api/data/qa/qa_holdout2.yaml"),
+    FieldSpec("QA_HOLDOUT3_FILE", "path", "assistant_api/data/qa/qa_holdout3.yaml"),
     FieldSpec("QA_DEV_FILE", "path", "assistant_api/data/qa/qa_dev.yaml"),
     FieldSpec("QA_GATE_MIN_ELIGIBLE", "int", 35, min_v=1, max_v=50),
     FieldSpec("QA_REVIEWERS_FILE", "path", "assistant_api/data/qa/reviewers.yaml"),

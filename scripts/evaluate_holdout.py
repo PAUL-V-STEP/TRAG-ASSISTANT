@@ -1,11 +1,14 @@
-"""Платный прогон H1 или H2. H2 запускается только на этапе 5."""
+"""Платный прогон H1, H2 или H3. H2 и H3 запускаются только на этапе 5.
+
+``--check`` проверяет набор без обращений к моделям.
+"""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +20,7 @@ from assistant_api.normalization.canonicalizer import canonicalize
 from assistant_api.normalization.history import DialogMemory
 from assistant_api.process_lock import ProcessLock
 from assistant_api.qa_layer.holdout import (
+    assert_frozen,
     evaluate_h2,
     evaluate_holdout,
     load_holdout,
@@ -28,6 +32,8 @@ from assistant_api.rag_pipeline import RAGPipeline
 from assistant_api.settings import PROJECT_ROOT, load_settings
 
 H2_SHA256 = "8b3226e911646907d999a77b63f43ce21e4fab9aa5ab768f9baab26372774a39"
+H3_SHA256 = "fc98cde8206ebaa338031405622b4b70e9f12a69fd0b0d57590a95193de95934"
+FROZEN = {"h2": ("QA_HOLDOUT2_FILE", H2_SHA256), "h3": ("QA_HOLDOUT3_FILE", H3_SHA256)}
 
 
 def _group_ids(records: list[dict], expected_id: str) -> list[str]:
@@ -79,14 +85,21 @@ def _expected_d(pipeline, case: dict, standalone: str, request_uuid: str) -> tup
     return distance, None
 
 
-def main() -> int:
+def _append(path: Path, row: dict) -> None:
+    """Сохраняет результат вопроса сразу: прерванный прогон можно разобрать."""
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
+
+
+def main(argv: list[str] | None = None) -> int:
     from assistant_api.normalization.canonicalizer import require_morph
 
     require_morph()
     parser = argparse.ArgumentParser()
-    parser.add_argument("--set", choices=("h1", "h2"), default="h1")
+    parser.add_argument("--set", choices=("h1", "h2", "h3"), default="h1")
     parser.add_argument("--output", default="")
-    args = parser.parse_args()
+    parser.add_argument("--check", action="store_true", help="только проверить набор, без обращений к моделям")
+    args = parser.parse_args(argv)
     settings = load_settings(
         cli_overrides={
             "QA_LAYER_ENABLED": "true",
@@ -94,16 +107,28 @@ def main() -> int:
             "QA_REQUIRE_VERIFIED": "true",
         }
     )
-    if args.set == "h2":
-        holdout_path = settings.resolve_path("QA_HOLDOUT2_FILE")
-        digest = hashlib.sha256(holdout_path.read_bytes()).hexdigest()
-        if digest != H2_SHA256:
-            raise SystemExit("SHA-256 H2 не совпадает с замороженным значением")
-        output = Path(args.output or PROJECT_ROOT / "reports" / "quality_h2.md")
+    digest = ""
+    if args.set in FROZEN:
+        field, expected_sha = FROZEN[args.set]
+        holdout_path = settings.resolve_path(field)
+        try:
+            digest = assert_frozen(holdout_path, PROJECT_ROOT / "CHANGELOG.md", expected_sha, args.set.upper())
+        except (OSError, ValueError) as exc:
+            raise SystemExit(f"Прогон не запущен: {exc}") from exc
+        output = Path(args.output or PROJECT_ROOT / "reports" / f"quality_{args.set}.md")
     else:
         holdout_path = settings.resolve_path("QA_HOLDOUT_FILE")
         output = Path(args.output or PROJECT_ROOT / "reports" / "quality_holdout.md")
     cases = load_holdout(holdout_path)
+    if args.check:
+        print(f"{args.set.upper()}: {len(cases)} вопросов, SHA-256 {digest or 'не фиксирован'}; обращений к моделям не было")
+        return 0
+    if args.set == "h3" and (PROJECT_ROOT / "reports" / "quality_h3.json").exists():
+        raise SystemExit("Прогон не запущен: отчёт H3 уже есть, H3 прогоняется один раз")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    partial = settings.data_dir() / "logs" / f"holdout_partial_{args.set}_{stamp}.jsonl"
+    partial.parent.mkdir(parents=True, exist_ok=True)
+    _append(partial, {"set": args.set, "sha256": digest, "questions": len(cases)})
     with ProcessLock(settings.data_dir(), "holdout"):
         pipeline = RAGPipeline(settings=settings)
         records = {record["id"]: record for record in pipeline.qa.records}
@@ -127,14 +152,28 @@ def main() -> int:
             normalized = result.get("normalized")
             standalone = getattr(normalized, "standalone", None) or case["question"]
             result["standalone"] = standalone
-            if args.set == "h2":
+            if args.set in FROZEN:
                 expected_d, reason = _expected_d(pipeline, case, standalone, context.request_uuid)
                 result["expected_d"] = expected_d
                 result["expected_reason"] = reason
             results.append(result)
-    if args.set == "h2":
-        report = evaluate_h2(cases, results, records, settings.QA_GATE_MIN_ELIGIBLE, settings.QA_CONFIRM_BAND_MAX_DISTANCE)
-        write_h2_report(report, output, source=str(holdout_path))
+            _append(partial, {
+                key: result.get(key)
+                for key in (
+                    "id", "status", "error_code", "error_type", "qa_decision", "qa_id", "qa_reason", "qa_step",
+                    "expected_d", "expected_reason", "standalone", "answer",
+                )
+            })
+    if args.set in FROZEN:
+        report = evaluate_h2(
+            cases,
+            results,
+            records,
+            settings.QA_GATE_MIN_ELIGIBLE,
+            settings.QA_CONFIRM_BAND_MAX_DISTANCE,
+            regression=args.set == "h2",
+        )
+        write_h2_report(report, output, source=holdout_path.name, name=args.set.upper(), sha256=digest)
     else:
         report = evaluate_holdout(cases, results)
         write_holdout_report(report, output, source=str(holdout_path))
