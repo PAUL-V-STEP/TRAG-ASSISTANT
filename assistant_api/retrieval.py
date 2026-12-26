@@ -11,10 +11,11 @@ import hashlib
 import math
 from collections import Counter
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 import numpy as np
 
+from assistant_api.normalization.canonicalizer import lemmatize_token
 from assistant_api.normalization.text_clean import tokenize
 
 RETRIEVER_CANDIDATE_K = 20
@@ -22,7 +23,7 @@ RETRIEVER_LEXICAL_K = 20
 RETRIEVER_SEMANTIC_WEIGHT = 0.7
 RETRIEVER_LEXICAL_WEIGHT = 0.3
 RETRIEVER_MMR_LAMBDA = 0.75
-CONTEXT_UNITS_K = 3
+CONTEXT_UNITS_K = 4
 BM25_K1 = 1.5
 BM25_B = 0.75
 
@@ -91,6 +92,11 @@ def _distance(query_embedding: np.ndarray, embedding: np.ndarray) -> float:
     return 1.0 - _cosine_similarity(query_embedding, embedding)
 
 
+def bm25_tokens(text: str) -> list[str]:
+    """Леммы документа и запроса для BM25 (ТЗ 1.4.24, 6.8.1 п. 2)."""
+    return [lemmatize_token(token) for token in tokenize(text)]
+
+
 class BM25Index:
     """Небольшой in-memory Okapi BM25 без внешних моделей и зависимостей."""
 
@@ -100,12 +106,14 @@ class BM25Index:
         *,
         k1: float = BM25_K1,
         b: float = BM25_B,
+        token_fn: Callable[[str], list[str]] = bm25_tokens,
     ) -> None:
         if k1 <= 0 or not 0 <= b <= 1:
             raise ValueError("Требуется k1 > 0 и 0 <= b <= 1")
         self.k1 = float(k1)
         self.b = float(b)
-        self.document_tokens = [tokenize(document) for document in documents]
+        self.token_fn = token_fn
+        self.document_tokens = [token_fn(document) for document in documents]
         self.document_lengths = np.asarray(
             [len(tokens) for tokens in self.document_tokens], dtype=np.float64
         )
@@ -129,7 +137,7 @@ class BM25Index:
             if self.average_length
             else np.zeros(count, dtype=np.float64)
         )
-        for term in set(tokenize(query)):
+        for term in set(self.token_fn(query)):
             df = self.document_frequency.get(term, 0)
             if not df:
                 continue
@@ -514,6 +522,7 @@ __all__ = [
     "CONTEXT_UNITS_K",
     "HybridRetriever",
     "RetrievalResult",
+    "bm25_tokens",
     "build_candidate_pool",
     "group_sections",
     "mmr_select_sections",

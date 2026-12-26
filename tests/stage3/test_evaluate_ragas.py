@@ -1,23 +1,52 @@
 from __future__ import annotations
 
+from copy import deepcopy
+from dataclasses import asdict
 from types import SimpleNamespace
 
 import pytest
 
 from assistant_api.errors import EvaluationIncompleteError
 from assistant_api.evaluate_ragas import (
-    EVALUATION_CASES,
     JudgeUsageCollector,
+    _acceptance,
+    _matches_any,
     _matches_expected_section,
     build_openai_judge,
+    load_ragas_cases,
     run_evaluation,
+    validate_ragas_cases,
     validated_metrics,
 )
+from assistant_api.indexing import kb_source_path
+from assistant_api.kb import load_kb_text
+from assistant_api.section_chunking import parse_canonical_sections
 from assistant_api.settings import load_settings
+
+_SETTINGS = load_settings()
+KB_TEXT, KB_PATH, KB_VERSION = load_kb_text(_SETTINGS)
+DATASET = load_ragas_cases(_SETTINGS.resolve_path("RAGAS_CASES_FILE"))
+CASES = DATASET["cases"]
+SECTIONS = [
+    asdict(section)
+    for section in parse_canonical_sections(
+        KB_TEXT,
+        source_path=kb_source_path(KB_PATH),
+        heading_max_chars=_SETTINGS.HEADING_MAX_CHARS,
+        section_context_prefix=_SETTINGS.SECTION_CONTEXT_PREFIX.strip(),
+    )
+]
+
+
+def path_of(expected):
+    return next(row["section_path"] for row in SECTIONS if _matches_expected_section(row, expected))
 
 
 class FakePipeline:
     index_version = "idx-eval"
+    kb_version = KB_VERSION
+    kb_text = KB_TEXT
+    index_registry = SimpleNamespace(sections=lambda index_version: SECTIONS)
 
     def __init__(
         self,
@@ -43,8 +72,8 @@ class FakePipeline:
                 "request_uuid": "12345678-abcd",
                 "answer": "Сервис временно недоступен",
             }
-        case = next(case for case in EVALUATION_CASES if case["question"] == question)
-        section = "9.9" if self.missing_section else case["expected_section_prefix"]
+        case = next(case for case in CASES if case["question"] == question)
+        section = "9.9" if self.missing_section else path_of(case["expected_sections"][0])
         answer = "Ответ без эталонных фактов" if self.missing_facts else case["reference"]
         return {
             "answer": answer,
@@ -79,8 +108,8 @@ class FakeEvaluationResult(dict):
         reason="Контекст полезен для эталонного ответа",
     ):
         super().__init__(
-            faithfulness=[faithfulness] * 5,
-            context_precision=[precision] * 5,
+            faithfulness=[faithfulness] * 50,
+            context_precision=[precision] * 50,
         )
         traces = {}
         if include_traces:
@@ -163,22 +192,23 @@ def test_ragas_receives_explicit_judge_and_embeddings_and_complete_report(tmp_pa
     assert captured["llm"] is judge
     assert captured["embeddings"] is embeddings
     assert captured["raise_exceptions"] is False
-    assert len(pipeline.calls) == 5
+    assert len(pipeline.calls) == 50
     assert all(call[1]["source"] == "eval" for call in pipeline.calls)
     assert all(call[1]["use_cache"] is False for call in pipeline.calls)
     assert all(call[1]["session_id"].startswith("eval:") for call in pipeline.calls)
     report = (tmp_path / "reports" / "ragas_gpt-6-luna.md").read_text(encoding="utf-8")
     assert "0.8500" in report
-    assert "spec_version: `1.4.11`" in report
+    assert "spec_version: `1.4.24`" in report
     assert "index_version: `idx-eval`" in report
-    assert "Expected-section hits: 5/5" in report
-    assert "Все факты эталона: 5/5" in report
-    assert "Набор: `EVALUATION_CASES`" in report
+    assert "Expected-section hits: 50/50" in report
+    assert "Все факты эталона: 50/50" in report
+    assert f"SHA-256 `{DATASET['sha256']}`" in report
+    assert "| r01–r05 |" in report and "| r06–r50 |" in report
     assert "| Context | Section | Rank | Verdict | Reason |" in report
     assert "Контекст полезен" in report
     assert "rank=1" in report
     assert "openai-test-key" not in report
-    assert "малая выборка" in report
+    assert "ограниченная выборка" in report
     assert "не является независимой" in report
 
 
@@ -207,17 +237,17 @@ def test_expected_section_matches_real_index_path_with_trailing_period():
 
 def test_nan_infinite_or_missing_metric_means_incomplete(tmp_path):
     with pytest.raises(EvaluationIncompleteError):
-        validated_metrics({"faithfulness": [float("nan")] * 5, "context_precision": [0.8] * 5})
+        validated_metrics({"faithfulness": [float("nan")] * 50, "context_precision": [0.8] * 50})
     with pytest.raises(EvaluationIncompleteError):
-        validated_metrics({"faithfulness": [float("inf")] * 5, "context_precision": [0.8] * 5})
+        validated_metrics({"faithfulness": [float("inf")] * 50, "context_precision": [0.8] * 50})
     with pytest.raises(EvaluationIncompleteError):
-        validated_metrics({"faithfulness": [0.8] * 4, "context_precision": [0.8] * 5})
+        validated_metrics({"faithfulness": [0.8] * 49, "context_precision": [0.8] * 50})
 
     code = run_fake(
         tmp_path,
         evaluate_fn=lambda **kwargs: {
-            "faithfulness": [float("nan")] * 5,
-            "context_precision": [0.8] * 5,
+            "faithfulness": [float("nan")] * 50,
+            "context_precision": [0.8] * 50,
         },
     )
     assert code == 1
@@ -229,6 +259,10 @@ def test_judge_error_is_incomplete_not_a_pass(tmp_path):
         raise RuntimeError("judge failed")
 
     assert run_fake(tmp_path, evaluate_fn=failing_evaluate) == 1
+    assert run_fake(tmp_path) == 0
+    report = tmp_path / "reports" / "ragas_gpt-6-luna.md"
+    assert "judge failed" in report.read_text(encoding="utf-8")
+    report.unlink()
     assert not (tmp_path / "reports" / "ragas_gpt-6-luna.md").exists()
 
 
@@ -272,9 +306,9 @@ def test_below_threshold_is_not_accepted(tmp_path):
 @pytest.mark.parametrize(
     ("pipeline_kwargs", "expected_text"),
     [
-        ({"missing_section": True}, "Expected-section hits: 0/5"),
-        ({"missing_facts": True}, "Все факты эталона: 0/5"),
-        ({"no_context": True}, "no_context: 5 (требуется 0)"),
+        ({"missing_section": True}, "Expected-section hits: 0/50"),
+        ({"missing_facts": True}, "Все факты эталона: 0/50"),
+        ({"no_context": True}, "no_context: 50 (требуется 0)"),
     ],
 )
 def test_additional_criteria_are_acceptance_gates(tmp_path, pipeline_kwargs, expected_text):
@@ -313,3 +347,123 @@ def test_openai_key_and_judge_model_are_used_only_by_builder(monkeypatch):
     assert judge[0] == "judge"
     assert judge[2]["bypass_temperature"] is True
     assert embeddings[0] == "embeddings"
+
+
+def _drop_last(data):
+    data["cases"].pop()
+
+
+def _duplicate_id(data):
+    data["cases"][1]["id"] = "r01"
+
+
+def _draft(data):
+    data["status"] = "draft"
+
+
+def _other_kb(data):
+    data["kb_version"] = "000000000000"
+
+
+def _unknown_section(data):
+    data["cases"][5]["expected_sections"] = ["9.9"]
+
+
+def _fact_not_in_reference(data):
+    data["cases"][5]["facts"] = ["987 мин"]
+
+
+def _fact_not_in_section(data):
+    data["cases"][5]["facts"] = ["987 мин"]
+    data["cases"][5]["reference"] += " 987 мин."
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (_drop_last, "записей 49"),
+        (_duplicate_id, "повтор id"),
+        (_draft, "не утверждён"),
+        (_other_kb, "kb_version"),
+        (_unknown_section, "нет в индексе"),
+        (_fact_not_in_reference, "нет в reference"),
+        (_fact_not_in_section, "нет в разделе"),
+    ],
+)
+def test_243_invalid_dataset_stops_before_paid_calls(tmp_path, monkeypatch, change, message):
+    data = deepcopy(DATASET)
+    change(data)
+    with pytest.raises(EvaluationIncompleteError, match=message):
+        validate_ragas_cases(data, kb_version=KB_VERSION, sections=SECTIONS, kb_text=KB_TEXT)
+    monkeypatch.setattr("assistant_api.evaluate_ragas.load_ragas_cases", lambda path: data)
+    pipeline = FakePipeline()
+    code = run_fake(
+        tmp_path, pipeline, evaluate_fn=lambda **kwargs: pytest.fail("judge must not be called")
+    )
+    assert code == 1
+    assert pipeline.calls == []
+
+
+def test_243_approved_dataset_is_valid():
+    cases = validate_ragas_cases(DATASET, kb_version=KB_VERSION, sections=SECTIONS, kb_text=KB_TEXT)
+    assert len(cases) == 50
+
+
+def test_244_title_matches_only_last_path_element():
+    parent = "АЛ › 4.3.2. Ежедневное техническое обслуживание (ЕО)"
+    expected = "title:4.3.2. ежедневное техническое обслуживание (ео)"
+    assert _matches_expected_section({"section_path": parent}, expected)
+    assert not _matches_expected_section({"section_path": parent + " › Подготовка к выезду"}, expected)
+    assert _matches_expected_section({"metadata": {"section_path": "АЛ › Учёт"}}, "title:Учет")
+    assert not _matches_expected_section({"section_path": parent}, "title:")
+    assert _matches_any({"section_path": parent}, ["4.1.1", "4.3.2"])
+    assert not _matches_any({"section_path": parent}, ["4.1.1", "4.3.3"])
+
+
+def _prepared(*, sections=50, facts=50, no_context=0, base_section=5, base_fact=5):
+    """Промахи сначала у r01–r05 (по base_*), остальные — с конца набора."""
+    rows = [
+        {
+            "id": f"r{number:02d}",
+            "expected_section_hits": [{}],
+            "fact_results": [{"fact": "x", "present": True, "strict": True}],
+            "status": "ok",
+            "no_context": False,
+        }
+        for number in range(1, 51)
+    ]
+
+    def missed(total, base):
+        in_base = 5 - base
+        return list(range(in_base)) + list(range(50 - (50 - total - in_base), 50))
+
+    for index in missed(sections, base_section):
+        rows[index]["expected_section_hits"] = []
+    for index in missed(facts, base_fact):
+        rows[index]["fact_results"][0]["present"] = False
+    for row in rows[10:10 + no_context]:
+        row["status"] = "no_context"
+        row["no_context"] = True
+    return rows
+
+
+@pytest.mark.parametrize(
+    ("average", "kwargs", "accepted"),
+    [
+        (0.7, {"sections": 45, "facts": 43}, True),
+        (0.6999, {}, False),
+        (0.9, {"sections": 44}, False),
+        (0.9, {"facts": 42}, False),
+        (0.9, {"sections": 49, "base_section": 4}, False),
+        (0.9, {"facts": 49, "base_fact": 4}, False),
+        (0.9, {"no_context": 1}, False),
+    ],
+)
+def test_245_acceptance_boundaries(average, kwargs, accepted):
+    assert _acceptance(average, _prepared(**kwargs))["accepted"] is accepted
+
+
+def test_245_single_nan_is_incomplete():
+    values = [0.9] * 49 + [float("nan")]
+    with pytest.raises(EvaluationIncompleteError):
+        validated_metrics({"faithfulness": values, "context_precision": [0.9] * 50})

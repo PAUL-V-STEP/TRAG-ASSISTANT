@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from assistant_api.context import RequestContext
-from assistant_api.evaluate_ragas import EVALUATION_CASES, _matches_expected_section
+from assistant_api.evaluate_ragas import _matches_any, load_ragas_cases, validate_ragas_cases
 from assistant_api.normalization.canonicalizer import require_morph
 from assistant_api.normalization.history import DialogMemory
 from assistant_api.normalization.pipeline import normalize_query
@@ -47,21 +48,21 @@ def diagnose_case(pipeline: RAGPipeline, case: dict) -> list[str]:
                 "total_ms": 0,
             },
         )
-    prefix = case["expected_section_prefix"]
+    prefix = case["expected_sections"]
     lines = [
         f"## Вопрос: {case['question']}",
         "",
-        f"Ожидаемый префикс: `{prefix}`",
+        f"Ожидаемый раздел: `{'; '.join(prefix)}`",
         f"Standalone: {nq.standalone or case['question']}",
         "",
     ]
     final_hits = [
-        document for document in retrieval["context_docs"] if _matches_expected_section(document, prefix)
+        document for document in retrieval["context_docs"] if _matches_any(document, prefix)
     ]
     lines.append(f"В финальном контексте: {len(final_hits)}")
     lines.append("")
     pool_hits = [
-        document for document in retrieval["retrieved_docs"] if _matches_expected_section(document, prefix)
+        document for document in retrieval["retrieved_docs"] if _matches_any(document, prefix)
     ]
     lines.append("Пул 6.8.1:")
     if not pool_hits:
@@ -80,7 +81,7 @@ def diagnose_case(pipeline: RAGPipeline, case: dict) -> list[str]:
     lines.append("Исход MMR 6.8.3:")
     selected = retrieval.get("selected_sections") or []
     expected_selected = [
-        section for section in selected if _matches_expected_section(section, prefix)
+        section for section in selected if _matches_any(section, prefix)
     ]
     if not selected:
         lines.append("- MMR не вернул разделы.")
@@ -128,21 +129,33 @@ def diagnose_case(pipeline: RAGPipeline, case: dict) -> list[str]:
     return lines
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--id", default="r01", help="id вопроса из ragas_cases.yaml")
+    args = parser.parse_args(argv)
     require_morph()
     settings = load_settings().with_overrides({"QA_LAYER_ENABLED": False, "QA_MODE": "off"})
-    case = EVALUATION_CASES[0]
+    dataset = load_ragas_cases(settings.resolve_path("RAGAS_CASES_FILE"))
+    case = next((item for item in dataset["cases"] if item["id"] == args.id), None)
+    if case is None:
+        parser.error(f"В наборе нет вопроса {args.id}")
     with ProcessLock(settings.data_dir(), "eval"):
         pipeline = RAGPipeline(settings=settings)
+        validate_ragas_cases(
+            dataset,
+            kb_version=pipeline.kb_version,
+            sections=pipeline.index_registry.sections(pipeline.index_version),
+            kb_text=pipeline.kb_text,
+        )
         lines = [
-            "# Диагностика RAGAS вопроса 1",
+            f"# Диагностика RAGAS вопроса {args.id}",
             "",
             f"index_version: `{pipeline.index_version}`",
             "Правила 6.8–6.9 по этому отчёту не менялись.",
             "",
         ]
         lines.extend(diagnose_case(pipeline, case))
-    out = PROJECT_ROOT / "reports" / "ragas_section_diag_q1.md"
+    out = PROJECT_ROOT / "reports" / f"ragas_section_diag_{args.id}.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     print(out)
     return 0
