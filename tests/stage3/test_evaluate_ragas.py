@@ -1,14 +1,19 @@
 from __future__ import annotations
 
+import asyncio
+import json
 from copy import deepcopy
 from dataclasses import asdict
 from types import SimpleNamespace
 
 import pytest
+from langchain_core.outputs import Generation, LLMResult
+from ragas.llms import BaseRagasLLM
 
 from assistant_api.errors import EvaluationIncompleteError
 from assistant_api.evaluate_ragas import (
     JudgeUsageCollector,
+    PartialResults,
     _acceptance,
     _matches_any,
     _matches_expected_section,
@@ -349,6 +354,127 @@ def test_openai_key_and_judge_model_are_used_only_by_builder(monkeypatch):
     assert judge[0] == "judge"
     assert judge[2]["bypass_temperature"] is True
     assert embeddings[0] == "embeddings"
+
+
+class OfflineJudge(BaseRagasLLM):
+    """Судья для настоящего RAGAS без сети; на вопросе ``slow`` зависает на втором фрагменте."""
+
+    slow = None
+
+    def generate_text(self, *args, **kwargs):
+        raise AssertionError("ожидается только асинхронный вызов")
+
+    def is_finished(self, response):
+        return True
+
+    async def agenerate_text(self, prompt, *args, **kwargs):
+        text = prompt.to_string()
+        if "useful in arriving" in text:
+            # Входные данные стоят в конце промпта, после примеров RAGAS.
+            tail = text[-3000:]
+            if self.slow and self.slow in tail and "Дополнительный фрагмент" in tail:
+                await asyncio.sleep(60)
+            data = {"verdict": 1, "reason": "полезен, openai-test-key"}
+        elif "directly inferred" in text:
+            data = {"statements": [{"statement": "s", "reason": "есть в контексте", "verdict": 1}]}
+        else:
+            data = {"statements": ["s"]}
+        return LLMResult(generations=[[Generation(text=json.dumps(data, ensure_ascii=False))]])
+
+
+def partial_rows(tmp_path):
+    (path,) = (tmp_path / "logs").glob("ragas_partial_*.jsonl")
+    text = path.read_text(encoding="utf-8")
+    return path, text, [json.loads(line) for line in text.splitlines()]
+
+
+def run_offline_ragas(tmp_path, monkeypatch, slow=None):
+    from ragas import evaluate
+
+    monkeypatch.setenv("OPENAI_API_KEY", "openai-test-key")
+    monkeypatch.setattr("ragas._analytics.do_not_track", lambda: True)
+    judge = OfflineJudge()
+    judge.slow = slow
+    code = run_evaluation(
+        settings_for(tmp_path),
+        FakePipeline(),
+        evaluate_fn=evaluate,
+        judge=judge,
+        judge_embeddings=object(),
+        collector=JudgeUsageCollector(),
+    )
+    return code, *partial_rows(tmp_path)
+
+
+def test_partial_scores_survive_judge_timeout(tmp_path, monkeypatch):
+    monkeypatch.setattr("assistant_api.evaluate_ragas.JUDGE_TIMEOUT_S", 5)
+    code, path, text, rows = run_offline_ragas(tmp_path, monkeypatch, slow=CASES[6]["question"])
+    assert code == 1
+    assert not (tmp_path / "reports" / "ragas_gpt-6-luna.md").exists()
+    assert [row["id"] for row in rows if row["kind"] == "answer"] == [case["id"] for case in CASES]
+
+    scores = {(row["metric"], row["id"]): row["value"] for row in rows if row["kind"] == "score"}
+    assert len(scores) == 99
+    assert ("context_precision", "r07") not in scores
+    assert scores["faithfulness", "r07"] == 1.0
+    assert scores["context_precision", "r01"] == pytest.approx(1.0)
+    (error,) = [row for row in rows if row["kind"] == "score_error"]
+    assert (error["id"], error["metric"], error["steps"]) == ("r07", "context_precision", 2)
+    assert "TimeoutError" in error["error"]
+    # Первый вердикт прерванного вопроса тоже оплачен и сохранён.
+    steps = [row for row in rows if row["kind"] == "judge_step" and row["metric"] == "context_precision"]
+    assert [row["step"] for row in steps if row["id"] == "r07"] == [1]
+    assert [row["step"] for row in steps if row["id"] == "r08"] == [1, 2]
+    assert steps[0]["output"][0]["verdict"] == 1
+
+    assert rows[-1]["kind"] == "finish" and rows[-1]["status"] == "incomplete"
+    assert rows[-1]["scores"] == {"faithfulness": 50, "context_precision": 49}
+    assert "openai-test-key" not in text
+    record = json.loads((tmp_path / "reports" / "ragas_incomplete.jsonl").read_text(encoding="utf-8"))
+    assert record["scores"] == rows[-1]["scores"]
+    assert record["partial_file"] == f"logs/{path.name}"
+
+
+def test_partial_results_do_not_change_complete_run(tmp_path, monkeypatch):
+    code, _, _, rows = run_offline_ragas(tmp_path, monkeypatch)
+    assert code == 0
+    assert rows[-1]["status"] == "complete"
+    assert rows[-1]["scores"] == {"faithfulness": 50, "context_precision": 50}
+    assert "**Среднее: 1.0000**" in (tmp_path / "reports" / "ragas_gpt-6-luna.md").read_text(encoding="utf-8")
+    assert not (tmp_path / "reports" / "ragas_incomplete.jsonl").exists()
+
+
+def test_partial_answers_survive_judge_crash_and_are_not_reused(tmp_path):
+    def failing_evaluate(**kwargs):
+        raise RuntimeError("judge failed")
+
+    assert run_fake(tmp_path, evaluate_fn=failing_evaluate) == 1
+    _, _, rows = partial_rows(tmp_path)
+    assert sum(row["kind"] == "answer" for row in rows) == 50
+    assert rows[-1]["reason"] == "judge failed"
+    pipeline = FakePipeline()
+    assert run_fake(tmp_path, pipeline) == 0
+    assert len(pipeline.calls) == 50
+    assert len(list((tmp_path / "logs").glob("ragas_partial_*.jsonl"))) == 2
+
+
+def test_unwritable_partial_file_stops_before_paid_calls(tmp_path):
+    (tmp_path / "logs").write_text("не папка", encoding="utf-8")
+    pipeline = FakePipeline()
+    assert run_fake(tmp_path, pipeline) == 1
+    assert pipeline.calls == []
+
+
+def test_partial_write_failure_does_not_stop_paid_run(tmp_path, monkeypatch):
+    original = PartialResults._append
+
+    def broken(self, kind, fields):
+        if kind != "start":
+            raise OSError("диск заполнен")
+        original(self, kind, fields)
+
+    monkeypatch.setattr(PartialResults, "_append", broken)
+    assert run_fake(tmp_path) == 0
 
 
 def _drop_last(data):

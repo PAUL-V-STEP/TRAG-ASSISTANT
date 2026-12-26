@@ -10,6 +10,7 @@ import os
 import re
 import sqlite3
 import sys
+import threading
 import uuid
 from collections.abc import Mapping
 from datetime import datetime, timezone
@@ -30,6 +31,7 @@ from datasets import Dataset
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from ragas import evaluate
+from ragas.callbacks import ChainType
 from ragas.embeddings import LangchainEmbeddingsWrapper
 from ragas.llms import LangchainLLMWrapper
 from ragas.metrics import context_precision, faithfulness
@@ -158,6 +160,122 @@ class JudgeUsageCollector(BaseCallbackHandler):
             self.cost_usd = (self.cost_usd or 0.0) + float(cost)
 
 
+class PartialResults(BaseCallbackHandler):
+    """Пишет ответы, вердикты и оценки на диск по мере готовности.
+
+    Файл ``logs/ragas_partial_<run_id>.jsonl`` нужен для разбора незавершённого прогона.
+    Программа его не читает: повтор выполняется целиком (5.5.1 п. 6).
+    """
+
+    def __init__(self, path: Path, collector: JudgeUsageCollector | None = None):
+        self.path = path
+        self.collector = collector
+        self.scores = {name: 0 for name in METRIC_NAMES}
+        self._case_ids: list[str] = []
+        self._runs: dict[Any, dict[str, Any]] = {}
+        self._lock = threading.Lock()
+
+    def start(self, **fields) -> None:
+        """До платных вызовов: если файл недоступен для записи, прогон не начинается."""
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self._append("start", fields)
+        except OSError as exc:
+            raise EvaluationIncompleteError(f"Файл частичных оценок недоступен: {exc}") from exc
+
+    def write(self, kind: str, **fields) -> None:
+        """Сбой записи посреди прогона не должен терять уже оплаченную работу."""
+        try:
+            self._append(kind, fields)
+        except (OSError, TypeError, ValueError) as exc:
+            logger.error("Частичная оценка не записана: %s", exc)
+
+    def _append(self, kind: str, fields: Mapping[str, Any]) -> None:
+        row = {"ts_utc": datetime.now(timezone.utc).isoformat(), "kind": kind, **fields}
+        line = json.dumps(_masked(row), ensure_ascii=False, allow_nan=False)
+        with self._lock, self.path.open("a", encoding="utf-8") as stream:
+            stream.write(line + "\n")
+
+    def add_answer(self, case: Mapping[str, Any]) -> None:
+        self._case_ids.append(str(case["id"]))
+        self.write(
+            "answer",
+            id=case["id"],
+            question=case["question"],
+            answer=case["answer"],
+            contexts=len(case["contexts"]),
+            section_hit=bool(case["expected_section_hits"]),
+            missing_facts=[fact["fact"] for fact in case["fact_results"] if not fact["present"]],
+            no_context=case["no_context"],
+        )
+
+    def finish(self, status: str, reason: str | None = None) -> None:
+        collector = self.collector
+        self.write(
+            "finish",
+            status=status,
+            reason=reason,
+            scores=self.scores,
+            judge_calls=collector.calls if collector else None,
+            judge_prompt_tokens=collector.prompt_tokens if collector else None,
+            judge_completion_tokens=collector.completion_tokens if collector else None,
+        )
+
+    def on_chain_start(self, serialized, inputs, *, run_id, parent_run_id=None, metadata=None, **kwargs):
+        metadata = metadata or {}
+        kind = metadata.get("type")
+        run = {"kind": kind, "name": (serialized or {}).get("name"), "steps": 0}
+        parent = self._runs.get(parent_run_id)
+        if kind == ChainType.ROW:
+            run["id"] = self._case_ids[int(metadata["row_index"])]
+        elif parent is not None and "id" in parent:
+            run["id"] = parent["id"]
+            if parent["kind"] == ChainType.METRIC:
+                parent["steps"] += 1
+                run["metric"], run["step"] = parent["name"], parent["steps"]
+        self._runs[run_id] = run
+
+    def on_chain_end(self, outputs, *, run_id, **kwargs):
+        run = self._runs.pop(run_id, None) or {}
+        output = (outputs or {}).get("output")
+        if run.get("kind") == ChainType.METRIC:
+            value = float(output)
+            finite = math.isfinite(value)
+            self.scores[run["name"]] += finite
+            self.write("score", id=run["id"], metric=run["name"], value=value if finite else None)
+        elif "metric" in run:
+            items = output if isinstance(output, list) else [output]
+            # Для Context Precision step — номер фрагмента контекста.
+            self.write(
+                "judge_step",
+                id=run["id"],
+                metric=run["metric"],
+                step=run["step"],
+                output=[item.model_dump() if hasattr(item, "model_dump") else item for item in items],
+            )
+
+    def on_chain_error(self, error, *, run_id, **kwargs):
+        run = self._runs.pop(run_id, None) or {}
+        if run.get("kind") == ChainType.METRIC:
+            self.write(
+                "score_error",
+                id=run["id"],
+                metric=run["name"],
+                steps=run["steps"],
+                error=f"{type(error).__name__}: {error}",
+            )
+
+
+def _masked(value: Any) -> Any:
+    if isinstance(value, str):
+        return mask_sensitive(value, [os.getenv("OPENAI_API_KEY")], limit=None)
+    if isinstance(value, Mapping):
+        return {key: _masked(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_masked(item) for item in value]
+    return value
+
+
 def build_openai_judge(api_key: str, settings):
     """Создаёт явных судью и embeddings; рабочий пакет этот модуль не импортирует."""
     collector = JudgeUsageCollector()
@@ -270,7 +388,7 @@ def _prepare_case(case: Mapping[str, Any], result: Mapping[str, Any]) -> dict[st
 
 
 def prepare_dataset(
-    pipeline: RAGPipeline, run_id: str, cases: list[dict[str, Any]]
+    pipeline: RAGPipeline, run_id: str, cases: list[dict[str, Any]], partial: PartialResults
 ) -> tuple[Dataset, list[dict[str, Any]]]:
     prepared_cases = []
     for case in cases:
@@ -287,6 +405,7 @@ def prepare_dataset(
                 request_uuid=result.get("request_uuid"),
             )
         prepared_cases.append(_prepare_case(case, result))
+        partial.add_answer(prepared_cases[-1])
     dataset = Dataset.from_dict(
         {
             "question": [case["question"] for case in prepared_cases],
@@ -441,7 +560,9 @@ def _incomplete_log(settings) -> Path:
     return settings.data_dir() / "reports" / "ragas_incomplete.jsonl"
 
 
-def _record_incomplete(settings, run_id: str, cases_sha256: str, reason: str) -> None:
+def _record_incomplete(
+    settings, run_id: str, cases_sha256: str, reason: str, partial: PartialResults
+) -> None:
     """Незавершённый прогон тоже попадает в отчёт (5.5.1 п. 6)."""
     path = _incomplete_log(settings)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -450,6 +571,8 @@ def _record_incomplete(settings, run_id: str, cases_sha256: str, reason: str) ->
         "run_id": run_id,
         "cases_sha256": cases_sha256,
         "reason": reason,
+        "scores": partial.scores,
+        "partial_file": f"logs/{partial.path.name}",
     }
     with path.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -677,6 +800,7 @@ def run_evaluation(
     run_id = str(uuid.uuid4())
     dataset_info: dict[str, Any] = {}
     paid_started = False
+    partial = PartialResults(settings.data_dir() / "logs" / f"ragas_partial_{run_id}.jsonl", collector)
     try:
         dataset_info = load_ragas_cases(settings.resolve_path("RAGAS_CASES_FILE"))
         cases = validate_ragas_cases(
@@ -685,13 +809,21 @@ def run_evaluation(
             sections=pipeline.index_registry.sections(pipeline.index_version),
             kb_text=pipeline.kb_text,
         )
+        partial.start(
+            run_id=run_id,
+            spec_version=SPEC_VERSION,
+            cases_sha256=dataset_info["sha256"],
+            index_version=pipeline.index_version,
+            judge_model=settings.RAGAS_JUDGE_MODEL,
+        )
         paid_started = True
-        dataset, prepared_cases = prepare_dataset(pipeline, run_id, cases)
+        dataset, prepared_cases = prepare_dataset(pipeline, run_id, cases, partial)
         if judge is None or judge_embeddings is None:
             api_key = os.getenv("OPENAI_API_KEY")
             if not api_key:
                 raise EvaluationIncompleteError("OPENAI_API_KEY не установлен")
             judge, judge_embeddings, collector = build_openai_judge(api_key, settings)
+            partial.collector = collector
         result = evaluate_fn(
             dataset=dataset,
             metrics=[faithfulness, context_precision],
@@ -699,6 +831,7 @@ def run_evaluation(
             embeddings=judge_embeddings,
             raise_exceptions=False,
             run_config=RunConfig(timeout=JUDGE_TIMEOUT_S),
+            callbacks=[partial],
         )
         faithfulness_values, precision_values = validated_metrics(result, len(cases))
         context_verdicts = extract_context_verdicts(result, prepared_cases)
@@ -715,13 +848,16 @@ def run_evaluation(
         )
         average = (sum(faithfulness_values) + sum(precision_values)) / (2 * len(cases))
         accepted = _acceptance(average, prepared_cases)["accepted"]
+        partial.finish("complete")
         _output(f"Отчёт RAGAS: {report}; среднее={average:.4f}")
         return 0 if accepted else 2
     except Exception as exc:
         secrets = [os.getenv("OPENAI_API_KEY")]
         reason = mask_sensitive(str(exc), secrets)
         if paid_started:
-            _record_incomplete(settings, run_id, dataset_info["sha256"], reason)
+            partial.finish("incomplete", reason)
+            _record_incomplete(settings, run_id, dataset_info["sha256"], reason, partial)
+            _output(f"Частичные оценки: {partial.path}; получено {partial.scores}", file=sys.stderr)
         _output(f"Прогон RAGAS не завершён: {reason}", file=sys.stderr)
         return 1
 
