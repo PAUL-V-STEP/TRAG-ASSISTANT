@@ -1,0 +1,596 @@
+2026-12-26 15:56:29,008 WARNING assistant_api.rag_pipeline RETRIEVER_TOP_K устарел; используется CONTEXT_UNITS_K
+2026-12-26 15:56:29,789 INFO assistant_api.rag_pipeline Входной файл QA_BASE_FILE: path=C:\Users\PVSte\cli-practice\TRAG-ASSISTANT\assistant_api\data\qa\qa_base.yaml sha256=ca6b0fd53359e8e4458758d7998cbeedcb7b817f4595140ffb5e69f2f243443b
+2026-12-26 15:56:29,791 INFO assistant_api.rag_pipeline Входной файл MISSING_DOCS_FILE: path=C:\Users\PVSte\cli-practice\TRAG-ASSISTANT\missing_docs.yaml sha256=dddc1051a358b1553861efb0d6a8e0ac27a297b6562792b8d07baf62af095fd0
+2026-12-26 15:56:29,792 INFO assistant_api.rag_pipeline Проверка согласованной версии индекса...
+2026-12-26 15:56:36,243 INFO assistant_api.rag_pipeline qa_overlap_warnings unreviewed=0 near=169 wide=32 warn=178
+2026-12-26 15:56:36,243 INFO assistant_api.rag_pipeline TRAG Pipeline инициализирован
+2026-12-26 15:56:40,455 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:40,470 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=3564.065 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:56:41,719 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:41,737 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1198.910 cost_source=actual cost_rub=0.0549 error=None
+2026-12-26 15:56:42,452 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:42,452 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=263.172 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:43,694 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:43,695 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1159.055 cost_source=actual cost_rub=0.0841 error=None
+2026-12-26 15:56:44,312 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:44,312 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=283.482 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:56:45,404 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:45,404 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=952.190 cost_source=actual cost_rub=0.0696 error=None
+2026-12-26 15:56:46,016 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:46,018 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=206.658 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:47,118 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:47,118 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1055.413 cost_source=actual cost_rub=0.0805 error=None
+2026-12-26 15:56:47,687 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:47,699 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=195.591 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:48,783 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:48,783 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1003.993 cost_source=actual cost_rub=0.084 error=None
+2026-12-26 15:56:49,319 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:49,319 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=213.607 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:50,379 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:50,384 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=948.067 cost_source=actual cost_rub=0.0622 error=None
+2026-12-26 15:56:50,952 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:50,952 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=200.764 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:52,135 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:52,135 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1118.279 cost_source=actual cost_rub=0.0824 error=None
+2026-12-26 15:56:52,798 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:52,798 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=261.432 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:54,116 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:54,131 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1262.985 cost_source=actual cost_rub=0.0618 error=None
+2026-12-26 15:56:54,696 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:54,715 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=188.141 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:55,931 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:55,931 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1102.175 cost_source=actual cost_rub=0.0656 error=None
+2026-12-26 15:56:56,504 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:56,504 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=209.000 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:57,532 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:57,532 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=935.354 cost_source=actual cost_rub=0.049 error=None
+2026-12-26 15:56:58,279 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:58,279 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=272.799 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:56:59,143 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:56:59,145 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=807.619 cost_source=actual cost_rub=0.0661 error=None
+2026-12-26 15:56:59,681 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:56:59,693 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=199.695 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:00,776 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:00,778 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1001.989 cost_source=actual cost_rub=0.0808 error=None
+2026-12-26 15:57:01,364 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:01,364 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=228.431 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:57:02,382 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:02,386 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=923.604 cost_source=actual cost_rub=0.0784 error=None
+2026-12-26 15:57:02,945 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:02,958 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=190.817 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:57:04,027 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:04,027 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1016.225 cost_source=actual cost_rub=0.0688 error=None
+2026-12-26 15:57:04,550 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:04,550 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=194.644 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:57:05,748 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:05,748 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1147.419 cost_source=actual cost_rub=0.0628 error=None
+2026-12-26 15:57:06,315 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:06,315 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=219.220 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:07,459 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:07,474 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1085.179 cost_source=actual cost_rub=0.0503 error=None
+2026-12-26 15:57:08,013 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:08,013 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=194.351 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:09,110 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:09,110 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1001.890 cost_source=actual cost_rub=0.0667 error=None
+2026-12-26 15:57:09,791 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:09,791 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=317.695 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:11,640 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:11,640 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1787.785 cost_source=actual cost_rub=0.0592 error=None
+2026-12-26 15:57:12,322 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:12,322 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=294.479 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:13,340 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:13,346 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=971.559 cost_source=actual cost_rub=0.069 error=None
+2026-12-26 15:57:13,860 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:13,862 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=201.967 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:15,025 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:15,025 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=963.993 cost_source=actual cost_rub=0.0631 error=None
+2026-12-26 15:57:15,736 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:15,739 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=201.961 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:57:16,720 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:16,720 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=922.301 cost_source=actual cost_rub=0.0861 error=None
+2026-12-26 15:57:17,290 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:17,290 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=210.020 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:18,289 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:18,289 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=941.616 cost_source=actual cost_rub=0.0836 error=None
+2026-12-26 15:57:18,938 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:18,938 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=232.757 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:19,985 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:19,987 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=984.706 cost_source=actual cost_rub=0.085 error=None
+2026-12-26 15:57:20,969 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:20,969 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=211.950 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:22,068 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:22,068 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=980.768 cost_source=actual cost_rub=0.0896 error=None
+2026-12-26 15:57:22,703 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:22,719 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=289.557 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:23,785 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:23,785 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=982.317 cost_source=actual cost_rub=0.0915 error=None
+2026-12-26 15:57:24,385 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:24,385 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=244.988 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:25,448 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:25,448 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=986.498 cost_source=actual cost_rub=0.0887 error=None
+2026-12-26 15:57:26,102 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:26,103 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=244.526 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:27,151 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:27,152 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=976.528 cost_source=actual cost_rub=0.0688 error=None
+2026-12-26 15:57:27,701 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:27,701 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=195.806 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:29,004 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:29,004 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1227.440 cost_source=actual cost_rub=0.0601 error=None
+2026-12-26 15:57:29,548 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:29,549 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=214.983 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:30,585 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:30,588 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=992.042 cost_source=actual cost_rub=0.0697 error=None
+2026-12-26 15:57:31,261 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:31,264 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=201.250 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:32,280 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:32,280 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=961.216 cost_source=actual cost_rub=0.0724 error=None
+2026-12-26 15:57:32,802 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:32,802 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=200.050 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:33,895 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:33,902 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1041.778 cost_source=actual cost_rub=0.0638 error=None
+2026-12-26 15:57:34,485 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:34,494 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=196.469 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:57:35,478 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:35,498 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=948.333 cost_source=actual cost_rub=0.0649 error=None
+2026-12-26 15:57:36,107 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:36,110 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=224.162 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:37,162 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:37,162 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=994.066 cost_source=actual cost_rub=0.0841 error=None
+2026-12-26 15:57:37,920 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:37,927 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=207.317 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:39,150 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:39,152 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1146.038 cost_source=actual cost_rub=0.0728 error=None
+2026-12-26 15:57:40,963 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:40,966 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=221.752 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:42,294 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:42,295 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1094.319 cost_source=actual cost_rub=0.0728 error=None
+2026-12-26 15:57:42,913 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:42,915 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=281.317 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:43,958 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:43,959 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=989.417 cost_source=actual cost_rub=0.0749 error=None
+2026-12-26 15:57:44,529 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:44,530 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=229.516 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:45,549 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:45,553 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=963.706 cost_source=actual cost_rub=0.0853 error=None
+2026-12-26 15:57:46,193 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:46,208 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=270.881 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:47,570 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:47,573 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1262.860 cost_source=actual cost_rub=0.0804 error=None
+2026-12-26 15:57:48,437 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:48,441 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=197.552 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:49,555 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:49,555 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1043.050 cost_source=actual cost_rub=0.0847 error=None
+2026-12-26 15:57:50,089 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:50,089 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=201.970 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:51,135 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:51,140 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=957.252 cost_source=actual cost_rub=0.0754 error=None
+2026-12-26 15:57:51,720 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:51,720 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=191.389 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:52,700 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:52,706 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=912.754 cost_source=actual cost_rub=0.0907 error=None
+2026-12-26 15:57:53,287 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:53,299 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=221.228 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:54,313 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:54,313 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=961.283 cost_source=actual cost_rub=0.0824 error=None
+2026-12-26 15:57:54,888 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:54,888 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=193.600 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:56,573 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:56,573 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1604.274 cost_source=actual cost_rub=0.0638 error=None
+2026-12-26 15:57:57,185 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:57,188 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=201.197 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:58,329 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:58,330 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1062.274 cost_source=actual cost_rub=0.0587 error=None
+2026-12-26 15:57:58,941 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:57:58,942 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=276.143 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:57:59,968 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:57:59,968 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=969.840 cost_source=actual cost_rub=0.085 error=None
+2026-12-26 15:58:00,607 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:58:00,609 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=211.611 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:58:01,781 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:01,781 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=1135.040 cost_source=actual cost_rub=0.0798 error=None
+2026-12-26 15:58:02,814 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:58:02,814 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=197.805 cost_source=actual cost_rub=0.0002 error=None
+2026-12-26 15:58:03,835 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:03,837 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=893.772 cost_source=actual cost_rub=0.0862 error=None
+2026-12-26 15:58:04,392 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:58:04,393 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=211.254 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:58:05,373 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:05,388 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=945.614 cost_source=actual cost_rub=0.0856 error=None
+2026-12-26 15:58:05,978 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:58:05,982 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=197.169 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:58:07,002 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:07,003 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=949.040 cost_source=actual cost_rub=0.088 error=None
+2026-12-26 15:58:07,594 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/embeddings "HTTP/1.1 200 OK"
+2026-12-26 15:58:07,599 INFO assistant_api.llm_client ProxyAPI kind=embed_retrieval attempt=1 model=openai/text-embedding-3-small status=200 latency_ms=269.278 cost_source=actual cost_rub=0.0001 error=None
+2026-12-26 15:58:08,646 INFO httpx HTTP Request: POST https://api.proxyapi.ru/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:08,646 INFO assistant_api.llm_client ProxyAPI kind=generate attempt=1 model=openai/gpt-6-luna status=200 latency_ms=983.835 cost_source=actual cost_rub=0.0825 error=None
+C:\Users\PVSte\cli-practice\TRAG-ASSISTANT\assistant_api\evaluate_ragas.py:169: DeprecationWarning: LangchainLLMWrapper is deprecated and will be removed in a future version. Use llm_factory instead: from openai import OpenAI; from ragas.llms import llm_factory; llm = llm_factory('gpt-4o-mini', client=OpenAI(api_key='...'))
+  return LangchainLLMWrapper(chat, bypass_temperature=True), LangchainEmbeddingsWrapper(embeddings), collector
+C:\Users\PVSte\cli-practice\TRAG-ASSISTANT\assistant_api\evaluate_ragas.py:169: DeprecationWarning: LangchainEmbeddingsWrapper is deprecated and will be removed in a future version. Use the modern embedding providers instead: embedding_factory('openai', model='text-embedding-3-small', client=openai_client) or from ragas.embeddings import OpenAIEmbeddings, GoogleEmbeddings, HuggingFaceEmbeddings
+  return LangchainLLMWrapper(chat, bypass_temperature=True), LangchainEmbeddingsWrapper(embeddings), collector
+Evaluating:   0%|          | 0/100 [00:00<?, ?it/s]2026-12-26 15:58:16,128 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,771 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,774 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,776 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,778 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,780 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,781 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,782 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,783 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,784 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,785 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,786 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,788 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,790 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:18,791 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:58:59,932 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:02,716 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:06,045 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:06,047 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:11,933 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,984 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,985 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,986 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,988 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,989 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,990 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,991 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,991 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,991 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,991 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,995 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:17,995 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:53,992 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:53,994 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:   1%|          | 1/100 [01:41<2:46:54, 101.15s/it]2026-12-26 15:59:54,039 INFO openai._base_client Retrying request to /chat/completions in 0.416360 seconds
+2026-12-26 15:59:57,800 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 15:59:57,801 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:00,428 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:   7%|▋         | 7/100 [01:47<17:52, 11.53s/it]   2026-12-26 16:00:05,650 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,347 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,356 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,360 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,364 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,366 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,369 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,371 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,373 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,376 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,379 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:08,379 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:11,399 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:50,108 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:   8%|▊         | 8/100 [02:42<29:29, 19.23s/it]2026-12-26 16:00:59,099 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:00:59,100 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:05,296 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:05,297 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:10,410 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:10,411 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,451 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,453 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,456 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,456 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,464 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,468 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,468 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,468 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,468 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,479 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,481 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,481 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,481 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,481 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:16,496 ERROR ragas.executor Exception raised in Job[5]: TimeoutError()
+2026-12-26 16:01:16,498 ERROR ragas.executor Exception raised in Job[13]: TimeoutError()
+2026-12-26 16:01:16,498 ERROR ragas.executor Exception raised in Job[3]: TimeoutError()
+2026-12-26 16:01:16,498 ERROR ragas.executor Exception raised in Job[9]: TimeoutError()
+2026-12-26 16:01:16,498 ERROR ragas.executor Exception raised in Job[15]: TimeoutError()
+2026-12-26 16:01:16,498 ERROR ragas.executor Exception raised in Job[7]: TimeoutError()
+2026-12-26 16:01:16,498 ERROR ragas.executor Exception raised in Job[11]: TimeoutError()
+Evaluating:   9%|▉         | 9/100 [03:03<29:36, 19.52s/it]2026-12-26 16:01:16,498 ERROR ragas.executor Exception raised in Job[1]: TimeoutError()
+Evaluating:  17%|█▋        | 17/100 [03:21<10:20,  7.48s/it]Evaluating:  20%|██        | 20/100 [03:27<07:58,  5.99s/it]2026-12-26 16:01:42,423 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,087 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,088 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,088 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,101 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,102 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:01:45,117 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:24,814 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:24,817 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:27,464 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:27,466 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:30,048 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:35,374 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,547 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,549 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,550 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,552 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,553 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,554 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,555 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,557 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,558 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:02:40,560 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  21%|██        | 21/100 [04:27<16:04, 12.21s/it]2026-12-26 16:03:13,743 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:13,747 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  22%|██▏       | 22/100 [05:00<19:42, 15.16s/it]2026-12-26 16:03:13,778 ERROR ragas.executor Exception raised in Job[19]: TimeoutError()
+2026-12-26 16:03:13,780 ERROR ragas.executor Exception raised in Job[17]: TimeoutError()
+Evaluating:  23%|██▎       | 23/100 [05:06<17:28, 13.62s/it]2026-12-26 16:03:19,728 ERROR ragas.executor Exception raised in Job[21]: TimeoutError()
+2026-12-26 16:03:19,735 INFO openai._base_client Retrying request to /chat/completions in 0.474458 seconds
+2026-12-26 16:03:22,996 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:25,404 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:25,406 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  28%|██▊       | 28/100 [05:12<08:12,  6.84s/it]2026-12-26 16:03:34,390 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:34,391 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:34,392 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:34,393 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:34,394 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:34,395 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:34,395 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:34,398 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:03:34,399 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:02,149 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:02,151 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:02,154 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:02,157 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:02,158 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  29%|██▉       | 29/100 [05:49<12:50, 10.85s/it]2026-12-26 16:04:02,184 ERROR ragas.executor Exception raised in Job[23]: TimeoutError()
+2026-12-26 16:04:12,489 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:15,117 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:15,129 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:18,408 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:18,436 ERROR ragas.executor Exception raised in Job[31]: TimeoutError()
+2026-12-26 16:04:18,440 ERROR ragas.executor Exception raised in Job[27]: TimeoutError()
+Evaluating:  31%|███       | 31/100 [06:05<11:36, 10.10s/it]2026-12-26 16:04:18,449 ERROR ragas.executor Exception raised in Job[29]: TimeoutError()
+2026-12-26 16:04:18,455 ERROR ragas.executor Exception raised in Job[25]: TimeoutError()
+Evaluating:  34%|███▍      | 34/100 [06:08<07:18,  6.65s/it]2026-12-26 16:04:31,017 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:31,019 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:31,029 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:34,237 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:34,244 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:34,244 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  35%|███▌      | 35/100 [06:21<08:16,  7.64s/it]2026-12-26 16:04:43,632 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:43,634 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:43,635 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:43,636 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  36%|███▌      | 36/100 [06:30<08:29,  7.95s/it]2026-12-26 16:04:43,653 ERROR ragas.executor Exception raised in Job[35]: TimeoutError()
+2026-12-26 16:04:49,252 ERROR ragas.executor Exception raised in Job[33]: TimeoutError()
+Evaluating:  38%|███▊      | 38/100 [06:36<06:25,  6.22s/it]2026-12-26 16:04:49,258 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:49,258 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:49,269 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:49,271 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:04:49,271 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:08,898 INFO openai._base_client Retrying request to /chat/completions in 0.440475 seconds
+2026-12-26 16:05:22,839 INFO openai._base_client Retrying request to /chat/completions in 0.383945 seconds
+Evaluating:  40%|████      | 40/100 [07:09<09:39,  9.65s/it]2026-12-26 16:05:24,508 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,648 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,649 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,650 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,652 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,654 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,655 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,656 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,657 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,658 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,658 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,658 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,658 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,658 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:05:27,658 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:07,063 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:07,065 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  41%|████      | 41/100 [07:54<15:53, 16.16s/it]2026-12-26 16:06:10,895 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:10,896 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:18,976 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  45%|████▌     | 45/100 [08:06<08:33,  9.33s/it]2026-12-26 16:06:18,983 ERROR ragas.executor Exception raised in Job[37]: TimeoutError()
+2026-12-26 16:06:21,880 ERROR ragas.executor Exception raised in Job[39]: TimeoutError()
+Evaluating:  47%|████▋     | 47/100 [08:09<06:21,  7.20s/it]2026-12-26 16:06:21,890 ERROR ragas.executor Exception raised in Job[41]: TimeoutError()
+2026-12-26 16:06:23,097 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:23,097 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,538 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,541 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,543 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,544 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,546 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,546 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,546 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,546 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,555 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,556 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,556 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,556 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,556 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,556 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:06:38,577 ERROR ragas.executor Exception raised in Job[43]: TimeoutError()
+Evaluating:  49%|████▉     | 49/100 [08:25<06:23,  7.52s/it]2026-12-26 16:07:13,100 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:13,107 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  50%|█████     | 50/100 [09:03<10:28, 12.57s/it]2026-12-26 16:07:16,547 ERROR ragas.executor Exception raised in Job[45]: TimeoutError()
+2026-12-26 16:07:22,199 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:22,204 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:22,228 ERROR ragas.executor Exception raised in Job[47]: TimeoutError()
+2026-12-26 16:07:22,230 ERROR ragas.executor Exception raised in Job[49]: TimeoutError()
+Evaluating:  52%|█████▏    | 52/100 [09:09<07:33,  9.44s/it]2026-12-26 16:07:27,547 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:27,548 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:33,406 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:33,407 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,530 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,534 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,535 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,535 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,535 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,535 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,535 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,545 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,545 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,545 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,545 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:07:38,545 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:00,759 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:00,760 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  54%|█████▍    | 54/100 [10:02<11:23, 14.86s/it]2026-12-26 16:08:15,566 ERROR ragas.executor Exception raised in Job[53]: TimeoutError()
+2026-12-26 16:08:15,567 ERROR ragas.executor Exception raised in Job[51]: TimeoutError()
+2026-12-26 16:08:15,572 INFO openai._base_client Retrying request to /chat/completions in 0.437434 seconds
+2026-12-26 16:08:15,573 INFO openai._base_client Retrying request to /chat/completions in 0.390907 seconds
+2026-12-26 16:08:18,534 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:18,546 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  61%|██████    | 61/100 [10:08<04:06,  6.32s/it]2026-12-26 16:08:27,289 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:27,324 ERROR ragas.executor Exception raised in Job[55]: TimeoutError()
+Evaluating:  62%|██████▏   | 62/100 [10:14<03:56,  6.23s/it]2026-12-26 16:08:30,797 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,798 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,799 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,800 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,802 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,803 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,804 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,805 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,805 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,805 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,805 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:30,805 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:43,317 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:08:43,318 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  63%|██████▎   | 63/100 [10:52<06:32, 10.62s/it]2026-12-26 16:09:08,991 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:08,992 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:09,003 ERROR ragas.executor Exception raised in Job[57]: TimeoutError()
+2026-12-26 16:09:09,004 ERROR ragas.executor Exception raised in Job[59]: TimeoutError()
+Evaluating:  64%|██████▍   | 64/100 [10:56<05:39,  9.44s/it]2026-12-26 16:09:12,517 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:12,521 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:12,524 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:26,160 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:26,163 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:26,167 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:26,169 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:26,169 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:26,169 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  66%|██████▌   | 66/100 [11:13<05:11,  9.17s/it]2026-12-26 16:09:26,216 ERROR ragas.executor Exception raised in Job[63]: TimeoutError()
+2026-12-26 16:09:26,220 ERROR ragas.executor Exception raised in Job[61]: TimeoutError()
+2026-12-26 16:09:29,780 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:29,782 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:29,783 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:59,857 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  70%|███████   | 70/100 [11:47<04:24,  8.81s/it]2026-12-26 16:09:59,871 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:59,874 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:59,876 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:09:59,889 INFO openai._base_client Retrying request to /chat/completions in 0.436716 seconds
+2026-12-26 16:10:10,353 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:24,110 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:24,111 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:24,123 ERROR ragas.executor Exception raised in Job[67]: TimeoutError()
+2026-12-26 16:10:24,124 ERROR ragas.executor Exception raised in Job[65]: TimeoutError()
+Evaluating:  72%|███████▏  | 72/100 [12:11<04:30,  9.65s/it]2026-12-26 16:10:26,728 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:29,944 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:29,946 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:29,947 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:29,948 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:29,949 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:32,540 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:32,542 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:46,621 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:46,623 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:46,625 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:46,626 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:46,627 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:46,628 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:10:46,629 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  74%|███████▍  | 74/100 [12:33<04:22, 10.08s/it]2026-12-26 16:10:52,341 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:08,637 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:08,640 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  75%|███████▌  | 75/100 [12:55<04:59, 11.99s/it]2026-12-26 16:11:08,656 INFO openai._base_client Retrying request to /chat/completions in 0.471977 seconds
+2026-12-26 16:11:14,638 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:14,641 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:20,997 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:21,001 ERROR ragas.executor Exception raised in Job[71]: TimeoutError()
+Evaluating:  78%|███████▊  | 78/100 [13:08<03:13,  8.79s/it]2026-12-26 16:11:21,003 ERROR ragas.executor Exception raised in Job[69]: TimeoutError()
+2026-12-26 16:11:21,005 ERROR ragas.executor Exception raised in Job[73]: TimeoutError()
+2026-12-26 16:11:21,006 ERROR ragas.executor Exception raised in Job[75]: TimeoutError()
+Evaluating:  80%|████████  | 80/100 [13:13<02:22,  7.13s/it]2026-12-26 16:11:26,704 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:29,596 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:29,599 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:29,636 ERROR ragas.executor Exception raised in Job[77]: TimeoutError()
+Evaluating:  83%|████████▎ | 83/100 [13:16<01:22,  4.83s/it]2026-12-26 16:11:32,719 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:32,720 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:32,721 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:32,723 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:32,724 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:38,581 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:38,583 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:11:38,585 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  84%|████████▍ | 84/100 [13:40<02:01,  7.61s/it]2026-12-26 16:12:01,293 INFO openai._base_client Retrying request to /chat/completions in 0.455072 seconds
+2026-12-26 16:12:01,310 INFO openai._base_client Retrying request to /chat/completions in 0.394726 seconds
+2026-12-26 16:12:01,311 INFO openai._base_client Retrying request to /chat/completions in 0.384973 seconds
+2026-12-26 16:12:01,313 INFO openai._base_client Retrying request to /chat/completions in 0.496500 seconds
+2026-12-26 16:12:02,813 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,451 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,452 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,454 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,455 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,456 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,458 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,460 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,462 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,464 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,465 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,466 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,467 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,468 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,469 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:05,470 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  85%|████████▌ | 85/100 [13:55<02:16,  9.10s/it]2026-12-26 16:12:51,495 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  86%|████████▌ | 86/100 [14:38<03:42, 15.89s/it]2026-12-26 16:12:51,504 ERROR ragas.executor Exception raised in Job[79]: TimeoutError()
+2026-12-26 16:12:51,505 ERROR ragas.executor Exception raised in Job[81]: TimeoutError()
+2026-12-26 16:12:51,506 ERROR ragas.executor Exception raised in Job[83]: TimeoutError()
+2026-12-26 16:12:54,874 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:12:57,656 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:00,710 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:00,732 ERROR ragas.executor Exception raised in Job[85]: TimeoutError()
+Evaluating:  90%|█████████ | 90/100 [14:47<01:26,  8.61s/it]2026-12-26 16:13:04,095 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:04,096 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:04,097 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:04,098 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:04,099 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:04,101 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:04,103 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:04,104 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:04,106 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  91%|█████████ | 91/100 [15:10<01:38, 10.92s/it]2026-12-26 16:13:23,754 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating:  92%|█████████▏| 92/100 [15:19<01:23, 10.48s/it]2026-12-26 16:13:32,316 ERROR ragas.executor Exception raised in Job[87]: TimeoutError()
+2026-12-26 16:13:35,162 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:38,152 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:41,441 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:44,047 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:44,048 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:44,050 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:44,051 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:44,052 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:13:59,736 ERROR ragas.executor Exception raised in Job[89]: TimeoutError()
+Evaluating:  95%|█████████▌| 95/100 [15:46<00:49,  9.89s/it]2026-12-26 16:14:01,122 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:04,829 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:04,830 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:04,831 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:04,833 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:16,848 ERROR ragas.executor Exception raised in Job[91]: TimeoutError()
+Evaluating:  96%|█████████▌| 96/100 [16:03<00:44, 11.15s/it]2026-12-26 16:14:18,210 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:20,880 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:20,886 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:20,891 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:29,203 ERROR ragas.executor Exception raised in Job[93]: TimeoutError()
+2026-12-26 16:14:29,204 ERROR ragas.executor Exception raised in Job[97]: TimeoutError()
+Evaluating:  97%|█████████▋| 97/100 [16:16<00:34, 11.39s/it]2026-12-26 16:14:29,207 ERROR ragas.executor Exception raised in Job[95]: TimeoutError()
+2026-12-26 16:14:31,006 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:35,177 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:38,958 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:42,736 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:46,788 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:50,670 INFO httpx HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-26 16:14:53,339 ERROR ragas.executor Exception raised in Job[99]: TimeoutError()
+Evaluating: 100%|██████████| 100/100 [16:40<00:00,  9.85s/it]Evaluating: 100%|██████████| 100/100 [16:40<00:00, 10.00s/it]
+2026-12-26 16:14:54,752 ERROR __main__ Прогон RAGAS не завершён: Метрика context_precision содержит NaN/пропуск; прогон не завершён
+EXIT 1 
