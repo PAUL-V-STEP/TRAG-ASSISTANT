@@ -252,7 +252,7 @@ class ProxyAPIClient:
         request_uuid: str | None = None,
         origin: str = "request",
     ) -> LLMResult:
-        if kind not in {"normalize", "generate", "qa_confirm"}:
+        if kind not in {"normalize", "generate", "qa_confirm", "call1", "call2"}:
             raise ValueError(f"Недопустимый kind chat-вызова: {kind}")
         selected_model = model or (
             self.settings.NORMALIZER_MODEL if kind == "normalize" else self.settings.LLM_MODEL
@@ -303,7 +303,7 @@ class ProxyAPIClient:
         values = [texts] if isinstance(texts, str) else list(texts)
         if not values:
             raise ValueError("Для embeddings нужен хотя бы один текст")
-        if kind not in {"embed_index", "embed_retrieval", "embed_cache", "embed_qa"}:
+        if kind not in {"embed_index", "embed_retrieval", "embed_cache", "embed_qa", "embed_norms"}:
             raise ValueError(f"Недопустимый kind embeddings: {kind}")
         result = self._perform(
             "embeddings",

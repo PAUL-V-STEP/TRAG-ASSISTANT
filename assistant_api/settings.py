@@ -180,6 +180,7 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("RAGAS_CASES_FILE", "path", "assistant_api/data/qa/ragas_cases.yaml"),
     FieldSpec("OPENAI_API_KEY", "str", ""),
     FieldSpec("QA_LAYER_ENABLED", "bool", False),
+    FieldSpec("NORMS_MODE", "enum", "off", enum=("off", "shadow", "on")),
     FieldSpec("QA_MODE", "enum", "shadow", enum=("off", "shadow", "hybrid_only", "full")),
     FieldSpec("QA_BASE_FILE", "path", "assistant_api/data/qa/qa_base.yaml"),
     FieldSpec("QA_TESTS_FILE", "path", "assistant_api/data/qa/qa_tests.yaml"),
@@ -410,6 +411,21 @@ class Settings:
 
 
 def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
+    if values.get("NORMS_MODE") in {"shadow", "on"}:
+        extras = []
+        if values.get("QA_LAYER_ENABLED"):
+            extras.append("QA_LAYER_ENABLED")
+        if values.get("EXACT_CACHE_ENABLED"):
+            extras.append("EXACT_CACHE_ENABLED")
+        if values.get("SEMANTIC_CACHE_ENABLED"):
+            extras.append("SEMANTIC_CACHE_ENABLED")
+        if extras:
+            raise ConfigError(
+                "NORMS_MODE="
+                + str(values.get("NORMS_MODE"))
+                + " несовместим с "
+                + ", ".join(extras)
+            )
     confirm = values["LAYOUT_CONFIRM_MIN_RATIO"]
     auto = values["LAYOUT_AUTO_MIN_RATIO"]
     if confirm > auto:

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Реестр норм</title>
+  <style>
+    body { font-family: sans-serif; margin: 16px; color: #1b1b1b; }
+    nav button { margin-right: 8px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    td, th { border: 1px solid #ccc; padding: 6px; text-align: left; vertical-align: top; }
+    .diff { background: #ffe8a3; }
+    .cols { display: flex; gap: 12px; }
+    .cols section { flex: 1; border: 1px solid #ccc; padding: 8px; }
+    pre { white-space: pre-wrap; background: #f6f6f6; padding: 8px; }
+    .error { color: #8a1c1c; }
+    .hint { color: #333; background: #f3f6f8; padding: 8px 12px; margin: 8px 0; }
+    .hint p { margin: 4px 0; }
+    mark { background: #ffe08a; }
+  </style>
+</head>
+<body>
+  <h1>Реестр норм</h1>
+  <div class="hint">
+    <p>Это проверка норм руководства. Сейчас открыт рабочий реестр: утверждение и отклонение записываются в него. Бот эти решения не получает.</p>
+    <p><b>Проверяющий</b> — кто принимает решение. Имя берётся из списка и пишется в журнал.</p>
+    <p><b>Комментарий</b> — зачем вы так решили. Без него форма ничего не сохраняет. Для экрана расхождения то же самое пишется в поле «Основание».</p>
+    <p>Сначала разберите очередь: запреты и расхождения. Потом утверждайте нормы. Публикация — в конце, когда черновики просмотрены.</p>
+  </div>
+  <p>
+    Проверяющий
+    <select id="actor" title="Кто принимает решение. Имя попадёт в журнал."></select>
+    Комментарий
+    <input id="comment" size="40" placeholder="Зачем принято решение" title="Обязателен для любого сохранения.">
+  </p>
+  <nav>
+    <button data-screen="queue">Очередь</button>
+    <button data-screen="formulations">Формулировки</button>
+    <button data-screen="documents">Документы</button>
+    <button data-screen="publication">Публикация</button>
+  </nav>
+  <p id="error" class="error"></p>
+  <main id="view"></main>
+  <script>
+    const csrf = "{{CSRF}}";
+    const view = document.getElementById("view");
+    const errorBox = document.getElementById("error");
+
+    function actor() { return document.getElementById("actor").value; }
+    function comment() { return document.getElementById("comment").value; }
+    function showError(text) { errorBox.textContent = text || ""; }
+
+    async function get(path) {
+      const response = await fetch(path);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Ошибка");
+      return data;
+    }
+
+    async function post(path, body) {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "X-CSRF-Token": csrf},
+        body: JSON.stringify(body)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Ошибка");
+      return data;
+    }
+
+    async function loadReviewers() {
+      const data = await get("/api/reviewers");
+      const select = document.getElementById("actor");
+      select.innerHTML = data.reviewers.map(name => `<option>${name}</option>`).join("");
+    }
+
+    async function showQueue() {
+      showError("");
+      const kind = document.getElementById("kind")?.value || "";
+      const product = document.getElementById("product")?.value || "";
+      const documentId = document.getElementById("document")?.value || "";
+      const state = document.getElementById("state")?.value || "";
+      const query = new URLSearchParams({kind, product, document: documentId, state});
+      const data = await get("/api/queue?" + query.toString());
+      view.innerHTML = `
+        <h2>Очередь</h2>
+        <div class="hint">
+          <p>Нажмите название строки. Запрет и обычная норма открывают карточку нормы. Расхождение открывает сравнение значений.</p>
+          <p><b>запрет</b> — требование нельзя публиковать, пока не отмечены слова запрета. <b>расхождение</b> — у одного предмета два разных значения, нужно выбрать отношение. <b>норма</b> — черновик ещё не утверждён. <b>пробел</b> — место руководства ещё не вошло ни в одну норму. <b>дубль</b> — два предмета с одинаковым названием. <b>устарело</b> — норма изменилась, старое решение больше не действует.</p>
+          <p>Фильтры сужают список. Изделие — код вроде <code>al-3u-m6</code>, документ — код вроде <code>al-3u-m6-to</code>, состояние — <code>черновик</code>, <code>утверждена</code> или <code>очередь</code>. Пустое поле означает «все».</p>
+        </div>
+        <label>Изделие <input id="product" value="${product}"></label>
+        <label>Документ <input id="document" value="${documentId}"></label>
+        <label>Состояние <input id="state" value="${state}"></label>
+        <label>Вид записи
+          <select id="kind">
+            <option value="">все</option>
+            <option>запрет</option>
+            <option>расхождение</option>
+            <option>норма</option>
+            <option>дубль</option>
+            <option>устарело</option>
+            <option>пробел</option>
+          </select>
+        </label>
+        <table>
+          <tr><th>Вид</th><th>Предмет</th><th>Значения</th><th>Документ</th><th>Причина</th></tr>
+          ${data.rows.map(row => `
+            <tr>
+              <td>${row.kind}</td>
+              <td><button data-open="${row.kind}" data-id="${row.id}">${row.title}</button></td>
+              <td>${row.values || ""}</td>
+              <td>${row.documents || ""}</td>
+              <td>${row.reason}</td>
+            </tr>`).join("")}
+        </table>`;
+      document.getElementById("kind").value = kind;
+      ["kind", "product", "document", "state"].forEach(id => {
+        document.getElementById(id).onchange = () => showQueue().catch(err => showError(err.message));
+      });
+      view.querySelectorAll("button[data-open]").forEach(button => {
+        button.onclick = () => {
+          const kindName = button.dataset.open;
+          const id = button.dataset.id;
+          if (kindName === "расхождение" || kindName === "устарело" || kindName === "дубль") showTopic(id);
+          else if (kindName === "пробел") showDocuments();
+          else showNorm(id);
+        };
+      });
+    }
+
+    async function showTopic(id) {
+      showError("");
+      const data = await get("/api/topic?id=" + encodeURIComponent(id));
+      const table = data.columns >= 3;
+      const cards = data.norms.map(norm => `
+        <section>
+          <p>${norm.section_title}</p>
+          <p class="${data.differing.includes("value") ? "diff" : ""}">${norm.value || norm.quote} ${data.differing.includes("value") ? "отличается" : ""}</p>
+          <p class="${data.differing.includes("applies_when") ? "diff" : ""}">Условие: ${norm.applies_when || "не указано"} ${data.differing.includes("applies_when") ? "отличается" : ""}</p>
+          <p>«${norm.quote}»</p>
+          <button data-norm="${norm.norm_id}">Открыть место в документе</button>
+        </section>`).join("");
+      view.innerHTML = `
+        <h2>${data.title}</h2>
+        <p>${data.state}</p>
+        <div class="${table ? "" : "cols"}">${table ? "<table>" + cards + "</table>" : cards}</div>
+        <div class="hint">
+          <p>Жёлтым и словом «отличается» отмечено то, что у норм не совпало: число, единица, оператор или условие.</p>
+          <p><b>совпадают</b> — смысл один, пользователю показывается одна норма и все ссылки. <b>допустимы разные значения</b> — оба значения верны и оба будут в ответе. <b>разные условия</b> — значения для разных ситуаций, например зима и лето. <b>разные предметы</b> — нормы ошибочно связаны и больше не показываются вместе. <b>ошибка записи</b> — цитата извлечена неверно, норму нужно исправить. <b>отложено</b> — данных мало; пользователь увидит оба значения и пометку, что расхождение не согласовано.</p>
+        </div>
+        <p>Решение</p>
+        ${["совпадают","допустимы разные значения","разные условия","разные предметы","ошибка записи","отложено"].map(kind =>
+          `<label><input type="radio" name="decision" value="${kind}"> ${kind}</label><br>`).join("")}
+        <p>Основание <input id="basis" size="60" placeholder="Почему выбрано это решение"></p>
+        <h3>Что увидит пользователь</h3>
+        <pre>${data.preview}</pre>
+        <button id="save">Сохранить решение</button>
+        <button id="saveNext">Сохранить и открыть следующее</button>
+        <button id="history">История</button>
+        <pre id="historyBox"></pre>`;
+      view.querySelectorAll("button[data-norm]").forEach(button => {
+        button.onclick = () => showNorm(button.dataset.norm);
+      });
+      async function saveDecision(openNext) {
+        const chosen = view.querySelector("input[name=decision]:checked");
+        try {
+          const saved = await post("/api/decision", {
+            topic_id: id,
+            kind: chosen ? chosen.value : "",
+            basis: document.getElementById("basis").value,
+            actor: actor(),
+            stamp: data.stamp
+          });
+          if (saved.separated) { await showQueue(); return; }
+          if (!openNext) { await showTopic(id); return; }
+          const queue = await get("/api/queue?kind=расхождение");
+          const next = queue.rows.find(row => row.id !== id);
+          if (next) await showTopic(next.id);
+          else await showQueue();
+        } catch (err) { showError(err.message); }
+      }
+      document.getElementById("save").onclick = () => saveDecision(false);
+      document.getElementById("saveNext").onclick = () => saveDecision(true);
+      document.getElementById("history").onclick = () => {
+        document.getElementById("historyBox").textContent = JSON.stringify(data.history, null, 2);
+      };
+    }
+
+    async function showNorm(id) {
+      showError("");
+      const data = await get("/api/norm?id=" + encodeURIComponent(id));
+      const highlighted = data.section_text.replace(data.quote, "<mark>" + data.quote + "</mark>");
+      view.innerHTML = `
+        <h2>Норма ${data.norm_id}</h2>
+        <div class="cols">
+          <section><pre>${highlighted}</pre></section>
+          <section>
+            <div class="hint">
+              <p>Слева — место в руководстве, цитата подсвечена. Справа — поля нормы.</p>
+              <p><b>Предмет</b> — код того, о чём норма, например время прогрева. <b>Цитата</b> — дословный фрагмент руководства; её можно только сократить или заменить другим точным фрагментом из того же текста. <b>Вводные строки</b> — заголовок списка, например «При техническом обслуживании запрещается:». Она показывается один раз перед пунктами. <b>Слова запрета</b> — точные слова из цитаты или вводной строки, без них запрет не утверждается.</p>
+              <p>Вопрос ниже не выбран заранее. <b>Да</b> — из цитаты понятно, о чём речь. <b>Нет</b> — в ответе перед нормой будет название предмета. Пример ответа «нет»: «0,5 %» без слова «вода».</p>
+            </div>
+            <p>Предмет <input id="topic" value="${data.topic_id || ""}" title="Код предмета нормы"></p>
+            <p>Цитата</p>
+            <textarea id="quote" rows="4" cols="50">${data.quote}</textarea>
+            <p>Вводные строки</p>
+            <textarea id="leads" rows="3" cols="50">${(data.lead_ins || []).join("\n")}</textarea>
+            <p>Слова запрета <input id="ban" value="${data.ban_words || ""}" placeholder="Например: запрещается"></p>
+            <p>Видно ли из ответа, к чему относится норма?</p>
+            <label><input type="radio" name="visible" value="да"> да, предмет понятен из цитаты</label>
+            <label><input type="radio" name="visible" value="нет"> нет, показать название предмета</label>
+            <h3>Что увидит пользователь</h3>
+            <pre>${data.preview}</pre>
+            <p class="hint"><b>Утвердить</b> — норма готова к публикации. <b>Исправить</b> — сохранить правку цитаты, предмета или вводной строки; утверждение при этом снимается. <b>Отклонить</b> — норма неверна и уходит из очереди.</p>
+            <button id="approve">Утвердить</button>
+            <button id="saveNorm">Исправить</button>
+            <button id="reject">Отклонить</button>
+            <p>Разделить, по одной части в строке. Каждая часть должна быть внутри текущей цитаты. Ниже форма покажет текст, который не вошёл ни в одну новую норму.</p>
+            <textarea id="parts" rows="3" cols="50"></textarea>
+            <button id="split">Разделить</button>
+            <p>Объединить с нормой <input id="other"></p>
+            <button id="merge">Объединить повторы</button>
+            <pre id="leftover"></pre>
+          </section>
+        </div>`;
+      const stamp = data.stamp;
+      document.getElementById("approve").onclick = async () => {
+        const visible = view.querySelector("input[name=visible]:checked");
+        try {
+          await post("/api/norm/approve", {
+            norm_id: id, actor: actor(), comment: comment(), stamp,
+            ban_words: document.getElementById("ban").value,
+            show_topic: visible ? visible.value : ""
+          });
+          await showNorm(id);
+        } catch (err) { showError(err.message); }
+      };
+      document.getElementById("saveNorm").onclick = async () => {
+        try {
+          await post("/api/norm/save", {
+            norm_id: id, actor: actor(), comment: comment(), stamp,
+            quote: document.getElementById("quote").value,
+            topic_id: document.getElementById("topic").value,
+            lead_ins: document.getElementById("leads").value.split("\n").filter(Boolean),
+            ban_words: document.getElementById("ban").value
+          });
+          await showNorm(id);
+        } catch (err) { showError(err.message); }
+      };
+      document.getElementById("reject").onclick = async () => {
+        try {
+          await post("/api/norm/reject", {norm_id: id, actor: actor(), comment: comment(), stamp});
+          await showQueue();
+        } catch (err) { showError(err.message); }
+      };
+      document.getElementById("split").onclick = async () => {
+        try {
+          const result = await post("/api/norm/split", {
+            norm_id: id, actor: actor(), comment: comment(), stamp,
+            parts: document.getElementById("parts").value.split("\n")
+          });
+          document.getElementById("leftover").textContent = "Не вошло в новые нормы: " + result.leftover;
+        } catch (err) { showError(err.message); }
+      };
+      document.getElementById("merge").onclick = async () => {
+        try {
+          await post("/api/norm/merge", {
+            norm_id: id, other_id: document.getElementById("other").value,
+            actor: actor(), comment: comment(), stamp
+          });
+          await showNorm(id);
+        } catch (err) { showError(err.message); }
+      };
+    }
+
+    function escapeHtml(text) {
+      return String(text || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    async function showFormulations() {
+      showError("");
+      const data = await get("/api/formulations?pending=1");
+      view.innerHTML = `
+        <h2>Формулировки</h2>
+        <div class="hint">
+          <p>Формулировка не хранит готовый ответ. Она указывает на предметы, и в ответ попадут нормы этих предметов.</p>
+          <p>Откройте вопрос, снимите лишний предмет, если он не отвечает на вопрос, и подтвердите связь. Без комментария форма ничего не сохраняет.</p>
+          <p>Неподтверждённых: ${data.rows.length}.</p>
+        </div>
+        <table>
+          <tr><th>Карточка</th><th>Вопрос</th><th>Предметов</th></tr>
+          ${data.rows.map(row => `
+            <tr>
+              <td>${escapeHtml(row.card_id)}</td>
+              <td><button data-form="${escapeHtml(row.form_id)}">${escapeHtml(row.text)}</button></td>
+              <td>${row.topics}</td>
+            </tr>`).join("")}
+        </table>`;
+      view.querySelectorAll("button[data-form]").forEach(button => {
+        button.onclick = () => showFormulation(button.dataset.form).catch(err => showError(err.message));
+      });
+    }
+
+    async function showFormulation(id) {
+      showError("");
+      const data = await get("/api/formulation?id=" + encodeURIComponent(id));
+      view.innerHTML = `
+        <h2>${escapeHtml(data.card_id)}</h2>
+        <p>${escapeHtml(data.text)}</p>
+        <p>Состояние: ${escapeHtml(data.state)}</p>
+        <div class="hint"><p>Оставьте отмеченными только те предметы, нормы которых отвечают на этот вопрос.</p></div>
+        ${data.topics.map(topic => `
+          <section>
+            <label><input type="checkbox" data-topic="${escapeHtml(topic.topic_id)}" checked> ${escapeHtml(topic.title)}</label>
+            <pre>${escapeHtml((topic.quotes || []).join("\n"))}</pre>
+          </section>`).join("")}
+        <button id="confirmForm">Подтвердить связь</button>
+        <button id="rejectForm">Отклонить формулировку</button>
+        <button id="backForms">К списку</button>`;
+      const stamp = data.stamp;
+      document.getElementById("confirmForm").onclick = async () => {
+        const topicIds = [...view.querySelectorAll("input[data-topic]:checked")].map(box => box.dataset.topic);
+        try {
+          await post("/api/formulation/confirm", {
+            form_id: id, topic_ids: topicIds, actor: actor(), comment: comment(), stamp
+          });
+          await showFormulations();
+        } catch (err) { showError(err.message); }
+      };
+      document.getElementById("rejectForm").onclick = async () => {
+        try {
+          await post("/api/formulation/reject", {
+            form_id: id, actor: actor(), comment: comment(), stamp
+          });
+          await showFormulations();
+        } catch (err) { showError(err.message); }
+      };
+      document.getElementById("backForms").onclick = () => showFormulations().catch(err => showError(err.message));
+    }
+
+    async function showDocuments() {
+      showError("");
+      const data = await get("/api/documents");
+      view.innerHTML = `<h2>Документы</h2>
+        <div class="hint">
+          <p>Здесь только состояние руководства и доля текста, уже вошедшая в нормы. Загрузка нового документа на этом экране не выполняется.</p>
+          <p><b>Покрытие</b> — какая часть рабочего текста уже есть в нормах. <b>Непокрытые места</b> — строки, которые ещё никто не рассмотрел. Их не нужно закрывать все сразу.</p>
+        </div>` + data.documents.map(doc => `
+        <section>
+          <h3>${doc.title}</h3>
+          <p>Редакция ${doc.label}, состояние ${doc.state}</p>
+          <p>Покрытие ${(doc.coverage * 100).toFixed(1)}%</p>
+          <p>Непокрытых мест: ${doc.uncovered.length}</p>
+          <pre>${doc.uncovered.slice(0, 12).join("\n")}</pre>
+        </section>`).join("");
+    }
+
+    async function showPublication() {
+      showError("");
+      const data = await get("/api/publication");
+      view.innerHTML = `
+        <h2>Публикация</h2>
+        <div class="hint">
+          <p><b>Опубликовать</b> — сделать снимок только из утверждённых норм. Черновики и непокрытые места публикацию не запрещают: документ получит отметку «разобран не полностью».</p>
+          <p>Публикацию останавливают неверная цитата, запрет без отмеченных слов, норма без ответа на вопрос о предмете, две действующие редакции и одна формулировка вопроса на разные предметы.</p>
+          <p><b>Вернуть предыдущий</b> — снова сделать действующим прошлый снимок. Первый выпуск вернуть некуда.</p>
+        </div>
+        <p>Черновиков: ${data.drafts}. Нерассмотренных расхождений: ${data.open_discrepancies}.</p>
+        <p>${data.incomplete ? "Документ разобран не полностью." : "Непокрытых мест нет."}</p>
+        <pre>${(data.blockers || []).join("\n") || "Блокирующих ошибок нет."}</pre>
+        <button id="publish">Опубликовать</button>
+        <button id="rollback">Вернуть предыдущий</button>`;
+      document.getElementById("publish").onclick = async () => {
+        try { await post("/api/publish", {actor: actor(), comment: comment()}); await showPublication(); }
+        catch (err) { showError(err.message); }
+      };
+      document.getElementById("rollback").onclick = async () => {
+        try { await post("/api/rollback", {actor: actor(), comment: comment()}); await showPublication(); }
+        catch (err) { showError(err.message); }
+      };
+    }
+
+    document.querySelectorAll("nav button").forEach(button => {
+      button.onclick = () => {
+        const screen = button.dataset.screen;
+        if (screen === "queue") showQueue().catch(err => showError(err.message));
+        if (screen === "formulations") showFormulations().catch(err => showError(err.message));
+        if (screen === "documents") showDocuments().catch(err => showError(err.message));
+        if (screen === "publication") showPublication().catch(err => showError(err.message));
+      };
+    });
+
+    loadReviewers().then(showQueue).catch(err => showError(err.message));
+  </script>
+</body>
+</html>

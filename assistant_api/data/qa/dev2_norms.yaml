@@ -1,0 +1,1022 @@
+status: approved
+approved_by: Степанов П.В.
+approved_at: '2026-12-27'
+approval_basis: Поручение владельца «Утверди сам» 27.12.2026. Сверка с утверждёнными
+  нормами реестра и рабочим текстом руководства.
+qa_dev2_sha256: 2a3a86a2e26592c2a083494babb8f254135aab39609715690fd2c46779d5e2e1
+document_complete: true
+questions:
+- id: d001
+  question: Какие три вида обслуживания названы для этой машины и чем они различаются
+    по сроку?
+  topic_ids:
+  - t-d-0002
+  - t-d-0003
+  - t-d-0004
+  norm_ids:
+  - n-d-0002
+  - n-d-0003
+  - n-d-0004
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d002
+  question: Когда наступает очередное первое плановое обслуживание, если считать и
+    месяцы, и часы гидросистемы?
+  topic_ids:
+  - t-d-0003
+  - t-d-0052
+  norm_ids:
+  - n-d-0003
+  - n-d-0055
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d003
+  question: Если ориентироваться только на часы работы гидравлики, какое значение
+    служит порогом для ТО-1?
+  topic_ids:
+  - t-d-0003
+  - t-d-0052
+  norm_ids:
+  - n-d-0003
+  - n-d-0055
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d004
+  question: В какие два сезона года назначают сезонное обслуживание этой машины?
+  topic_ids:
+  - t-d-0004
+  - t-d-0057
+  norm_ids:
+  - n-d-0004
+  - n-d-0060
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d005
+  question: Сколько минут занимает ежедневное обслуживание, если зимняя норма не применяется?
+  topic_ids:
+  - t-d-0002
+  - t-d-0017
+  norm_ids:
+  - n-d-0002
+  - n-d-0017
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d006
+  question: Какая зимняя и какая обычная нормы времени указаны для ежедневного обслуживания?
+  topic_ids:
+  - t-d-0002
+  - t-d-0017
+  norm_ids:
+  - n-d-0002
+  - n-d-0017
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d007
+  question: Какая полная норма времени указана для ТО-1 с разбивкой на собственные
+    работы и ЕО?
+  topic_ids:
+  - t-d-0003
+  - t-d-0052
+  norm_ids:
+  - n-d-0003
+  - n-d-0055
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d008
+  question: Какая полная норма времени указана для СО с разбивкой на собственные работы
+    и работы ТО-1?
+  topic_ids:
+  - t-d-0004
+  - t-d-0057
+  norm_ids:
+  - n-d-0004
+  - n-d-0060
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d009
+  question: 'Что именно входит в ежедневное обслуживание: подготовка, работы после
+    смены и обработка фургона?'
+  topic_ids:
+  - t-d-0017
+  - t-d-0041
+  norm_ids:
+  - n-d-0017
+  - n-d-0041
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d010
+  question: Какой полный перечень проверок выполняют, готовя автолифт к выезду?
+  topic_ids:
+  - t-d-0018
+  - t-d-0019
+  - t-d-0020
+  - t-d-0021
+  - t-d-0022
+  - t-d-0023
+  - t-d-0024
+  norm_ids:
+  - n-d-0018
+  - n-d-0019
+  - n-d-0020
+  - n-d-0021
+  - n-d-0022
+  - n-d-0023
+  - n-d-0024
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d011
+  question: После пуска мотора какие механизмы, приборы и отсутствие течи входят в
+    ежедневную проверку?
+  topic_ids:
+  - t-d-0025
+  - t-d-0026
+  - t-d-0027
+  - t-d-0028
+  - t-d-0029
+  - t-d-0030
+  - t-d-0031
+  - t-d-0032
+  - t-d-0033
+  - t-d-0034
+  norm_ids:
+  - n-d-0025
+  - n-d-0026
+  - n-d-0027
+  - n-d-0028
+  - n-d-0029
+  - n-d-0030
+  - n-d-0031
+  - n-d-0032
+  - n-d-0033
+  - n-d-0034
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d012
+  question: Как прогревают рабочую жидкость гидросистемы, если температура воздуха
+    отрицательная?
+  topic_ids:
+  - t-d-0035
+  norm_ids:
+  - n-d-0035
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d013
+  question: Сколько минимум должен работать насос без нагрузки, чтобы прогреть гидрожидкость?
+  topic_ids:
+  - t-d-0035
+  norm_ids:
+  - n-d-0035
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d014
+  question: 'Что делают с машиной, когда смена уже закончена: очистка, коррозия, проводка
+    и батареи?'
+  topic_ids:
+  - t-d-0036
+  - t-d-0037
+  - t-d-0038
+  - t-d-0039
+  - t-d-0040
+  norm_ids:
+  - n-d-0036
+  - n-d-0037
+  - n-d-0038
+  - n-d-0039
+  - n-d-0040
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d015
+  question: Какая рекомендованная частота мойки фургона и в каком случае её проводят
+    каждый день?
+  topic_ids:
+  - t-d-0041
+  norm_ids:
+  - n-d-0041
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d016
+  question: Какие средства и принадлежности перечислены для санитарной уборки фургона?
+  topic_ids:
+  - n-d-0042-topic
+  - n-d-0043-topic
+  - n-d-0044-topic
+  - n-d-0045-topic
+  - t-d-0043
+  - t-d-0044
+  - t-d-0045
+  norm_ids:
+  - n-d-0042
+  - n-d-0043
+  - n-d-0044
+  - n-d-0045
+  - n-d-0046
+  - n-d-0047
+  - n-d-0048
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d017
+  question: Сколько миллилитров Магос Унидем добавляют на десять литров тёплой воды?
+  topic_ids:
+  - t-d-0047
+  norm_ids:
+  - n-d-0050
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d018
+  question: Какая температура чистой воды указана для ведра при уборке фургона?
+  topic_ids:
+  - t-d-0044
+  norm_ids:
+  - n-d-0047
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d019
+  question: В какой последовательности выполняют санитарную уборку внутри фургона?
+  topic_ids:
+  - t-d-0046
+  - t-d-0047
+  - t-d-0048
+  - t-d-0049
+  - t-d-0050
+  - t-d-0051
+  norm_ids:
+  - n-d-0049
+  - n-d-0050
+  - n-d-0051
+  - n-d-0052
+  - n-d-0053
+  - n-d-0054
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d020
+  question: Следует ли смывать моющий раствор со стен фургона после обработки?
+  topic_ids:
+  - t-d-0049
+  norm_ids:
+  - n-d-0052
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Вопрос о стенах. Указание «смывать и вытирать не нужно» стоит в норме потолка
+    n-d-0051. Для стен такого указания нет. qa_dev2.yaml не меняется.
+- id: d021
+  question: Какой полный перечень работ выполняют при техническом обслуживании номер
+    один?
+  topic_ids:
+  - t-d-0053
+  - t-d-0054
+  - t-d-0055
+  - t-d-0056
+  norm_ids:
+  - n-d-0056
+  - n-d-0057
+  - n-d-0058
+  - n-d-0059
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d022
+  question: Как обслуживают фильтроэлемент гидросистемы при ТО-1 и сколько часов это
+    занимает?
+  topic_ids:
+  - t-d-0054
+  norm_ids:
+  - n-d-0057
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d023
+  question: Сколько часов заложено на прошприцовку пресс-масленок и смазку направляющих
+    подъёмника?
+  topic_ids:
+  - t-d-0055
+  norm_ids:
+  - n-d-0058
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d024
+  question: Какая норма времени указана для обслуживания аккумуляторных батарей при
+    ТО-1?
+  topic_ids:
+  - t-d-0056
+  norm_ids:
+  - n-d-0059
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d025
+  question: Перечислите сезонные операции автолифта вместе с их нормами времени.
+  topic_ids:
+  - t-d-0058
+  - t-d-0059
+  - t-d-0060
+  - t-d-0061
+  - t-d-0062
+  - t-d-0063
+  - t-d-0064
+  - t-d-0065
+  norm_ids:
+  - n-d-0061
+  - n-d-0062
+  - n-d-0063
+  - n-d-0064
+  - n-d-0065
+  - n-d-0066
+  - n-d-0067
+  - n-d-0068
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d026
+  question: Какая норма времени назначена на контроль затяжки резьбы при сезонном
+    обслуживании?
+  topic_ids:
+  - t-d-0059
+  norm_ids:
+  - n-d-0062
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d027
+  question: Что осматривают у роликов стрелы пантографа при СО и сколько это занимает?
+  topic_ids:
+  - t-d-0060
+  norm_ids:
+  - n-d-0063
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d028
+  question: Что осматривают на передвижной и выдвижной площадках при СО и какая норма
+    времени?
+  topic_ids:
+  - t-d-0061
+  norm_ids:
+  - n-d-0064
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d029
+  question: Что делают с окраской оборудования при СО и сколько времени на это отведено?
+  topic_ids:
+  - t-d-0062
+  norm_ids:
+  - n-d-0065
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d030
+  question: Что проверяют в электрооборудовании при СО, в том числе осенью, и какая
+    норма времени?
+  topic_ids:
+  - t-d-0063
+  norm_ids:
+  - n-d-0066
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d031
+  question: Какие операции регламента имеют годовой срок выполнения?
+  topic_ids:
+  - t-d-0064
+  - t-d-0065
+  norm_ids:
+  - n-d-0067
+  - n-d-0068
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d032
+  question: Какой многолетний срок установлен для снятия пальцев цилиндров подъёмника?
+  topic_ids:
+  - t-d-0074
+  norm_ids:
+  - n-d-0077
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d033
+  question: Как часто проводят техническое освидетельствование и указана ли его трудоёмкость?
+  topic_ids:
+  - t-d-0064
+  - t-d-0057
+  norm_ids:
+  - n-d-0067
+  - n-d-0060
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: Срок — n-d-0067. Трудоёмкость освидетельствования указана как не названная
+    в n-d-0060.
+- id: d034
+  question: 'В каком порядке проверяют состояние гидрожидкости: проба, вода и загрязнение?'
+  topic_ids:
+  - t-d-0068
+  - t-d-0069
+  - t-d-0070
+  norm_ids:
+  - n-d-0071
+  - n-d-0072
+  - n-d-0073
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d035
+  question: 'Какой сводный набор ограничений действует для гидромасла: нагрев, вода,
+    грязь и класс чистоты?'
+  topic_ids:
+  - t-d-0075
+  - t-d-0069
+  - t-d-0072
+  - t-d-0071
+  norm_ids:
+  - n-d-0078
+  - n-d-0072
+  - n-d-0075
+  - n-d-0074
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d036
+  question: Выше какой температуры не должна подниматься рабочая температура гидрожидкости?
+  topic_ids:
+  - t-d-0075
+  norm_ids:
+  - n-d-0078
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d037
+  question: Какая наибольшая доля воды допускается в гидрожидкости?
+  topic_ids:
+  - t-d-0069
+  norm_ids:
+  - n-d-0072
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d038
+  question: До какой доли массы допускается загрязнение гидромасла?
+  topic_ids:
+  - t-d-0072
+  norm_ids:
+  - n-d-0075
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d039
+  question: Какой класс чистоты по ГОСТ требуется для гидрожидкости поршневых насосов?
+  topic_ids:
+  - t-d-0071
+  norm_ids:
+  - n-d-0074
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d040
+  question: Как по пятну на промокательной бумаге понять, что гидрожидкость загрязнена?
+  topic_ids:
+  - t-d-0070
+  norm_ids:
+  - n-d-0073
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d041
+  question: Можно ли эксплуатировать автолифт, если масло в баке ниже нижней метки
+    мерного стекла?
+  topic_ids:
+  - t-d-0067
+  - t-d-0073
+  norm_ids:
+  - n-d-0070
+  - n-d-0076
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d042
+  question: По какому документу выполняют замену гидрожидкости и что делать, если
+    жидкость загрязнена и её нечем очистить?
+  topic_ids:
+  - t-d-0066
+  - t-d-0072
+  norm_ids:
+  - n-d-0069
+  - n-d-0075
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d043
+  question: Какие действия запрещены при техническом обслуживании автолифта?
+  topic_ids:
+  - t-d-0010
+  - t-d-0011
+  - t-d-0012
+  - t-d-0013
+  - t-d-0014
+  - t-d-0015
+  norm_ids:
+  - n-d-0010
+  - n-d-0011
+  - n-d-0012
+  - n-d-0013
+  - n-d-0014
+  - n-d-0015
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d044
+  question: Разрешено ли уменьшить перечень обслуживания и какие виды работ всё равно
+    обязательны?
+  topic_ids:
+  - t-d-0006
+  norm_ids:
+  - n-d-0006
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d045
+  question: Кого допускают к обслуживанию автолифта и можно ли при этом присутствовать
+    посторонним?
+  topic_ids:
+  - t-d-0009
+  norm_ids:
+  - n-d-0009
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d046
+  question: В каком помещении проводят обслуживание и где фиксируют его выполнение?
+  topic_ids:
+  - t-d-0005
+  - t-d-0007
+  norm_ids:
+  - n-d-0005
+  - n-d-0007
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d047
+  question: Какую цель преследует регламентное обслуживание оборудования этой машины?
+  topic_ids:
+  - t-d-0001
+  norm_ids:
+  - n-d-0001
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d048
+  question: По какому руководству обслуживают шасси Мерседес Бенц ATEGO 1518?
+  topic_ids:
+  - t-d-0008
+  norm_ids:
+  - n-d-0008
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d049
+  question: Из полного перечня подготовки к выезду нужна только проверка исправности
+    шин.
+  topic_ids:
+  - t-d-0023
+  norm_ids:
+  - n-d-0023
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: d050
+  question: Сообщена ли в руководстве норма времени на техническое освидетельствование?
+  topic_ids:
+  - t-d-0057
+  norm_ids:
+  - n-d-0060
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: Норма времени в часах не названа. Это прямо сказано в n-d-0060. Срок «один
+    раз в год» — отдельная норма n-d-0067.
+- id: e001
+  question: Сколько моющего средства уходит на полную уборку одного фургона?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Расход моющего средства на фургон в руководстве не указан.
+- id: e002
+  question: Сколько минут отстаивать пробу гидрожидкости, чтобы вода осела на дно?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: 'Срок отстаивания пробы в минутах не указан: сказано только «через некоторое
+    время».'
+- id: e003
+  question: Какая норма времени отведена на санитарную уборку фургона?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Трудоёмкость санитарной уборки не указана.
+- id: e004
+  question: Какова трудоемкость замены гидрожидкости?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Трудоёмкость замены гидрожидкости не указана.
+- id: e005
+  question: До какой минимальной температуры нужно прогреть гидрожидкость перед началом
+    работы?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Нижний предел температуры прогрева гидрожидкости не указан.
+- id: e006
+  question: Как часто старый фильтроэлемент гидросистемы меняют на новый?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Срок замены фильтроэлемента на новый не указан.
+- id: e007
+  question: Какой маркой смазки шприцуют шарнирные соединения при ТО-1?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Марка смазки для шарниров не указана.
+- id: e008
+  question: При каком износе ходовых дорожек ролики стрелы пантографа нужно заменить?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Предельный износ роликов пантографа не указан.
+- id: e009
+  question: Какую краску применяют для восстановления лакокрасочного покрытия оборудования?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Марка краски не указана.
+- id: e010
+  question: При каком износе пальцы крепления гидроцилиндров подлежат замене?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Предельный износ пальцев не указан.
+- id: e011
+  question: Нужно ли перед выездом проверять тормозную жидкость?
+  topic_ids:
+  - t-d-0022
+  norm_ids:
+  - n-d-0022
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: e012
+  question: Проверяют ли проблесковый маяк после пуска двигателя?
+  topic_ids:
+  - t-d-0033
+  norm_ids:
+  - n-d-0033
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: e013
+  question: Как поступают с участками ржавчины, найденными после смены?
+  topic_ids:
+  - t-d-0037
+  norm_ids:
+  - n-d-0037
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: e014
+  question: Допускается ли смазывать двигатель, пока он работает?
+  topic_ids:
+  - t-d-0013
+  norm_ids:
+  - n-d-0013
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: e015
+  question: Какая предельная скорость ветра установлена для эксплуатации автолифта?
+  topic_ids:
+  - t-d-0076
+  norm_ids:
+  - n-d-0079
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: e016
+  question: Какие требования к освещению помещения, где обслуживают автолифт?
+  topic_ids:
+  - t-d-0005
+  norm_ids:
+  - n-d-0005
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: e017
+  question: Какие поверхности внутри фургона промывают раствором и в какой очередности?
+  topic_ids:
+  - t-d-0048
+  - t-d-0049
+  - t-d-0050
+  - t-d-0051
+  norm_ids:
+  - n-d-0051
+  - n-d-0052
+  - n-d-0053
+  - n-d-0054
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: 'Порядок: потолок, стены, ворота, пол.'
+- id: e018
+  question: Регулировочные работы при обслуживании обязательны или делаются по необходимости?
+  topic_ids:
+  - t-d-0006
+  norm_ids:
+  - n-d-0006
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: e019
+  question: Как заменить гидрожидкость и сколько литров для этого потребуется?
+  topic_ids:
+  - t-d-0066
+  norm_ids:
+  - n-d-0069
+  fully_covered: false
+  expected_outcome: частичное покрытие
+  note: Порядок замены есть в n-d-0069. Объём гидрожидкости в руководстве не указан.
+- id: e020
+  question: Кого допускают к обслуживанию автолифта и как часто нужно пересдавать
+    зачет?
+  topic_ids:
+  - t-d-0009
+  norm_ids:
+  - n-d-0009
+  fully_covered: false
+  expected_outcome: частичное покрытие
+  note: Допуск по зачёту есть в n-d-0009. Периодичность пересдачи в руководстве не
+    указана.
+- id: n001
+  question: Сколько минут отведено только на подготовку к выезду, без остальных работ
+    ЕО?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Отдельное время подготовки к выезду не указано.
+- id: n002
+  question: Сколько минут прогревать двигатель шасси перед выездом в мороз?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Время прогрева двигателя шасси не указано.
+- id: n003
+  question: На каких оборотах должен вращаться насос, пока прогревается гидрожидкость?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Обороты насоса при прогреве не указаны.
+- id: n004
+  question: Через сколько минут после мытья пола фургона можно загружать бортовое
+    питание?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Время до загрузки после мытья пола не указано.
+- id: n005
+  question: На сколько увеличивают дозу Магос Унидем, если фургон очень грязный?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Увеличение дозы моющего средства не указано.
+- id: n006
+  question: Сколько минут держат фильтроэлемент в ультразвуковой ванне?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Время выдержки фильтроэлемента в ванне не указано.
+- id: n007
+  question: Какой жидкостью заполняют ультразвуковую ванну для фильтроэлемента?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Жидкость ультразвуковой ванны не указана.
+- id: n008
+  question: При какой плотности электролита аккумуляторы ставят на подзарядку?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Плотность электролита не указана.
+- id: n009
+  question: Какая организация вправе проводить техническое освидетельствование автолифта?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Организация, проводящая освидетельствование, не названа.
+- id: n010
+  question: Какая норма времени дана на снятие и осмотр пальцев крепления гидроцилиндров?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Трудоёмкость осмотра пальцев не указана.
+- id: n011
+  question: Через сколько лет гидрожидкость меняют независимо от её состояния?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Календарный срок замены гидрожидкости не указан.
+- id: n012
+  question: Сколько литров гидрожидкости помещается в баке гидросистемы?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Объём бака гидросистемы не указан.
+- id: n013
+  question: Какое рабочее давление создаёт насос гидросистемы?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Рабочее давление насоса не указано.
+- id: n014
+  question: На каком расстоянии от линии электропередачи разрешено поднимать рабочую
+    платформу?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Разрешённое расстояние до линии электропередачи не указано.
+- id: n015
+  question: При какой влажности воздуха допускается эксплуатировать автолифт?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Допустимая влажность воздуха не указана.
+- id: n016
+  question: Сколько человек должно выполнять ТО-1?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Численность бригады ТО-1 не указана.
+- id: n017
+  question: Сколько люксов должна составлять освещённость помещения для обслуживания?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Освещённость в люксах не указана.
+- id: n018
+  question: Как отрегулировать скорость опускания кузова?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Порядок регулировки скорости опускания не указан.
+- id: n019
+  question: Как отремонтировать неисправный электроподогреватель?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Порядок ремонта электроподогревателя не указан.
+- id: n020
+  question: Какие работы выполняют на автолифте после длительного хранения без эксплуатации?
+  topic_ids: []
+  norm_ids: []
+  fully_covered: false
+  expected_outcome: не найдено
+  note: Работы после длительного хранения не указаны.
+- id: n021
+  question: Сколько длится ЕО зимой и почему норма больше, чем летом?
+  topic_ids:
+  - t-d-0002
+  - t-d-0017
+  norm_ids:
+  - n-d-0002
+  - n-d-0017
+  fully_covered: false
+  expected_outcome: частичное покрытие
+  note: Зимняя норма 50 мин есть. Причина, почему она больше летней, в руководстве
+    не указана.
+- id: n022
+  question: Какая норма времени дана на ТО-1 и сколько стоит его проведение?
+  topic_ids:
+  - t-d-0003
+  - t-d-0052
+  norm_ids:
+  - n-d-0003
+  - n-d-0055
+  fully_covered: false
+  expected_outcome: частичное покрытие
+  note: Норма времени ТО-1 есть. Стоимость проведения в руководстве не указана.
+- id: n023
+  question: Обязательно ли счищать снег с автолифта перед выездом?
+  topic_ids:
+  - t-d-0024
+  norm_ids:
+  - n-d-0024
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: n024
+  question: Надо ли по окончании смены проверять, как закреплены аккумуляторы?
+  topic_ids:
+  - t-d-0040
+  norm_ids:
+  - n-d-0040
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: n025
+  question: Можно ли на время обслуживания положить ветошь на оборудование?
+  topic_ids:
+  - t-d-0014
+  norm_ids:
+  - n-d-0014
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: n026
+  question: Нужны ли перчатки при уборке фургона?
+  topic_ids:
+  - t-d-0043
+  norm_ids:
+  - n-d-0046
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: n027
+  question: Когда при сезонном обслуживании проверяют электроподогреватель?
+  topic_ids:
+  - t-d-0063
+  norm_ids:
+  - n-d-0066
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: В цитате «осенью проверьте работу электроподогревателя».
+- id: n028
+  question: По какому стандарту определено климатическое исполнение автолифта?
+  topic_ids:
+  - t-d-0076
+  norm_ids:
+  - n-d-0079
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: n029
+  question: Могут ли посторонние находиться рядом, пока автолифт обслуживают?
+  topic_ids:
+  - t-d-0009
+  norm_ids:
+  - n-d-0009
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''
+- id: n030
+  question: Какое покрытие должно быть на перроне, где работает автолифт?
+  topic_ids:
+  - t-d-0077
+  norm_ids:
+  - n-d-0080
+  fully_covered: true
+  expected_outcome: полное покрытие
+  note: ''

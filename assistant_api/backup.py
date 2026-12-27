@@ -300,6 +300,9 @@ class BackupManager:
             # Отсечка и список ротаций зафиксированы до любого SQLite snapshot.
             self._backup_sqlite(self.settings.resolve_path("REQUEST_LOG_DB"), temporary / "requests.db")
             self._backup_sqlite(self.settings.resolve_path("INDEX_REGISTRY_DB"), temporary / "index_registry.sqlite")
+            norms_db = self.settings.data_dir() / "data" / "norms.db"
+            if norms_db.exists():
+                self._backup_sqlite(norms_db, temporary / "norms.db")
             cache_dir = self.settings.resolve_path("CACHE_DIR")
             cache_out = temporary / "cache"
             cache_out.mkdir(exist_ok=True)

@@ -34,6 +34,9 @@ def restore_backup(settings, backup: str | Path, target: str | Path, *, verify_o
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     databases = [source / "requests.db", source / "index_registry.sqlite"]
+    norms_source = source / "norms.db"
+    if norms_source.exists():
+        databases.append(norms_source)
     cache_source = source / "cache"
     if cache_source.exists():
         databases.extend(
@@ -65,6 +68,11 @@ def restore_backup(settings, backup: str | Path, target: str | Path, *, verify_o
     registry_target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source / "requests.db", request_target)
     shutil.copy2(source / "index_registry.sqlite", registry_target)
+    if norms_source.exists():
+        norms_target = destination / "data" / "norms.db"
+        norms_target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(norms_source, norms_target)
+        _check_sqlite(norms_target)
     if cache_source.exists():
         shutil.copytree(cache_source, destination / cache_relative, dirs_exist_ok=True)
     shutil.copytree(source / "chroma_db", destination / chroma_relative, dirs_exist_ok=True)
