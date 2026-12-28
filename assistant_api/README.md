@@ -1,10 +1,10 @@
 # RAG-ассистент АЛ 3У-М6: обработка запросов
 
-Актуальная документация ветки `assistant_api` (требования — ТЗ-RAG-AL, раздел 20). Заготовка — `TZ-RAG-AL/README_RAG-AL.md`.
+Актуальная документация ветки `assistant_api` (требования — ТЗ-RAG-AL, раздел 20).
 
 Все факты о технике в примерах взяты из `ТО автолифта АЛ 3У-М6 — версия для RAG V3.txt` (`DATA_FILE`). Параметров, которых нет в документе (давление в МПа, моменты затяжки в Н·м, ТО-2), ассистент не знает и не должен придумывать.
 
-Каталог `assistant_giga/` к этой ветке не относится и не изменяется. Файл «вопросы и ответы (TXT)» в Chroma не индексируется.
+Файл «вопросы и ответы (TXT)» в Chroma не индексируется.
 
 **Схемы (PNG):**
 
@@ -357,8 +357,6 @@ $env:ENV_FILE="env/debug.env"; .\venv_py311\Scripts\python.exe -m assistant_api.
 | `assistant_api/data/qa/reviewers.yaml`, `review_log.jsonl` | проверяющие и append-only журнал решений |
 | `missing_docs.yaml` | проверенный каталог внешних документов |
 | `env.example`, `.env`, `env/production.env` | переменные и безопасный production-шаблон |
-| `docs/ТЗ-RAG-AL.md` | техническое задание |
 | `docs/normalization_plan.md` | этап 0: исходное состояние кода |
 | `docs/diagrams/*.png` | схемы блоков и этапов |
-| `TZ-RAG-AL/` | комплект задания (`MANIFEST.md`, `check_kit.py`) |
 | `tests/` | модульные тесты нормализации и Q-A |
