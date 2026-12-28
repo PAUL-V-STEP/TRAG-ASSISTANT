@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 from assistant_api.context import RequestContext
 from assistant_api.llm_client import ProxyAPIClient
@@ -14,7 +15,6 @@ from assistant_api.normalization.history import DialogMemory
 from assistant_api.normalization.history_gate import _has_subject_term, needs_history
 from assistant_api.normalization.pipeline import normalize_query
 from assistant_api.normalization.topic_guard import topic_changed
-from assistant_api.qa_layer.holdout import evaluate_holdout, load_holdout, write_holdout_report
 from assistant_api.rag_pipeline import RAGPipeline
 from assistant_api.settings import PROJECT_ROOT, load_settings
 
@@ -150,7 +150,7 @@ def test_178_answer_leak_keeps_independent_question():
 
 
 def test_179_h1_topic_swaps_stay_on_original_slots():
-    cases = {row["id"]: row["question"] for row in load_holdout(PROJECT_ROOT / "assistant_api/data/qa/qa_holdout.yaml")}
+    cases = {row["id"]: row["question"] for row in yaml.safe_load((PROJECT_ROOT / "assistant_api/data/qa/qa_holdout.yaml").read_text(encoding="utf-8"))["questions"]}
     changed = 0
     for case_id in ("h005", "h009", "h021", "h034", "h035", "h040"):
         question = cases[case_id]
@@ -257,7 +257,6 @@ def test_175_sessions_and_holdout_memory_are_isolated(monkeypatch, tmp_path):
             "NORMALIZATION_ENABLED": True,
             "CONTEXTUALIZATION_ENABLED": False,
             "SEMANTIC_CACHE_ENABLED": False,
-            "QA_LAYER_ENABLED": False,
         }
     )
     chat = _FakeEndpoint(_chat_response)
@@ -298,23 +297,3 @@ def test_175_sessions_and_holdout_memory_are_isolated(monkeypatch, tmp_path):
     )
     assert other["normalized"].depends_on_history is False
     assert pipeline._session_memory["holdout:other"] is not pipeline._session_memory["holdout:h005"]
-
-    cases = [
-        {
-            "id": f"h{index:03d}",
-            "question": "вопрос",
-            "expected_decision": "none",
-            "expected_qa_id": None,
-            "facts": [],
-        }
-        for index in range(1, 51)
-    ]
-    rows = [
-        {"id": case["id"], "qa_decision": "none", "qa_id": None, "answer": "", "status": "ok"}
-        for case in cases
-    ]
-    report = evaluate_holdout(cases, rows)
-    assert report["memory_isolation"] == "per_item"
-    report_path = tmp_path / "holdout.md"
-    write_holdout_report(report, report_path, source="fixture")
-    assert "memory_isolation=per_item" in report_path.read_text(encoding="utf-8")

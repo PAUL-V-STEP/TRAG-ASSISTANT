@@ -60,7 +60,7 @@ def run_batch(args, settings, data) -> int:
                 if turn.get("a") and settings.BATCH_HISTORY_MODE == "fixed":
                     if pipe.memory.turns and pipe.memory.turns[-1].role == "assistant":
                         pipe.memory.turns[-1].content = turn["a"]
-            ferr = check_expect(expect, nq, result, result.get("qa_id")) if nq else ["no nq"]
+            ferr = check_expect(expect, nq, result) if nq else ["no nq"]
             if ferr:
                 fails += 1
             results.append(

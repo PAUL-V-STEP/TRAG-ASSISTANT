@@ -9,7 +9,7 @@
 - Есть Telegram token и хотя бы один числовой `TG_ADMIN_IDS`.
 - `OPENAI_API_KEY` на VPS отсутствует: реальный RAGAS-судья там не запускается.
 - Есть Python 3.11 и свободное место для кода, venv, Chroma, журнала и копий.
-- Финальные Q-A/RAGAS проверки пройдены на машине разработчика.
+- Проверки этапа 1 ТЗ 1.6.0 пройдены на машине разработчика.
 
 Проверьте версию Python до установки. Если Python 3.11 отсутствует, остановитесь и согласуйте способ установки; не заменяйте системный Python Ubuntu.
 
@@ -44,7 +44,7 @@ swapon --show
 ```bash
 sudo useradd --system --home /opt/trag-assistant --shell /usr/sbin/nologin trag
 sudo mkdir -p /opt/trag-assistant /etc/trag-assistant /var/lib/trag-assistant
-sudo git clone https://github.com/PAUL-V-STEP/TRAG-ASSISTANT.git /opt/trag-assistant
+sudo git clone --branch feature/trag-1.6.0 https://github.com/PAUL-V-STEP/TRAG-ASSISTANT.git /opt/trag-assistant
 sudo python3.11 -m venv /opt/trag-assistant/.venv
 sudo /opt/trag-assistant/.venv/bin/python -m pip install -r /opt/trag-assistant/requirements.lock
 sudo chown -R trag:trag /opt/trag-assistant /var/lib/trag-assistant
@@ -93,14 +93,10 @@ DISPLAY_TZ=Europe/Moscow
 ADMIN_SUMMARY_ENABLED=true
 ADMIN_SUMMARY_TIME=09:00
 
-QA_LAYER_ENABLED=true
-QA_MODE=full
-QA_REQUIRE_VERIFIED=true
-QA_VALIDATE_STRICT=true
-QA_TOOL_IGNORE_VERIFIED=false
-QA_HYBRID_DRAFT_MODE=exclude
+EXACT_CACHE_ENABLED=true
+SEMANTIC_CACHE_ENABLED=true
 CHUNKER_VERSION=2
-RETRIEVER_VERSION=2
+RETRIEVER_VERSION=3
 ASSEMBLY_VERSION=1
 REF_NOTICE_VERSION=1
 REFS_REQUIRE_MAPPED=true
@@ -221,7 +217,7 @@ sudo systemctl start trag-bot
 
 Обновление не удаляет и не перемещает журнал, Chroma, реестр, кеш и `.env`. Автоматическая пересборка индекса при `git pull` запрещена. При смене компонентов `index_version` выполните отдельную согласованную пересборку при остановленной службе.
 
-После `git pull` сверьте SHA-256 `qa_base.yaml` и `missing_docs.yaml` с фактическими путями и хешами в `app.log`. Версионируемые входные файлы остаются в `/opt/trag-assistant` и не копируются в `/var/lib/trag-assistant`. Если изменился `missing_docs.yaml`, остановите службу и явно пересоберите текущий индекс: обычного `git pull` для обновления `external_refs.doc_id` недостаточно.
+После `git pull` сверьте SHA-256 `missing_docs.yaml` с фактическим путём и хешем в `app.log`. Версионируемые входные файлы остаются в `/opt/trag-assistant` и не копируются в `/var/lib/trag-assistant`. Если изменился `missing_docs.yaml`, остановите службу и явно пересоберите текущий индекс: обычного `git pull` для обновления `external_refs.doc_id` недостаточно.
 
 ## 11. Ежедневный backup
 

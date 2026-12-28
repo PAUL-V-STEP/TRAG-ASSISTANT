@@ -134,7 +134,7 @@ def main(argv=None) -> int:
     parser.add_argument("--id", default="r01", help="id вопроса из ragas_cases.yaml")
     args = parser.parse_args(argv)
     require_morph()
-    settings = load_settings().with_overrides({"QA_LAYER_ENABLED": False, "QA_MODE": "off"})
+    settings = load_settings()
     dataset = load_ragas_cases(settings.resolve_path("RAGAS_CASES_FILE"))
     case = next((item for item in dataset["cases"] if item["id"] == args.id), None)
     if case is None:

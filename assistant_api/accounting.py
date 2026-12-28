@@ -91,7 +91,7 @@ class SpendAccounting:
         return Reservation(ledger_id, reserved, origin, request_uuid, index_version)
 
     def preflight(self, query: str, *, request_uuid: str, origin: str) -> None:
-        """До Q-A/cache проверяет запрет и самый маленький вероятный платный вызов."""
+        """До кеша проверяет запрет и самый маленький вероятный платный вызов."""
         if self.failed:
             raise AccountingUnavailableError("Расходный учёт недоступен", request_uuid=request_uuid)
         if self.request_log is None and self._memory_block:

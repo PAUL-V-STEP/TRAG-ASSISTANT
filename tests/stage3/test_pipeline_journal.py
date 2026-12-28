@@ -157,7 +157,7 @@ def test_success_is_fully_journaled_and_second_answer_uses_cache(monkeypatch, tm
     assert {json.loads(line)["request_uuid"] for line in lines} == {first["request_uuid"], second["request_uuid"]}
 
 
-def test_budget_denial_precedes_qa_cache_and_paid_api(monkeypatch, tmp_path):
+def test_budget_denial_precedes_cache_and_paid_api(monkeypatch, tmp_path):
     chat = FakeEndpoint(chat_response())
     embeddings = FakeEndpoint(embed_response())
     pipeline, store = build_pipeline(

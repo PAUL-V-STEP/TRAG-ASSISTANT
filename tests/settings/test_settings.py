@@ -3,9 +3,11 @@ import unittest
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from assistant_api import settings as module
 from assistant_api.settings import SPECS, ConfigError, load_settings, setting_names
 
 
@@ -36,20 +38,33 @@ class SettingsTests(unittest.TestCase):
         values = {
             "APP_PROFILE": "production",
             "TRAG_DATA_DIR": str(data_dir),
-            "QA_LAYER_ENABLED": True,
-            "QA_MODE": "full",
-            "QA_VALIDATE_STRICT": True,
             "REFS_REQUIRE_MAPPED": True,
             **overrides,
         }
         return values
 
-    def test_production_profile_and_draft_mode_guard(self):
+    def test_production_profile_requires_both_caches(self):
         with tempfile.TemporaryDirectory() as tmp:
             settings = load_settings(cli_overrides=self.production_overrides(tmp))
-            self.assertEqual(settings.QA_HYBRID_DRAFT_MODE, "exclude")
-            with self.assertRaisesRegex(ConfigError, "QA_HYBRID_DRAFT_MODE"):
-                load_settings(cli_overrides=self.production_overrides(tmp, QA_HYBRID_DRAFT_MODE="labeled"))
+            self.assertTrue(settings.EXACT_CACHE_ENABLED and settings.SEMANTIC_CACHE_ENABLED)
+            for name in ("EXACT_CACHE_ENABLED", "SEMANTIC_CACHE_ENABLED"):
+                with self.assertRaisesRegex(ConfigError, name):
+                    load_settings(cli_overrides=self.production_overrides(tmp, **{name: False}))
+
+    def test_removed_layers_warn_once_or_fail(self):
+        module._warned_removed.clear()
+        old = {"QA_LAYER_ENABLED": "false", "NORMS_MODE": "off", "QA_TOP_K": "5", "LOG_QA_CANDIDATES": "true"}
+        with mock.patch.dict(os.environ, old), self.assertLogs(module.logger, "WARNING") as logs:
+            load_settings()
+            load_settings()
+        self.assertEqual(len(logs.output), 1)
+        for name in old:
+            self.assertIn(name, logs.output[0])
+        for name, value in (("QA_LAYER_ENABLED", "true"), ("NORMS_MODE", "full")):
+            with self.assertRaisesRegex(ConfigError, "удалён в 1.6.0"):
+                load_settings(cli_overrides={name: value})
+            with mock.patch.dict(os.environ, {name: value}), self.assertRaisesRegex(ConfigError, name):
+                load_settings()
 
     def test_production_rejects_mutable_data_inside_project(self):
         project_data = Path(__file__).resolve().parents[2] / "data"

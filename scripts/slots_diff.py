@@ -16,9 +16,11 @@ if str(ROOT) not in sys.path:
 
 from assistant_api.normalization.canonicalizer import canonicalize, glossary_abbreviations
 from assistant_api.normalization.glossary import load_glossary
-from assistant_api.qa_layer.loader import load_qa_base, load_qa_tests
 from assistant_api.settings import PROJECT_ROOT, load_settings
 
+QUESTIONS_DIR = PROJECT_ROOT / "assistant_api" / "data" / "qa"
+BASE_QUESTIONS = PROJECT_ROOT / "tests" / "fixtures" / "slots_questions.yaml"
+SLOTS_REVIEW_FILE = QUESTIONS_DIR / "slots_review.yaml"
 SLOTS = ("maintenance_level", "node", "part", "operation", "condition", "period")
 MODES = (("без лемм", "off"), ("леммы без п. 8", "lemma"), ("LEMMA_RULES_VERSION=2", "v2"))
 REVIEW_FIELDS = (
@@ -32,22 +34,17 @@ WATCH = {
 
 
 def _questions() -> list[tuple[str, str, str]]:
-    settings = load_settings()
     rows: list[tuple[str, str, str]] = []
-    tests = load_qa_tests(settings.resolve_path("QA_TESTS_FILE")).get("tests") or []
-    for item in tests:
-        rows.append(("qa_tests", str(item["id"]), item["question"]))
     for name, path in (
-        ("DEV", PROJECT_ROOT / "assistant_api" / "data" / "qa" / "qa_dev.yaml"),
-        ("H1", settings.resolve_path("QA_HOLDOUT_FILE")),
-        ("H2", settings.resolve_path("QA_HOLDOUT2_FILE")),
+        ("qa_tests", QUESTIONS_DIR / "qa_tests.yaml"),
+        ("DEV", QUESTIONS_DIR / "qa_dev.yaml"),
+        ("H1", QUESTIONS_DIR / "qa_holdout.yaml"),
+        ("H2", QUESTIONS_DIR / "qa_holdout2.yaml"),
+        ("qa_base", BASE_QUESTIONS),
     ):
-        data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-        for item in data.get("questions") or []:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for item in data.get("tests") or data.get("questions") or []:
             rows.append((name, str(item["id"]), item["question"]))
-    base = load_qa_base(settings.resolve_path("QA_BASE_FILE"))
-    for item in base.get("records") or []:
-        rows.append(("qa_base", str(item["id"]), item["question"]))
     return rows
 
 
@@ -203,7 +200,7 @@ def main() -> int:
         settings.resolve_path("GLOSSARY_CANONICAL_FILE"),
         settings.resolve_path("GLOSSARY_EXTRA_FILE"),
     )
-    review_path = settings.resolve_path("QA_SLOTS_REVIEW_FILE")
+    review_path = SLOTS_REVIEW_FILE
     reviews = load_reviews(review_path)
     review_hash = hashlib.sha256(review_path.read_bytes()).hexdigest() if review_path and review_path.is_file() else None
     lines = [
@@ -310,7 +307,7 @@ def main() -> int:
         lines.append(yaml.safe_dump(drafts, allow_unicode=True, sort_keys=False).rstrip())
         lines.append("```")
         lines.append("")
-    out = PROJECT_ROOT / "reports" / "qa" / f"slots_diff_{date.today().strftime('%Y%m%d')}.md"
+    out = PROJECT_ROOT / "reports" / f"slots_diff_{date.today().strftime('%Y%m%d')}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines), encoding="utf-8")
     print(out)

@@ -1,4 +1,4 @@
-"""TRAG RAG pipeline: нормализация, Q-A, cache_v2, retrieval, генерация и журнал."""
+"""TRAG RAG pipeline: нормализация, cache_v2, retrieval, генерация и журнал."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from assistant_api.disk_guard import DiskGuard
 from assistant_api.index_manager import IndexManager
 from assistant_api.index_registry import IndexRegistry
 from assistant_api.indexing import kb_source_path
-from assistant_api.external_docs import format_ref_notices, qa_record_notices
+from assistant_api.external_docs import format_ref_notices
 from assistant_api.kb import load_kb_text
 from assistant_api.llm_client import LLMError, ProxyAPIClient, mask_sensitive
 from assistant_api.normalization.history import DialogMemory
@@ -30,12 +30,10 @@ from assistant_api.normalization.pipeline import normalize_query
 from assistant_api.normalization.topic_guard import extract_slots
 from assistant_api.normalization.state import update_state
 from assistant_api.process_lock import ProcessLock
-from assistant_api.qa_layer.responder import format_direct, hybrid_numbers_ok
 from assistant_api.references import extract_references, load_reference_catalog
 from assistant_api.reference_prompt import ReferencePromptBuilder
 from assistant_api.retrieval import HybridRetriever
 from assistant_api.section_chunking import parse_canonical_sections
-from assistant_api.qa_layer.runtime import QARuntime
 from assistant_api.request_log import RequestLog
 from assistant_api.settings import get_settings
 from assistant_api.trace import Tracer
@@ -76,9 +74,6 @@ class RAGPipeline:
         from assistant_api.normalization.canonicalizer import require_morph
 
         require_morph()
-        from assistant_api.qa_layer.confirm import require_confirm_prompt
-
-        require_confirm_prompt(self.settings)
         if self.settings.source_of("RETRIEVER_TOP_K") != "default":
             logger.warning("RETRIEVER_TOP_K устарел; используется CONTEXT_UNITS_K")
         self.model = self.settings.LLM_MODEL or model
@@ -111,10 +106,9 @@ class RAGPipeline:
 
         kb_text, kb_path, self.kb_version = load_kb_text(self.settings)
         self.kb_text = kb_text
-        for name in ("QA_BASE_FILE", "MISSING_DOCS_FILE"):
-            input_path = self.settings.resolve_path(name)
-            digest = hashlib.sha256(input_path.read_bytes()).hexdigest() if input_path and input_path.exists() else None
-            logger.info("Входной файл %s: path=%s sha256=%s", name, input_path, digest)
+        input_path = self.settings.resolve_path("MISSING_DOCS_FILE")
+        digest = hashlib.sha256(input_path.read_bytes()).hexdigest() if input_path and input_path.exists() else None
+        logger.info("Входной файл MISSING_DOCS_FILE: path=%s sha256=%s", input_path, digest)
         self.index_manager = IndexManager(
             self.settings,
             self.llm_client,
@@ -122,7 +116,7 @@ class RAGPipeline:
         )
         logger.info("Проверка согласованной версии индекса...")
         if rebuild_index or rebuild_kb:
-            with ProcessLock(self.settings.data_dir(), "rebuild", "trag.qa.lock"):
+            with ProcessLock(self.settings.data_dir(), "rebuild", "trag.rebuild.lock"):
                 self.vector_store = self.index_manager.rebuild(kb_text, kb_path, self.kb_version)
         else:
             self.vector_store = self.index_manager.open_ready(self.kb_version)
@@ -175,33 +169,8 @@ class RAGPipeline:
         self.memory = DialogMemory(self.settings)
         self._session_memory: dict[str, DialogMemory] = {}
         self._session_order: list[str] = []
-        self.qa = QARuntime(self.settings, self.vector_store, self.kb_version)
-        self.cache.qa_content_version = self.qa.qa_content_version
-        self._log_overlap_status()
         self._request_counter = 0
         logger.info("TRAG Pipeline инициализирован")
-
-    def _qa_base_sha256(self) -> str | None:
-        return getattr(self.qa, "qa_base_sha256", None)
-
-    def _log_overlap_status(self) -> None:
-        from assistant_api.qa_layer.overlap import report_freshness
-
-        manifest_path = self.settings.resolve_path("QA_MANIFEST_FILE")
-        manifest = {}
-        if manifest_path and manifest_path.exists():
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        fresh, reason = report_freshness(self.settings, manifest)
-        if fresh:
-            logger.info(
-                "qa_overlap_warnings unreviewed=%s near=%s wide=%s warn=%s",
-                manifest.get("overlap_unreviewed_high"),
-                manifest.get("overlap_switch_risk_near"),
-                manifest.get("overlap_switch_risk_wide"),
-                manifest.get("overlap_warn"),
-            )
-        else:
-            logger.info("qa_overlap_missing %s", reason)
 
     def _memory_for(self, ctx: RequestContext) -> DialogMemory:
         if ctx.memory is not None:
@@ -252,40 +221,11 @@ class RAGPipeline:
 
 Ответ:"""
 
-    def _extended_prompt(self, raw, standalone, chunks, history, verified=None) -> str:
+    def _extended_prompt(self, raw, standalone, chunks, history) -> str:
         tpl = EXTENDED_PROMPT.read_text(encoding="utf-8")
-        verified_intro = verified_or = verified_rules = verified_block = ""
-        if verified:
-            rec = verified
-            src = ", ".join(str(x) for x in rec.get("source") or [])
-            is_draft = rec.get("_verified_state") == "draft"
-            if is_draft:
-                verified_intro = " и непроверенная справка на близкий вопрос"
-                verified_or = " или непроверенной справки"
-                verified_rules = (
-                    "- Непроверенная справка не является подтверждённым ответом; сверяй её с фрагментами.\n"
-                    "- При расхождении следуй фрагментам руководства.\n"
-                )
-                verified_block = (
-                    f"Непроверенная справка ({rec.get('id')}): сверить с фрагментами руководства; "
-                    f"при расхождении следовать фрагментам\n{rec.get('answer')}"
-                )
-            else:
-                verified_intro = " и проверенный ответ на близкий вопрос"
-                verified_or = " или проверенного ответа"
-                verified_rules = (
-                    "- Если проверенный ответ отвечает на вопрос — опирайся на него.\n"
-                    "- Если вопрос отличается (другое условие, другое число), ответь по смыслу "
-                    "проверенного ответа и фрагментов, явно указав норму из документа.\n"
-                )
-                verified_block = f"Проверенный ответ ({rec.get('id')}, пп. {src}): {rec.get('answer')}"
         history_block = f"История: {history}" if history else ""
         standalone_line = f"Уточнённый вопрос: {standalone}" if standalone and standalone != raw else ""
         return tpl.format(
-            verified_intro=verified_intro,
-            verified_or=verified_or,
-            verified_rules=verified_rules,
-            verified_block=verified_block,
             chunks=chunks,
             history_block=history_block,
             raw=raw,
@@ -519,10 +459,6 @@ class RAGPipeline:
             return "none"
         if result.get("from_cache"):
             return "cache_semantic" if result.get("match_type") == "semantic" else "cache_exact"
-        if result.get("qa_decision") == "direct":
-            return "qa_direct"
-        if result.get("qa_decision") == "hybrid":
-            return "qa_hybrid"
         return "rag"
 
     @staticmethod
@@ -719,49 +655,12 @@ class RAGPipeline:
                 "answer_source": "none",
             }
 
-        qa_dec = None
-        if self.settings.QA_LAYER_ENABLED and self.settings.QA_MODE != "off":
-            qa_dec = self.qa.lookup(
-                nq,
-                request_uuid=ctx.request_uuid,
-                origin=ctx.origin,
-                llm_client=self.llm_client,
-            )
-            tracer.add(7, "qa_layer", f"decision={qa_dec.decision} {qa_dec.qa_id} {qa_dec.reason}")
-        else:
-            tracer.add(7, "qa_layer", "пропущен", skipped=True)
-
-        shadow = self.settings.QA_MODE == "shadow"
-        if qa_dec and qa_dec.decision == "direct" and not shadow:
-            ref_notices = qa_record_notices(qa_dec.record, self.settings)
-            answer = format_direct(qa_dec, ref_notices=ref_notices)
-            self._finish(nq, answer, ctx, cache=False, tracer=tracer)
-            return {
-                "query": user_query,
-                "answer": note + answer,
-                "from_cache": False,
-                "qa_decision": qa_dec.decision,
-                "qa_id": qa_dec.qa_id,
-                "qa_candidates": qa_dec.candidates,
-                "qa_direct_basis": qa_dec.qa_direct_basis,
-                "direct_band": qa_dec.direct_band,
-                "slot_unknown": bool(getattr(qa_dec, "slot_unknown", False)),
-                "qa_base_sha256": self._qa_base_sha256(),
-                "qa_reason": qa_dec.reason,
-                "ref_notices": [notice.as_dict() for notice in ref_notices],
-                "normalized": nq,
-                "model": self.model,
-                "mode": "API",
-            }
-
-        flags_on = self.settings.NORMALIZATION_ENABLED or self.settings.INPUT_FIX_ENABLED or self.settings.QA_LAYER_ENABLED
+        flags_on = self.settings.NORMALIZATION_ENABLED or self.settings.INPUT_FIX_ENABLED
         search_text = nq.standalone if flags_on and self.settings.NORMALIZATION_ENABLED else nq.raw
         if not self.settings.NORMALIZATION_ENABLED and self.settings.INPUT_FIX_ENABLED:
             search_text = nq.input_fix.text
 
         cached = None
-        cache_qa_decision = qa_dec.decision if qa_dec and not shadow else "none"
-        cache_qa_id = qa_dec.qa_id if qa_dec and qa_dec.decision == "hybrid" and not shadow else None
         if use_cache:
             cached = self.cache.get(
                 nq.raw,
@@ -775,8 +674,6 @@ class RAGPipeline:
                 },
                 request_uuid=ctx.request_uuid,
                 origin=ctx.origin,
-                qa_decision=cache_qa_decision,
-                qa_id=cache_qa_id,
             )
         if cached:
             tracer.add(8, "cache", f"hit {cached.get('match_type')}")
@@ -790,10 +687,7 @@ class RAGPipeline:
                 "similarity": cached.get("similarity"),
                 "cache_ref_request_uuid": cached.get("cache_ref_request_uuid"),
                 "normalized": nq,
-                "qa_decision": cache_qa_decision,
-                "qa_id": cache_qa_id,
                 "ref_notices": cached.get("ref_notices") or [],
-                "qa_candidates": (qa_dec.candidates if qa_dec else []),
             }
         tracer.add(8, "cache", "miss")
 
@@ -807,46 +701,24 @@ class RAGPipeline:
         if flags_on and self.settings.NORMALIZATION_ENABLED:
             hist = " | ".join(f"{t['role']}: {t['content']}" for t in memory.history_for_llm())
 
-        verified_rec = None
-        if qa_dec and qa_dec.decision == "hybrid" and not shadow:
-            verified_rec = dict(qa_dec.record or {})
-            verified_rec["id"] = qa_dec.qa_id
-
         prompt = (
-            self._extended_prompt(nq.raw, nq.standalone, chunks, hist, verified_rec)
+            self._extended_prompt(nq.raw, nq.standalone, chunks, hist)
             if flags_on else self._create_prompt(nq.raw, context_docs)
         )
         answer, msgs = self._generate_answer(prompt, ctx, call_log=llm_attempts)
         tracer.add(10, "LLM request", f"model={self.model}", messages=msgs)
-
-        draft_hybrid = bool(verified_rec) and verified_rec.get("_verified_state") == "draft"
-        if verified_rec and self.settings.QA_HYBRID_NUMBER_CHECK and not hybrid_numbers_ok(
-            answer,
-            "" if draft_hybrid else verified_rec.get("answer", ""),
-            chunks,
-            "" if draft_hybrid else nq.raw + nq.standalone,
-        ):
-            prompt2 = self._extended_prompt(nq.raw, nq.standalone, chunks, hist, None)
-            answer, msgs = self._generate_answer(prompt2, ctx, call_log=llm_attempts)
-            tracer.add(10, "LLM request", "hybrid_number_mismatch retry", messages=msgs)
 
         reference_builder = retrieval["reference_builder"]
         reference_result = reference_builder.process_answer(answer) if reference_builder else None
         if reference_result:
             answer = reference_result.answer
         ref_notices = list(reference_result.notices) if reference_result else []
-        seen_notice_ids = {notice.notice_identity for notice in ref_notices}
-        for notice in qa_record_notices(verified_rec, self.settings) if verified_rec else []:
-            if notice.notice_identity not in seen_notice_ids and len(ref_notices) < self.settings.REF_NOTICE_MAX:
-                ref_notices.append(notice)
-                seen_notice_ids.add(notice.notice_identity)
         if ref_notices:
             answer = answer.rstrip() + "\n\n" + format_ref_notices(ref_notices)
         ref_marker_invalid = reference_result.ref_marker_invalid if reference_result else []
         store = not retrieval["section_incomplete"]
-        store_key = nq.cache_key
         if nq.rewrite_source == "fallback" and nq.depends_on_history and not self.settings.CACHE_STORE_FALLBACK:
-            store_key = None
+            store = False
         if "нет информации" in answer.lower() or "документ отсутствует" in answer.lower():
             store = False
         self._finish(
@@ -856,10 +728,8 @@ class RAGPipeline:
             cache=store and use_cache,
             tracer=tracer,
             context_docs=context_docs,
-            cache_key=store_key,
+            cache_key=nq.cache_key,
             cost_accounted=self.request_log is not None,
-            qa_decision=cache_qa_decision,
-            qa_id=cache_qa_id,
             ref_notices=[notice.as_dict() for notice in ref_notices],
         )
         return {
@@ -876,15 +746,6 @@ class RAGPipeline:
             "model": self.model,
             "mode": "API",
             "normalized": nq,
-            "qa_decision": qa_dec.decision if qa_dec else None,
-            "qa_id": qa_dec.qa_id if qa_dec else None,
-            "qa_candidates": qa_dec.candidates if qa_dec else [],
-            "qa_direct_basis": getattr(qa_dec, "qa_direct_basis", None) if qa_dec else None,
-            "direct_band": getattr(qa_dec, "direct_band", None) if qa_dec else None,
-            "slot_unknown": bool(getattr(qa_dec, "slot_unknown", False)) if qa_dec else False,
-            "qa_base_sha256": self._qa_base_sha256(),
-            "qa_reason": getattr(qa_dec, "reason", None) if qa_dec else None,
-            "qa_step": getattr(qa_dec, "step", None) if qa_dec else None,
             "ref_notices": [notice.as_dict() for notice in ref_notices],
             "ref_marker_invalid": ref_marker_invalid,
             "retriever_query": search_text,
@@ -902,8 +763,6 @@ class RAGPipeline:
         context_docs=None,
         cache_key=...,
         cost_accounted=True,
-        qa_decision="none",
-        qa_id=None,
         ref_notices=None,
     ):
         memory = self._memory_for(ctx)
@@ -923,13 +782,11 @@ class RAGPipeline:
                 node=nq.entities.node,
                 maintenance_level=nq.entities.maintenance_level,
                 cache_key=nq.cache_key if cache_key is ... else cache_key,
-                answer_source="qa_hybrid" if qa_decision == "hybrid" else "rag",
+                answer_source="rag",
                 cost_accounted=cost_accounted,
                 cache_ref_request_uuid=ctx.request_uuid,
                 request_uuid=ctx.request_uuid,
                 origin=ctx.origin,
-                qa_decision=qa_decision,
-                qa_id=qa_id,
                 ref_notices=ref_notices,
             )
         if tracer:

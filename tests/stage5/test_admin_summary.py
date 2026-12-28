@@ -299,3 +299,29 @@ def test_first_start_after_schedule_uses_only_current_date(tmp_path, hour, minut
         assert len(sender.calls) == 1
         with sqlite3.connect(service.request_db_path) as conn:
             assert conn.execute("SELECT COUNT(*) FROM admin_summaries").fetchone()[0] == 1
+
+
+def test_summary_counts_answers_for_last_day(tmp_path):
+    from assistant_api.request_log import RequestLog
+
+    now = datetime(2026, 12, 21, 9, tzinfo=timezone.utc)
+    service, _ = make_summary(tmp_path, Clock(now))
+    RequestLog(service.settings)
+    rows = [
+        ("rag", "ok", "telegram", 1), ("cache_exact", "ok", "telegram", 2),
+        ("cache_semantic", "ok", "console", 3), ("none", "no_context", "telegram", 4),
+        ("rag", "ok", "eval", 5), ("rag", "ok", "telegram", 30),
+    ]
+    with sqlite3.connect(service.request_db_path) as conn:
+        for number, (answer, status, source, hours) in enumerate(rows):
+            stamp = (now - timedelta(hours=hours)).isoformat()
+            conn.execute(
+                "INSERT INTO requests (request_uuid, ts_utc, created_utc, request_no, session_id, source,"
+                " query_raw, status, answer_source, cost_rub) VALUES (?, ?, ?, ?, 's', ?, 'в', ?, ?, 0.5)",
+                (f"r{number}", stamp, stamp, number, source, status, answer),
+            )
+    message = service.run_once(send_fn=Sender())["message"]
+    assert "Вопросов за сутки: 4" in message
+    assert "Из кеша: точных 1, семантических 1; по руководству: 1" in message
+    assert "Отказов и ошибок: 1; расход: 2.00 ₽" in message
+    assert "Q-A" not in message

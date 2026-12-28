@@ -6,11 +6,11 @@ from pathlib import Path
 
 from assistant_api.normalization.canonicalizer import canonicalize
 from assistant_api.normalization.glossary import GlossaryTerm
-from assistant_api.qa_layer.loader import load_qa_base, load_qa_tests
-from assistant_api.settings import PROJECT_ROOT, load_settings
+from assistant_api.settings import PROJECT_ROOT
+from scripts.slots_diff import _questions
 
 GLASS = "Какие требования предъявляются к мерному стеклу и к уровню масла в баке?"
-REPORT = PROJECT_ROOT / "reports" / "qa" / "slots_diff_20261222.md"
+REPORT = PROJECT_ROOT / "reports" / "slots_diff_20261222.md"
 
 
 def _slots(question: str, mode: str):
@@ -18,20 +18,9 @@ def _slots(question: str, mode: str):
 
 
 def _question(qid: str) -> str:
-    settings = load_settings()
-    if qid.startswith("qa"):
-        for item in load_qa_base(settings.resolve_path("QA_BASE_FILE")).get("records") or []:
-            if str(item["id"]) == qid:
-                return item["question"]
-    for item in load_qa_tests(settings.resolve_path("QA_TESTS_FILE")).get("tests") or []:
-        if str(item["id"]) == qid:
-            return item["question"]
-    import yaml
-
-    holdout = yaml.safe_load(settings.resolve_path("QA_HOLDOUT_FILE").read_text(encoding="utf-8"))
-    for item in holdout.get("questions") or []:
-        if str(item["id"]) == qid:
-            return item["question"]
+    for _source, item_id, question in _questions():
+        if item_id == qid:
+            return question
     raise AssertionError(qid)
 
 

@@ -42,8 +42,7 @@ from assistant_api.llm_client import mask_sensitive
 from assistant_api.logging_setup import configure_logging
 from assistant_api.normalization.text_clean import fold_yo
 from assistant_api.process_lock import DataDirectoryLocked, ProcessLock
-from assistant_api.qa_layer.facts import fact_found
-from assistant_api.qa_layer.loader import fact_norm
+from assistant_api.evaluation.facts import fact_found, fact_norm
 from assistant_api.rag_pipeline import RAGPipeline
 from assistant_api.settings import load_settings
 
@@ -869,9 +868,7 @@ def evaluate_rag_system() -> int:
     if not os.getenv("OPENAI_API_KEY"):
         _output("OPENAI_API_KEY не установлен", file=sys.stderr)
         return 1
-    settings = load_settings().with_overrides(
-        {"QA_LAYER_ENABLED": False, "QA_MODE": "off"}
-    )
+    settings = load_settings()
     try:
         with ProcessLock(settings.data_dir(), "eval"):
             configure_logging(settings)

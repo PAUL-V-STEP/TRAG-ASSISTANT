@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-def check_expect(expect: dict, nq, result: dict, qa_id) -> list[str]:
+def check_expect(expect: dict, nq, result: dict) -> list[str]:
     fails = []
     if not expect:
         return fails
@@ -17,13 +17,6 @@ def check_expect(expect: dict, nq, result: dict, qa_id) -> list[str]:
         fails.append(f"intent {nq.intent}")
     if expect.get("maintenance_level") and nq.entities.maintenance_level != expect["maintenance_level"]:
         fails.append("maintenance_level")
-    if expect.get("decision") and (result.get("qa_decision") or "none") != expect["decision"]:
-        fails.append("decision")
-    want_ids = expect.get("qa_id")
-    if want_ids:
-        got = result.get("qa_id")
-        if got not in want_ids:
-            fails.append(f"qa_id {got} not in {want_ids}")
     text = (result.get("answer") or "") + " " + (nq.standalone or "")
     for s in expect.get("expected_contains") or []:
         if s.lower() not in text.lower() and s.lower() not in (nq.standalone or "").lower():

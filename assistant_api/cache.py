@@ -17,10 +17,8 @@ from assistant_api.settings import get_settings
 
 RESPONSE_SCHEMA_VERSION = "1"
 POSTPROCESSING_VERSION = "1"
-# 2 — правила отбора 1.4.20: тип ответа при близких расстояниях, отказ модели, мягкие слоты.
-QA_HYBRID_VERSION = "2"
-# 3 — второй шаг по пунктам ответа (1.4.22), только при включённом QA_ITEM_ROWS.
-QA_HYBRID_VERSION_ITEMS = "3"
+# Обязательная колонка прежней таблицы cache_v2: слой Q-A удалён в 1.6.0.
+QA_HYBRID_COLUMN = "removed"
 
 
 def utc_now() -> datetime:
@@ -99,7 +97,6 @@ class RAGCache:
         self.generation_model = generation_model or self.settings.LLM_MODEL
         self.normalizer_model = normalizer_model or self.settings.NORMALIZER_MODEL
         self.semantic_threshold = self.settings.SEMANTIC_CACHE_MIN_SIMILARITY
-        self.qa_content_version = ""
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
@@ -127,14 +124,10 @@ class RAGCache:
         intent: str | None,
         node: str | None,
         maintenance_level: str | None,
-        qa_decision: str | None = None,
-        qa_id: str | None = None,
     ) -> dict[str, Any]:
         del canonical  # Канонический вопрос хранится, но не блокирует semantic lookup.
+        from assistant_api.normalization.intent_rules import INTENT_RULES_VERSION
         from assistant_api.normalization.topic_guard import TOPIC_GUARD_VERSION
-        from assistant_api.qa_layer.absent_ref import QA_REF_RULES_VERSION
-        from assistant_api.qa_layer.items import QA_ITEM_RULES_VERSION, items_enabled
-        from assistant_api.qa_layer.review import QA_SOURCE_HASH_VERSION, REVIEW_HASH_VERSION
 
         settings = self.settings
         missing_path = settings.resolve_path("MISSING_DOCS_FILE")
@@ -157,35 +150,7 @@ class RAGCache:
             "llm_max_tokens": settings.LLM_MAX_TOKENS,
             "normalizer_max_tokens": settings.NORMALIZER_MAX_TOKENS,
             "postprocessing_version": POSTPROCESSING_VERSION,
-            "qa_hybrid_version": QA_HYBRID_VERSION_ITEMS if items_enabled(settings) else QA_HYBRID_VERSION,
-            "qa_item_rows": str(getattr(settings, "QA_ITEM_ROWS", "off")),
-            "qa_item_text": str(getattr(settings, "QA_ITEM_TEXT", "with_question")),
-            "qa_item_rules_version": QA_ITEM_RULES_VERSION,
-            "qa_ref_rules_version": QA_REF_RULES_VERSION,
-            "qa_hybrid_number_check": settings.QA_HYBRID_NUMBER_CHECK,
-            "qa_hybrid_draft_mode": getattr(settings, "QA_HYBRID_DRAFT_MODE", "exclude"),
-            "qa_content_version": self.qa_content_version,
-            "review_hash_version": REVIEW_HASH_VERSION,
-            "qa_source_hash_version": QA_SOURCE_HASH_VERSION,
-            "qa_mode": settings.QA_MODE,
-            "qa_require_verified": settings.QA_REQUIRE_VERIFIED,
-            "qa_direct_max_distance": settings.QA_DIRECT_MAX_DISTANCE,
-            "qa_direct_mode": getattr(settings, "QA_DIRECT_MODE", "confirmed"),
-            "qa_confirm_prompt_version": __import__("assistant_api.qa_layer.confirm", fromlist=["effective_prompt_version"]).effective_prompt_version(settings),
-            "qa_confirm_show_matched": bool(getattr(settings, "QA_CONFIRM_SHOW_MATCHED", False)),
-            "qa_confirm_matched_max_chars": int(getattr(settings, "QA_CONFIRM_MATCHED_MAX_CHARS", 300)),
-            "qa_confirm_band_max_distance": float(getattr(settings, "QA_CONFIRM_BAND_MAX_DISTANCE", 0.25)),
-            "qa_embed_text_version": str(getattr(settings, "QA_EMBED_TEXT_VERSION", "1")),
-            "qa_confirm_top_k": getattr(settings, "QA_CONFIRM_TOP_K", 5),
-            "intent_rules_version": __import__("assistant_api.normalization.intent_rules", fromlist=["INTENT_RULES_VERSION"]).INTENT_RULES_VERSION,
-            "qa_hybrid_max_distance": settings.QA_HYBRID_MAX_DISTANCE,
-            "qa_min_margin": settings.QA_MIN_MARGIN,
-            "qa_lexical_weight": settings.QA_LEXICAL_WEIGHT,
-            "qa_embedding_weight": 1 - settings.QA_LEXICAL_WEIGHT,
-            "qa_candidate_k": settings.QA_CANDIDATE_K,
-            "qa_vector_query_k": settings.QA_VECTOR_QUERY_K,
-            "qa_decision": qa_decision or "none",
-            "qa_id": qa_id or "",
+            "intent_rules_version": INTENT_RULES_VERSION,
             "retriever_version": getattr(settings, "RETRIEVER_VERSION", 3),
             "assembly_version": getattr(settings, "ASSEMBLY_VERSION", 1),
             "context_units_k": getattr(settings, "CONTEXT_UNITS_K", 4),
@@ -246,8 +211,6 @@ class RAGCache:
         canonical: str | None = None,
         request_uuid: str | None = None,
         origin: str = "request",
-        qa_decision: str | None = None,
-        qa_id: str | None = None,
     ) -> Optional[Dict[str, Any]]:
         del cache_key, canonicalization  # Старый ключ и схема не участвуют в cache_v2.
         normalized = self._normalized_query(query, standalone)
@@ -259,8 +222,6 @@ class RAGCache:
             slots.get("intent"),
             slots.get("node"),
             slots.get("maintenance_level"),
-            qa_decision,
-            qa_id,
         )
         signature_json = canonical_json(signature)
         qh = query_hash(normalized)
@@ -360,8 +321,6 @@ class RAGCache:
         cache_ref_request_uuid: str | None = None,
         request_uuid: str | None = None,
         origin: str = "request",
-        qa_decision: str | None = None,
-        qa_id: str | None = None,
         ref_notices: list | None = None,
     ) -> str | None:
         del cache_key  # Старый одно-query_hash ключ намеренно не используется.
@@ -370,7 +329,7 @@ class RAGCache:
         normalized = self._normalized_query(query, standalone)
         if not normalized:
             return None
-        signature = self._signature(canonical, intent, node, maintenance_level, qa_decision, qa_id)
+        signature = self._signature(canonical, intent, node, maintenance_level)
         qh = query_hash(normalized)
         full_key = make_cache_key(qh, signature)
         embedding_json = None
@@ -414,7 +373,7 @@ class RAGCache:
                     self.settings.LLM_REASONING_EFFORT,
                     self.settings.LLM_TEMPERATURE,
                     POSTPROCESSING_VERSION,
-                    signature["qa_hybrid_version"],
+                    QA_HYBRID_COLUMN,
                     canonical,
                     intent,
                     node,

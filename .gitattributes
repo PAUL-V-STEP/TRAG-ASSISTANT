@@ -4,3 +4,8 @@
 # Файлы, чей SHA-256 сверяется побайтно: на всех машинах только LF
 assistant_api/data/qa/*.yaml text eol=lf
 assistant_api/prompts/*.txt text eol=lf
+
+# Действующий текст руководства: kb_version=7f27c1309807 посчитан по CRLF
+/*RAG?V3.txt text eol=crlf
+# Реестр внешних документов: SHA-256 входит в подпись кеша и реестр индекса
+missing_docs.yaml text eol=lf

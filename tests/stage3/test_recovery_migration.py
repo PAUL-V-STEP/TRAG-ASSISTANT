@@ -6,6 +6,7 @@ from assistant_api.index_registry import IndexRegistry
 from assistant_api.indexing import index_components
 from assistant_api.llm_client import LLMAttempt
 from assistant_api.request_log import RequestLog
+from assistant_api.settings import load_settings
 
 
 def test_index_detail_without_settlement_is_recovered_across_databases(request_log, stage3_settings):
@@ -159,3 +160,74 @@ def test_v3_migration_preserves_chunks_and_allows_assembly_rows(stage3_settings)
         qa_columns = {row[1] for row in conn.execute("PRAGMA table_info(qa_candidates)")}
         assert {"d_eff", "emb_score", "lex_score", "combined_score", "emb_norm", "lex_norm", "rank_vector", "decision_reason"} <= qa_columns
         assert conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='context_units'").fetchone()
+
+
+def test_188_migration_from_148_fixture(tmp_path):
+    settings_obj = load_settings(cli_overrides={"TRAG_DATA_DIR": str(tmp_path), "PROXYAPI_API_KEY": "sk-test"})
+    path = settings_obj.resolve_path("REQUEST_LOG_DB")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(path) as conn:
+        conn.executescript(
+            """
+            CREATE TABLE requests (
+                id INTEGER PRIMARY KEY, request_uuid TEXT, ts_utc TEXT, status TEXT, answer TEXT
+            );
+            INSERT INTO requests VALUES (1, 'old', '2026-12-20T00:00:00+00:00', 'ok', 'старый ответ');
+            CREATE TABLE qa_candidates (
+                id INTEGER PRIMARY KEY, request_uuid TEXT, request_log_id INTEGER,
+                rank INTEGER, qa_id TEXT, distance REAL, match_kind TEXT
+            );
+            INSERT INTO qa_candidates VALUES (1, 'old', 1, 1, 'qa001', 0.2, 'embedding');
+            CREATE TABLE llm_calls (
+                id INTEGER PRIMARY KEY, request_uuid TEXT, request_log_id INTEGER, ledger_id INTEGER,
+                ts_utc TEXT, kind TEXT CHECK(kind IN ('normalize', 'generate', 'embed_retrieval', 'embed_cache', 'embed_qa')),
+                attempt_no INTEGER, model TEXT, cost_source TEXT, prompt_tokens INTEGER
+            );
+            INSERT INTO llm_calls VALUES (1, 'old', 1, 1, '2026-12-20T00:00:00+00:00', 'generate', 1, 'openai/gpt-6-luna', 'actual', 3);
+            CREATE TABLE spend_ledger (
+                id INTEGER PRIMARY KEY, ts_utc TEXT, day_local TEXT, month_local TEXT,
+                origin TEXT, request_uuid TEXT, llm_call_id INTEGER REFERENCES llm_calls(id),
+                kind TEXT, model TEXT, reserved_rub REAL,
+                cost_rub REAL, cost_source TEXT, budget_amount_rub REAL, state TEXT
+            );
+            INSERT INTO spend_ledger VALUES (
+                1, '2026-12-20T00:00:00+00:00', '2026-12-20', '2026-12',
+                'request', 'old', 1, 'generate', 'openai/gpt-6-luna', 0.3, 0.2, 'actual', 0.2, 'settled'
+            );
+            CREATE TABLE spend_adjustments (
+                id INTEGER PRIMARY KEY, ts_utc TEXT, ledger_id INTEGER NOT NULL REFERENCES spend_ledger(id),
+                old_budget_rub REAL, new_budget_rub REAL, delta_rub REAL, reason TEXT
+            );
+            INSERT INTO spend_adjustments VALUES (1, '2026-12-20T00:00:00+00:00', 1, 0.3, 0.2, -0.1, 'settle');
+            CREATE TABLE spend_daily (
+                period TEXT PRIMARY KEY, budget_rub REAL, actual_rub REAL,
+                estimated_rub REAL, unknown_count INTEGER, calls_count INTEGER,
+                limit_rub REAL, updated_utc TEXT
+            );
+            INSERT INTO spend_daily VALUES ('2026-12-20', 0.2, 0.2, 0, 0, 1, 100, 'old');
+            PRAGMA user_version=4;
+            """
+        )
+    RequestLog(settings_obj)
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("SELECT answer FROM requests WHERE request_uuid='old'").fetchone()[0] == "старый ответ"
+        assert conn.execute("SELECT cost_rub FROM spend_ledger").fetchone()[0] == 0.2
+        assert conn.execute("SELECT COUNT(*) FROM llm_calls").fetchone()[0] == 1
+        assert conn.execute(
+            "SELECT name FROM sqlite_master WHERE name='llm_calls_v5'"
+        ).fetchone() is None
+        ledger_sql = conn.execute("SELECT sql FROM sqlite_master WHERE name='spend_ledger'").fetchone()[0]
+        assert "llm_calls_v5" not in ledger_sql
+        assert conn.execute("SELECT delta_rub FROM spend_adjustments").fetchone()[0] == -0.1
+        assert conn.execute("SELECT budget_rub FROM spend_daily").fetchone()[0] == 0.2
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(requests)")}
+        assert {"qa_direct_basis", "direct_band", "qa_reason"} <= columns
+        candidate_columns = {row[1] for row in conn.execute("PRAGMA table_info(qa_candidates)")}
+        assert {"confirm_qa_id", "confirm_scope", "confirm_intent"} <= candidate_columns
+        conn.execute(
+            """
+            INSERT INTO llm_calls (
+                request_uuid, request_log_id, ts_utc, kind, attempt_no, model, cost_source
+            ) VALUES ('old', 1, '2026-12-21T00:00:00+00:00', 'qa_confirm', 1, 'openai/gpt-6-luna', 'actual')
+            """
+        )

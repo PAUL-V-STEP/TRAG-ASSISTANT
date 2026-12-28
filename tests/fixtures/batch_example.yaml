@@ -25,7 +25,6 @@ items:
           input_fix: {action: none}
           intent: periodicity
           maintenance_level: ТО-1
-          qa_id: [qa002, qa003]
           expected_contains: ["2 месяц", "250 ч"]
           not_contains: ["ТО-2"]
 
@@ -36,7 +35,6 @@ items:
         expect:
           intent: parameter_value
           maintenance_level: ЕО
-          qa_id: [qa005]
           expected_contains: ["25 мин"]
 
   - id: b003
@@ -44,7 +42,6 @@ items:
     turns:
       - q: "Когда проводится ТО-2?"
         expect:
-          decision: none            # стоп-правило level_out_of_corpus (13.7)
           not_contains: ["250 ч"]
 
   # ---------- Латинская раскладка и регистр ----------
@@ -57,7 +54,6 @@ items:
           input_fix: {action: auto, kinds: [layout], text: "Как часто проводится ТО-1?"}
           intent: periodicity
           maintenance_level: ТО-1
-          qa_id: [qa002, qa003]
           same_cache_key_as: b001   # ключ кэша совпадает с кириллическим вопросом
 
   - id: b011
@@ -66,7 +62,6 @@ items:
       - q: "Crjkmrj Vfujc Eybltv yf 10 k djls&"
         expect:
           input_fix: {action: auto, kinds: [layout], text: "Сколько Магос Унидем на 10 л воды?"}
-          qa_id: [qa017]
           expected_contains: ["50 мл"]
 
   - id: b012
@@ -111,7 +106,6 @@ items:
           standalone_not_contains: ["250 ч", "2 месяц"]
           intent: periodicity           # смысл «как часто» проверяется через intent, а не через основу слова
           maintenance_level: СО
-          qa_id: [qa004]
 
   - id: b021
     tags: [dialog, ellipsis, layout]
@@ -124,7 +118,6 @@ items:
           depends_on_history: true
           intent: parameter_value
           maintenance_level: СО
-          qa_id: [qa008]
 
   - id: b022
     tags: [dialog, negation]
@@ -137,7 +130,6 @@ items:
           negation_preserved: true
           intent: parameter_value
           standalone_not_contains: ["15"]
-          qa_id: [qa013]
 
 # ---------- Тот же набор в формате txt (без ожиданий) ----------
 # Как часто проводится ТО-1?

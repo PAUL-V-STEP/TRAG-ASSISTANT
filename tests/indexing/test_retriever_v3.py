@@ -5,14 +5,12 @@ from __future__ import annotations
 import hashlib
 
 import numpy as np
-import pytest
 
 from assistant_api.cache import RAGCache
 from assistant_api.indexing import compute_index_version, index_components
 from assistant_api.normalization.text_clean import tokenize
 from assistant_api.retrieval import BM25Index, HybridRetriever, bm25_tokens, rank_parts
 from assistant_api.settings import load_settings
-from scripts.compare_retriever import compare
 
 
 def make_part(number: int, text: str, embedding) -> dict:
@@ -69,32 +67,9 @@ def test_242_retriever_settings_change_cache_signature_not_index_version(tmp_pat
             index_version="idx",
             prompt_version="p",
         )
-        signatures.append(cache._signature("canonical", None, None, None, None, None))
+        signatures.append(cache._signature("canonical", None, None, None))
     changed = {key for key in signatures[0] if signatures[0][key] != signatures[1][key]}
     assert changed == {"retriever_version", "context_units_k"}
     assert compute_index_version(index_components(current, "kb")) == compute_index_version(
         index_components(previous, "kb")
     )
-
-
-def test_241_246_saved_embeddings_reproduce_spec_table():
-    settings = load_settings().with_overrides({"CHUNKER_VERSION": "2"})
-    database = settings.resolve_path("INDEX_REGISTRY_DB")
-    chroma = settings.chroma_dir() / "chroma.sqlite3"
-    if not database.exists() or not chroma.exists():
-        pytest.skip("нет локального индекса и коллекции Q-A")
-    before = [hashlib.sha256(path.read_bytes()).hexdigest() for path in (database, chroma)]
-    result = compare(settings)
-    after = [hashlib.sha256(path.read_bytes()).hexdigest() for path in (database, chroma)]
-    assert before == after
-    totals = [
-        (len(rows), sum(row["section"] for row in rows.values()), sum(row["facts"] for row in rows.values()))
-        for rows in result["variants"].values()
-    ]
-    assert totals == [(259, 229, 241), (259, 240, 246)]
-    assert result["lost_sections"] == []
-    assert result["lost_facts"] == ["qa009:question:0"]
-    assert list(result["r01"].values()) == [None, "whole"]
-    for rows in result["variants"].values():
-        assert max(row["budget_chars"] for row in rows.values()) <= settings.CONTEXT_MAX_CHARS
-    assert result["accepted"]

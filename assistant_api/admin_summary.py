@@ -282,41 +282,36 @@ class AdminSummary:
                 f"first_event_utc: {current['first_event_utc'] or '—'}",
                 f"last_event_utc: {current['last_event_utc'] or '—'}",
                 f"Прирост: {delta} ({delta_note})",
-                self._direct_line(),
-                self._overlap_line(),
+                *self._traffic_lines(current["snapshot_ts_utc"]),
             ]
         )
 
-    def _direct_line(self) -> str:
-        from assistant_api.qa_layer.direct_review import direct_summary
-
-        stats = direct_summary(self.settings)
-        flag = "есть" if stats["false_direct"] else "нет"
-        return (
-            f"Прямые ответы: core={stats['core']}, extended={stats['extended']}, "
-            f"непросмотренных={stats['unreviewed']}, false_direct={flag}"
-        )
-
-    def _overlap_line(self) -> str:
-        from assistant_api.qa_layer.overlap import report_freshness
-
-        manifest_path = self.settings.resolve_path("QA_MANIFEST_FILE")
-        manifest = {}
-        if manifest_path and manifest_path.exists():
-            import json
-
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        fresh, reason = report_freshness(self.settings, manifest)
-        if not fresh:
-            return f"Перекрытия: отчёт неактуален ({reason})"
-        return (
-            "Перекрытия: "
-            f"unreviewed={manifest.get('overlap_unreviewed_high', 0)}, "
-            f"near={manifest.get('overlap_switch_risk_near', 0)}, "
-            f"wide={manifest.get('overlap_switch_risk_wide', 0)}, "
-            f"warn={manifest.get('overlap_warn', 0)}, "
-            f"дата={(manifest.get('overlap_report') or {}).get('built_at') or '—'}"
-        )
+    def _traffic_lines(self, snapshot_ts_utc: str) -> list[str]:
+        """Работа бота за 24 часа до снимка; прогоны оценки и пакеты не учитываются."""
+        since = (datetime.fromisoformat(snapshot_ts_utc) - timedelta(days=1)).isoformat()
+        with self._connect() as conn:
+            if not conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='requests'"
+            ).fetchone():
+                return []
+            row = conn.execute(
+                """
+                SELECT COUNT(*) AS total,
+                       COALESCE(SUM(answer_source='cache_exact'), 0) AS exact,
+                       COALESCE(SUM(answer_source='cache_semantic'), 0) AS semantic,
+                       COALESCE(SUM(answer_source='rag'), 0) AS rag,
+                       COALESCE(SUM(status NOT IN ('ok', 'clarification', 'in_progress')), 0) AS refused,
+                       COALESCE(SUM(cost_rub), 0) AS cost
+                FROM requests
+                WHERE ts_utc >= ? AND ts_utc < ? AND source NOT IN ('eval', 'batch')
+                """,
+                (since, snapshot_ts_utc),
+            ).fetchone()
+        return [
+            f"Вопросов за сутки: {row['total']}",
+            f"Из кеша: точных {row['exact']}, семантических {row['semantic']}; по руководству: {row['rag']}",
+            f"Отказов и ошибок: {row['refused']}; расход: {row['cost']:.2f} ₽",
+        ]
 
     def _admin_ids(self) -> list[int]:
         raw = self.settings.TG_ADMIN_IDS

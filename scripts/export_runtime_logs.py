@@ -73,7 +73,7 @@ def main() -> int:
         if name.endswith(("_KEY", "_TOKEN", "_SECRET", "_PASSWORD")) and value
     ]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name in ("app.log", "pipeline.jsonl", "qa_layer.jsonl"):
+    for name in ("app.log", "pipeline.jsonl"):
         source = PROJECT_ROOT / "logs" / name
         if source.exists():
             (OUT_DIR / name).write_text(

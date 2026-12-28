@@ -29,7 +29,7 @@ def print_banner():
 ╚══════════════════════════════════════════════════════════╝
 """
     )
-    print("Команды: /reset /state /trace /config /qa  |  exit для выхода\n")
+    print("Команды: /reset /state /trace /config  |  exit для выхода\n")
 
 
 def print_response(result: dict):
@@ -42,10 +42,6 @@ def print_response(result: dict):
         return
     if result.get("from_cache"):
         print(f"💾 Источник: КЕШ ({result.get('match_type')})")
-    elif result.get("qa_decision") == "direct":
-        print(f"📘 Источник: Q-A {result.get('qa_id')}")
-    elif result.get("qa_decision") == "hybrid":
-        print(f"📘 Источник: Q-A {result.get('qa_id')} (hybrid) + ProxyAPI")
     else:
         print(f"🌐 Источник: ProxyAPI ({result.get('model', 'LLM')})")
     print(f"\n💬 Ответ:\n{result['answer']}")
@@ -103,15 +99,6 @@ def run_console(args, settings) -> int:
             continue
         if user_input == "/config":
             print_config(pipeline.settings)
-            continue
-        if user_input.startswith("/qa"):
-            parts = user_input.split()
-            if len(parts) > 1:
-                pipeline.settings = pipeline.settings.with_overrides(
-                    {"QA_MODE": parts[1], "QA_LAYER_ENABLED": parts[1] != "off"}
-                )
-                pipeline.qa.settings = pipeline.settings
-                print("QA_MODE", parts[1])
             continue
         if user_input.lower() == "stats":
             print(pipeline.get_stats())

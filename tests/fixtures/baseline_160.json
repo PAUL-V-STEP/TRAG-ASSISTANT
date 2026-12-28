@@ -1,0 +1,2821 @@
+{
+ "commit": "a5cec1f",
+ "kb_version": "7f27c1309807",
+ "chunks": [
+  {
+   "id": "a999885608e85a48",
+   "start": 0,
+   "end": 382,
+   "sha256": "02721d07df01e1f139f17f01790424ff2626b90361247ea3af89cd1c03ce3e62",
+   "embedding_sha256": "02721d07df01e1f139f17f01790424ff2626b90361247ea3af89cd1c03ce3e62"
+  },
+  {
+   "id": "7d5ddb2b3bf9dd4c",
+   "start": 318,
+   "end": 590,
+   "sha256": "6f28b68ab34e4581d6a30b8341ddcc4dd8cb5f273f46203e3e910ccb000ced5c",
+   "embedding_sha256": "d19022ed91c77765778d97a766ea9794c87a21667f4482d9954789e018b86ad1"
+  },
+  {
+   "id": "c7442f0e23acf4cd",
+   "start": 592,
+   "end": 783,
+   "sha256": "55d8a7f717e4761037bcd45ae918d5dd771576cd95b4dc64bcd8a5bd2065b1ab",
+   "embedding_sha256": "55d8a7f717e4761037bcd45ae918d5dd771576cd95b4dc64bcd8a5bd2065b1ab"
+  },
+  {
+   "id": "08151080ac9dde35",
+   "start": 691,
+   "end": 1096,
+   "sha256": "b4e1d1f5e04f4747c56de7909698741840a3ae21539f739454dbf71620e78c8d",
+   "embedding_sha256": "eba4e42e2c0115f20f7757fc4c4d63c79d4de05e1ec4a6d06eab1907593fc923"
+  },
+  {
+   "id": "ea89d8afa8a0db60",
+   "start": 1098,
+   "end": 1391,
+   "sha256": "52e09adc042c90543d6f279ba733b9cc8bf6cfc3407b9023af9c0b8eefc83d99",
+   "embedding_sha256": "52e09adc042c90543d6f279ba733b9cc8bf6cfc3407b9023af9c0b8eefc83d99"
+  },
+  {
+   "id": "9c54908a833a5abe",
+   "start": 1393,
+   "end": 1881,
+   "sha256": "baea1672bdf7905da851a92bb9c192fe36034fd537d8c345b89e692e4ec1f878",
+   "embedding_sha256": "baea1672bdf7905da851a92bb9c192fe36034fd537d8c345b89e692e4ec1f878"
+  },
+  {
+   "id": "b5b2234283c47c2e",
+   "start": 1883,
+   "end": 2148,
+   "sha256": "c73f39837f19aedbfce1b4c91dba40893b2a679bcc2780d61f46ec443047be8d",
+   "embedding_sha256": "c73f39837f19aedbfce1b4c91dba40893b2a679bcc2780d61f46ec443047be8d"
+  },
+  {
+   "id": "b9d0f010e5bee9f9",
+   "start": 2150,
+   "end": 2476,
+   "sha256": "eef8f57b0817cc9da9ea7bfef8d5d16cda7f3a8507d2185e0dd41ddf342864b4",
+   "embedding_sha256": "eef8f57b0817cc9da9ea7bfef8d5d16cda7f3a8507d2185e0dd41ddf342864b4"
+  },
+  {
+   "id": "756a92ddb767b12f",
+   "start": 2478,
+   "end": 2913,
+   "sha256": "8c74ea0fc727c3665e6111bb14abb3552ea7f398069dd4a52183fab3a84a30b2",
+   "embedding_sha256": "8c74ea0fc727c3665e6111bb14abb3552ea7f398069dd4a52183fab3a84a30b2"
+  },
+  {
+   "id": "fcd0d68bd035fe21",
+   "start": 2915,
+   "end": 3399,
+   "sha256": "6ccd26c4042127f77def9d20e67a6063c9d0c4d4011828bb9af493a4fd5de0b3",
+   "embedding_sha256": "6ccd26c4042127f77def9d20e67a6063c9d0c4d4011828bb9af493a4fd5de0b3"
+  },
+  {
+   "id": "b24d0b22e872eb29",
+   "start": 3330,
+   "end": 3733,
+   "sha256": "42688b804a3114baba330af8a0ad883dece3eaf4938bb85b0d8e22d442318633",
+   "embedding_sha256": "1d23d1ff4a745be2436902da96f00a942c9239d23b390809374b80778059b1f0"
+  },
+  {
+   "id": "0ec205fbe4a9ed92",
+   "start": 3735,
+   "end": 4151,
+   "sha256": "f7248bd39542f2007f294384b9b6ebdc113cab4c6a242e08d79bd2160580fd99",
+   "embedding_sha256": "f7248bd39542f2007f294384b9b6ebdc113cab4c6a242e08d79bd2160580fd99"
+  },
+  {
+   "id": "b1b93aa1ac3ee54b",
+   "start": 4153,
+   "end": 4564,
+   "sha256": "f1b10fe7ace81239b19e8a69eeb9e000689b961b7f3bcdc25ecd078e1bcc70ba",
+   "embedding_sha256": "f1b10fe7ace81239b19e8a69eeb9e000689b961b7f3bcdc25ecd078e1bcc70ba"
+  },
+  {
+   "id": "0d35a6094dc4cc1f",
+   "start": 4472,
+   "end": 4932,
+   "sha256": "66b6d9dacdd97b2fbc8af907478f8430576aec0f6db3c09d8c20f138aecb182d",
+   "embedding_sha256": "1b35d31a5f3e6afc7cecd6cfb726c315a1c7b115b6e298c9078b5f14d5827d1f"
+  },
+  {
+   "id": "9630f396da2a1cf3",
+   "start": 4934,
+   "end": 5400,
+   "sha256": "2237a6902b10c3cc080f1b90c6405de40574c9d164b4399afb5e106f57a38f90",
+   "embedding_sha256": "2237a6902b10c3cc080f1b90c6405de40574c9d164b4399afb5e106f57a38f90"
+  },
+  {
+   "id": "1a2bef70cae92c8f",
+   "start": 5402,
+   "end": 5871,
+   "sha256": "28942d277e807b50790bca0e25429e1bfe574ea5aeccd833199b23444ffecdd6",
+   "embedding_sha256": "28942d277e807b50790bca0e25429e1bfe574ea5aeccd833199b23444ffecdd6"
+  },
+  {
+   "id": "268f284afb9dd5cb",
+   "start": 5786,
+   "end": 6191,
+   "sha256": "17edff6ea0d3d2c9af58060b7404f123ac4c13100276ac87caba202a06723adc",
+   "embedding_sha256": "6970c16071cec734364a44305c52d0b7d92a94fbd5131639ff38c45402c40878"
+  },
+  {
+   "id": "44d303feedd3f45c",
+   "start": 6193,
+   "end": 6688,
+   "sha256": "a0069208daed1dd7ef625c66786ede1709f8f6116f6b8b5bf0995b4b3210e152",
+   "embedding_sha256": "a0069208daed1dd7ef625c66786ede1709f8f6116f6b8b5bf0995b4b3210e152"
+  },
+  {
+   "id": "6fb4a7918b8062de",
+   "start": 6621,
+   "end": 6976,
+   "sha256": "daf98e499e3aae116625eb107a8407192d53cb070c0a4382f45684c90fa002b9",
+   "embedding_sha256": "d983047c7de3bf9bf54e628d553b5cb982e327d5a96cfe04d67c402625989d00"
+  },
+  {
+   "id": "b5193fc112608dac",
+   "start": 6978,
+   "end": 7280,
+   "sha256": "0b41ac18c4a00ed3409be2607334f65f07a0aca65d7e1c1c6a6379c2079ac0b6",
+   "embedding_sha256": "0b41ac18c4a00ed3409be2607334f65f07a0aca65d7e1c1c6a6379c2079ac0b6"
+  },
+  {
+   "id": "106fd869e4fc1593",
+   "start": 7180,
+   "end": 7515,
+   "sha256": "3a95792c2cb78751ab60308f69bb15a14a964ef813e52479ce4280b6c560a48a",
+   "embedding_sha256": "ee89fd76577468ed6335ea9f315209462b8b63d5056dad1e2d83ab0c199130ff"
+  },
+  {
+   "id": "d01cf7cea552afdc",
+   "start": 7517,
+   "end": 7986,
+   "sha256": "23e62cb22e3ff8f1d39020bf5a690d8ea3ab1fd03f3fd802c4dbc131c8bbd027",
+   "embedding_sha256": "23e62cb22e3ff8f1d39020bf5a690d8ea3ab1fd03f3fd802c4dbc131c8bbd027"
+  },
+  {
+   "id": "1a8ea710646d0376",
+   "start": 7891,
+   "end": 8232,
+   "sha256": "4e8183e5455bf8157ca72943a6c7ad338922040f6f1dfcf3454a47cad42d0365",
+   "embedding_sha256": "d271eee6b4379c4473a53a53b0c69d4d245f0f57c4fff82212b3868e172aea96"
+  },
+  {
+   "id": "a51816070d34cc91",
+   "start": 8234,
+   "end": 8456,
+   "sha256": "48175457dafe33f07254093545803c7af9b87170df52495de9289a582b18f47c",
+   "embedding_sha256": "48175457dafe33f07254093545803c7af9b87170df52495de9289a582b18f47c"
+  },
+  {
+   "id": "5e046afc01b2df94",
+   "start": 8385,
+   "end": 8757,
+   "sha256": "93342196d72bc626af48a58178a655b86d75f76838d515f6d0f5a519403af2f2",
+   "embedding_sha256": "6bcc5abd9b0e3b869bb0ed24cd6666a46a3a48fce60144dad4565fd6172c5003"
+  },
+  {
+   "id": "58f72f741c0ceecd",
+   "start": 8759,
+   "end": 9250,
+   "sha256": "3d36f0788e46386038e659f0dc7d660c9076c43c7651228769a190fa58b009e5",
+   "embedding_sha256": "3d36f0788e46386038e659f0dc7d660c9076c43c7651228769a190fa58b009e5"
+  },
+  {
+   "id": "cf47e8b03ba848ef",
+   "start": 9177,
+   "end": 9557,
+   "sha256": "c8c4ade87a6c7943b5deb84e89c9eea983a825035a70ccae15a24fafaacfd077",
+   "embedding_sha256": "f4a894740906f2b12a5d7c77b553374fb8632c1a4002835e16a9f805435c3154"
+  },
+  {
+   "id": "a3a97aae335cc6e0",
+   "start": 9559,
+   "end": 9984,
+   "sha256": "ff4ad2d3bdc761782374b40a83900ded7bce4b028c148eda60a0933b928f7217",
+   "embedding_sha256": "ff4ad2d3bdc761782374b40a83900ded7bce4b028c148eda60a0933b928f7217"
+  },
+  {
+   "id": "8c229956d8a970c2",
+   "start": 9905,
+   "end": 10365,
+   "sha256": "74ccdd2fc29541d1acbd36c0e173c771ab0a7cdc8622f50fc09530029b22c3b9",
+   "embedding_sha256": "035e19aa37acffcf91f26ed1b546c91122a06e3acf04fa959ee71446ce1a938f"
+  },
+  {
+   "id": "a96836fd592eca7c",
+   "start": 10367,
+   "end": 10822,
+   "sha256": "d789fd48fc1d480ee8d649b2a559599ec95462d269fcee0766662857f3d16fd1",
+   "embedding_sha256": "d789fd48fc1d480ee8d649b2a559599ec95462d269fcee0766662857f3d16fd1"
+  },
+  {
+   "id": "6fe90c721a5ce1f1",
+   "start": 10813,
+   "end": 11190,
+   "sha256": "95ca41a89ddbbbb4321b81f0cf871a02554960264e3f9bf5f843c53cc54580cb",
+   "embedding_sha256": "dfa6545fe42d1e079bc27d7c222b02e5fb2083ab14d192d7627356c33d3e8bf8"
+  },
+  {
+   "id": "0f7e933e7c6abae1",
+   "start": 11090,
+   "end": 11400,
+   "sha256": "96d1d42b743b7038a690c2cdddecbb4cffc6318f203e79d89949348947cd6bd4",
+   "embedding_sha256": "b0e018ae0d6fffa70a6fe00f062f9f49fa8bc1afbc3303acd9077d4e3b106303"
+  },
+  {
+   "id": "63ce9d11be4263b8",
+   "start": 11402,
+   "end": 11608,
+   "sha256": "163721d5ad1a6c3cc549e575cdea95a517cb7d903b3c4031242763e5bfa6261e",
+   "embedding_sha256": "163721d5ad1a6c3cc549e575cdea95a517cb7d903b3c4031242763e5bfa6261e"
+  },
+  {
+   "id": "dc6124a352bcafab",
+   "start": 11514,
+   "end": 11922,
+   "sha256": "20fde5ecb98969b0ad73e454c8641c5c71e87988040037d6c79a72095a828195",
+   "embedding_sha256": "118f665a21ff6212bdaf05a2d96ea9be44bb5f2e7aa925802f7aa60ca7168789"
+  },
+  {
+   "id": "a14089b016ab0732",
+   "start": 11915,
+   "end": 12298,
+   "sha256": "80a10a0b17eecb2c9833f40cd925d09961250e82b9c2fff1fda55a1769f86eff",
+   "embedding_sha256": "27eb6d27a7514d2f4a182b36e006c8bd408db1f3342c7d352acd81cf37f86555"
+  },
+  {
+   "id": "e27cf90c444a2718",
+   "start": 12221,
+   "end": 12622,
+   "sha256": "a907e7b79e04b97f2ff164338be09091f0fb1a62691367da3ae515e6f263ad11",
+   "embedding_sha256": "6e772f1a126bc64c26f7d6574ebcc1444cd3761d8ad956bf776799a6331169b8"
+  },
+  {
+   "id": "422cd9625f5c91d6",
+   "start": 12522,
+   "end": 12960,
+   "sha256": "9e9711e8176b044c7af7d2bdaeaf41aba4a12cdd658e6636b99e546b4915e48e",
+   "embedding_sha256": "fa6670f1b25df5b87cb3e80f6b0fc7aaaeada5e5bf2a2fe68e052147219f29a8"
+  },
+  {
+   "id": "32cdaf825897c001",
+   "start": 12902,
+   "end": 13041,
+   "sha256": "baf97c7c04a97a1c98df14d35cb87652aee3bc8f0add31c8a7811142a2d85cf7",
+   "embedding_sha256": "df5e978fc83712f1cb71f74842705b30598cb747f497c845da38bce4ed6e782a"
+  },
+  {
+   "id": "32b828e34f367c68",
+   "start": 13043,
+   "end": 13509,
+   "sha256": "44fefb5c4b108450b623ee7843cf819dda260e2c3add03b17a8c2488a9452b4c",
+   "embedding_sha256": "44fefb5c4b108450b623ee7843cf819dda260e2c3add03b17a8c2488a9452b4c"
+  },
+  {
+   "id": "967fe2394cac16ee",
+   "start": 13511,
+   "end": 13908,
+   "sha256": "d17f69cc2492264318681555919cf3aa82c3ead3f6c98297008980bbb9d86bbb",
+   "embedding_sha256": "d17f69cc2492264318681555919cf3aa82c3ead3f6c98297008980bbb9d86bbb"
+  },
+  {
+   "id": "48ddf8389e3121fe",
+   "start": 13849,
+   "end": 14323,
+   "sha256": "2c179229d838c5bdb635cfd3f6d8fb2bbbedef81486ab62aa0f5780aa62366d1",
+   "embedding_sha256": "de389ed8c77b624d4715abe509b498376d8dd6413e39904213591df145acbe01"
+  },
+  {
+   "id": "d838aaea5f2b387b",
+   "start": 14226,
+   "end": 14597,
+   "sha256": "30d54b8bf823400086002de9609bce66cf6636b3fa43fbc158b996e82c4a0ecf",
+   "embedding_sha256": "e14c666e874d912d63b99972f8e4e6213cb160cba01cb630d519284eba948007"
+  },
+  {
+   "id": "4f2157e8f8fc6a35",
+   "start": 14599,
+   "end": 14909,
+   "sha256": "e652ebd19001aafcfdff26615c6467a2e57053842436319f0deed3c6ebd6a72f",
+   "embedding_sha256": "e652ebd19001aafcfdff26615c6467a2e57053842436319f0deed3c6ebd6a72f"
+  },
+  {
+   "id": "0f1e5527b98b3f16",
+   "start": 14911,
+   "end": 15168,
+   "sha256": "c5d4a6ce77761d03f3a8c39549bfa665e771a61fdb94c97893e0b8b38cad8908",
+   "embedding_sha256": "c5d4a6ce77761d03f3a8c39549bfa665e771a61fdb94c97893e0b8b38cad8908"
+  },
+  {
+   "id": "3822ffca049fcf54",
+   "start": 15170,
+   "end": 15637,
+   "sha256": "9512c9a1db93f9a09d8c06db63ac60d1b9508d5fe6c494b81a85d3a868872153",
+   "embedding_sha256": "9512c9a1db93f9a09d8c06db63ac60d1b9508d5fe6c494b81a85d3a868872153"
+  },
+  {
+   "id": "85d33c09ca4dfc3b",
+   "start": 15606,
+   "end": 15825,
+   "sha256": "2cba7ad96854b60b4aabe6a256d52a4ffbed77c609e98f714c7c8900a3461a39",
+   "embedding_sha256": "b40e671560b04c7aef8e0bbdbebc1913d0d3189026b82644ab4b6027d163980d"
+  },
+  {
+   "id": "c259954fdc601165",
+   "start": 15794,
+   "end": 16121,
+   "sha256": "44528a0b6c33973d443e2555070c5027aaee31acc2c1e33852ccbd3cd685045d",
+   "embedding_sha256": "89141dacd2388ff19263b92b0abc0e9c316a88a01f499aa08b7e5e06d98f5bf5"
+  },
+  {
+   "id": "ab99f3bf0c6b8175",
+   "start": 16087,
+   "end": 16364,
+   "sha256": "13273e7b92c72df781450f2f9b486fd85b9808803fa88d11652e2b2e5f88a751",
+   "embedding_sha256": "717105cca3937d9b03951d8b7d94a8c0d9475a6a40513d61d99c4aada2679271"
+  },
+  {
+   "id": "8df176c1d696fb72",
+   "start": 16330,
+   "end": 16632,
+   "sha256": "2435983537b8d414689500cfaa6deef4ada0940feac122df9d25c79a99449254",
+   "embedding_sha256": "353294c58ab026f749500aa4a41649b5bc7836fde7281a8942019d41de5cb077"
+  },
+  {
+   "id": "ceb1adb8ec06bbf0",
+   "start": 16598,
+   "end": 17062,
+   "sha256": "5524c28fa0687be1fc71ced1d167d46051112ef2c8abf612ad1b1a52246befb5",
+   "embedding_sha256": "df97715045829c5b20119bc62a78ef1761147ad633f0399a172ebe5ad8ca6481"
+  },
+  {
+   "id": "ba506b061063f294",
+   "start": 16970,
+   "end": 17326,
+   "sha256": "855ee3385cbed233f9ec10a855c1b839e3c42e33fd62a4b3dff7cc6445acfcfc",
+   "embedding_sha256": "616e72c1bc83fd03c0eae7bfc6ebd6a4ac191bad214681164ebb54c8c22b03bd"
+  },
+  {
+   "id": "99a8b5b7fa0266bf",
+   "start": 17291,
+   "end": 17561,
+   "sha256": "4733dd99d3742c374486c3ac5abeb30aed2cc4d1901566d6a0b75b5c05ef2c3d",
+   "embedding_sha256": "755e3d2aa5bbfd88a6b111918a829e347653cf2f2e2c4570097d77f8a0708b66"
+  },
+  {
+   "id": "856a65234e8e9c8f",
+   "start": 17563,
+   "end": 17981,
+   "sha256": "2c26201a04cfcf5710d50c3124786538e3bed55cbea1346afa6b85e890a7a371",
+   "embedding_sha256": "2c26201a04cfcf5710d50c3124786538e3bed55cbea1346afa6b85e890a7a371"
+  },
+  {
+   "id": "c0121bc25186f6d7",
+   "start": 17950,
+   "end": 18362,
+   "sha256": "fd36a8170b8a06f6c42e865f60e9d915ea5423c87222591f7c1bc86b247559bc",
+   "embedding_sha256": "0df9bcb298d4af1d6c09be82a5314ba7f43fb9e44e5136521a6e1518b4b370af"
+  },
+  {
+   "id": "9400deeb1ff63d85",
+   "start": 18289,
+   "end": 18608,
+   "sha256": "fcbb3db762356b671ea873f3f3de861aa2c7d128158aa955707d8921e4266a5d",
+   "embedding_sha256": "84778942cf1e21650f94d978b4ccc84e7ac10008f1383aba182bba1224ac184d"
+  },
+  {
+   "id": "8e7fdb5148e74f2e",
+   "start": 18574,
+   "end": 18867,
+   "sha256": "8bdb1afd711823c46d1ce3fe16404936313dfc4b8e30118060dba8d1b68cb37d",
+   "embedding_sha256": "9c4fa56e29bc210cae6afdf73331e00ef09430b6b7d8b53a302ab6432ceae6ab"
+  },
+  {
+   "id": "603984e1ac3f3267",
+   "start": 18836,
+   "end": 19081,
+   "sha256": "f9e07deecadec632bded8b7eefe49839b798fbe1494070f5dcb9841d75b43107",
+   "embedding_sha256": "8ca45aea60dd2e19a303cfdedd519a815b7f93022b7778e4b34b7681c6efa20f"
+  },
+  {
+   "id": "80c637ac1b94919a",
+   "start": 19047,
+   "end": 19346,
+   "sha256": "423159e8c506ada46cefb36bfa8a20c7292ad39bb5752c634f1d75e4a669b0db",
+   "embedding_sha256": "f0166ee5f9eb8513a8a7baba20cc5db9b9eb812ed16b57036035f462d1b951ad"
+  },
+  {
+   "id": "3d299abf0b7b43f8",
+   "start": 19298,
+   "end": 19793,
+   "sha256": "64153a2e8bcf7d83917f873e784ce7d622df4423c0e6ef0c2c5571fcf2781d87",
+   "embedding_sha256": "80726635554a7c41e7ab6f957c9109600816d379e57e821b10c2b4fa5284814c"
+  },
+  {
+   "id": "ce801307cbcd611b",
+   "start": 19711,
+   "end": 20039,
+   "sha256": "1226fc2ad2e0795c0c15a80ab39a170a3c40a19530b473d5b83fcf76664ba4de",
+   "embedding_sha256": "59e42aeaf24c8985ff8316da54800630885d310d6f54022bdee8cc9540805dd4"
+  },
+  {
+   "id": "e171d67427a298d8",
+   "start": 20005,
+   "end": 20424,
+   "sha256": "ba87db8398c7c358275ac11dfab77f95e403f57393c277ce82c50bc2892ce376",
+   "embedding_sha256": "cb7c2e79eb0bdc4894b38e9ce83a41ac41f070d4bf6cf3c0b7a88650539ad20a"
+  },
+  {
+   "id": "b29668ec1a1a9068",
+   "start": 20346,
+   "end": 20845,
+   "sha256": "5ba3650e3243680ad47e428afd8acb409e5b8969c043268bf6120f6b7ee82e62",
+   "embedding_sha256": "66946df63908c024e6af99aa31f8d29dc26b649f53cdd69b139ad63bd4dd604a"
+  },
+  {
+   "id": "642bda64007de346",
+   "start": 20805,
+   "end": 21107,
+   "sha256": "86a3b93db85b4b8f4fbfb5fcfe4deb8619b5d070b62e657eced13d2fd7586431",
+   "embedding_sha256": "7c843fbdacd8b5036c522a9ed9fad11a70b725f2597722996f315d75b4adf89e"
+  },
+  {
+   "id": "7e9da7e3d1a55439",
+   "start": 21066,
+   "end": 21537,
+   "sha256": "529e8eb1173784528fbaf2daa3b11bc63ebd040c1b08d1bb73e5cb3acb5714e8",
+   "embedding_sha256": "671ecbc1ee06589a7526b44570511d5a495c856e2d9989ecb844747c026e418e"
+  },
+  {
+   "id": "20479810c1688eca",
+   "start": 21449,
+   "end": 21799,
+   "sha256": "f347f415e489111e063198a4ddf565960be45fff037ce1bab6b0df42d94a21b2",
+   "embedding_sha256": "e808f48992bbadae9aecd2abf5b5a98108730f7820ad18789e691d2a8ec17373"
+  },
+  {
+   "id": "2c55b9a02949868f",
+   "start": 21765,
+   "end": 22160,
+   "sha256": "7c9160e4a474820d543db829ae25647c3e54f691c67d05b77d504a8b01587989",
+   "embedding_sha256": "56bbd8c2006935f0b81097100cc7c27f38c653f92fd9833cdb4300e739bb9bff"
+  },
+  {
+   "id": "56161a9863970242",
+   "start": 22084,
+   "end": 22520,
+   "sha256": "de4155893103c82cf8e989e160be26b8f27a3ba369d7acd7404197105fd8017b",
+   "embedding_sha256": "c28e06effd1220f8863901927b4d9c5373ff8ed03146d5c3679b604aa96be9d5"
+  },
+  {
+   "id": "bdca073e174a138f",
+   "start": 22420,
+   "end": 22781,
+   "sha256": "24ef1945e42fedddf26b263e5be227823f8f5d2447f8b096f649e301d9d02635",
+   "embedding_sha256": "c5134b9b09f72ae01c748d45ee8cac459501e15a6d33a88e466031a44e50d6b7"
+  },
+  {
+   "id": "ba65c76a7e9bb149",
+   "start": 22755,
+   "end": 23189,
+   "sha256": "6bb69848cce4b546a0f1160138eba74d96100707a7508f13ff44d6bc331f5465",
+   "embedding_sha256": "4c28882b1c73708a33d1e82c50cd296f9149058ef10e8345437001950f213a64"
+  },
+  {
+   "id": "82311eedd30ddf2d",
+   "start": 23156,
+   "end": 23379,
+   "sha256": "2c53ef445ec327bd58baf8bf3f8c3ec00592d05ff9dabcd23659233b34d0c3d3",
+   "embedding_sha256": "b194de797fac763756c14261329cb2f021338e9de525b05b7cce2616510dbbad"
+  },
+  {
+   "id": "1d2f0994684db4c7",
+   "start": 23353,
+   "end": 23829,
+   "sha256": "b48129f86620c6a14f3f4cbdea8b099cfd2d984c1c1fd0004c8715de84ae6f16",
+   "embedding_sha256": "3705f55d3d4c7021819e60914ae3f43d28c336bcef6361ad447e92e35d255835"
+  }
+ ],
+ "requests": [
+  {
+   "session": "case:r01",
+   "question": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?",
+   "status": "ok",
+   "context": [
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef",
+    "9630f396da2a1cf3",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f"
+   ],
+   "units": [
+    [
+     "f096cb921c4b",
+     "whole"
+    ],
+    [
+     "0756e4dd8dff",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "fcd9c0f74368",
+     "whole"
+    ]
+   ],
+   "standalone": "Какие виды технического обслуживания предусмотрены для автолифта АЛ 3У-М6?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "551db6e4d354b441b68db8aef4c7a0e1776ca747df202e03431c595816966a8b"
+    }
+   ]
+  },
+  {
+   "session": "case:r02",
+   "question": "Как часто проводится ТО-1 автолифта АЛ 3У-М6?",
+   "status": "ok",
+   "context": [
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "3822ffca049fcf54",
+    "85d33c09ca4dfc3b",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "642bda64007de346",
+    "7e9da7e3d1a55439",
+    "20479810c1688eca",
+    "2c55b9a02949868f",
+    "56161a9863970242",
+    "a999885608e85a48"
+   ],
+   "units": [
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "1404e484270a",
+     "window"
+    ]
+   ],
+   "standalone": "Как часто проводится ТО-1 автолифта АЛ 3У-М6?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "ccd1b8945f6714e33330acc039b2753d795333d457d25611b09eb04fe01cf2ba"
+    }
+   ]
+  },
+  {
+   "session": "case:r03",
+   "question": "Какова трудоемкость ЕО автолифта АЛ 3У-М6 зимой?",
+   "status": "ok",
+   "context": [
+    "9630f396da2a1cf3",
+    "3822ffca049fcf54",
+    "85d33c09ca4dfc3b",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c"
+   ],
+   "units": [
+    [
+     "0756e4dd8dff",
+     "whole"
+    ],
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ]
+   ],
+   "standalone": "Какова трудоемкость ЕО автолифта АЛ 3У-М6 зимой?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "90980074345455575451ab2dc063153757d8aadf7c2b13c8dac58f57a4ae1442"
+    }
+   ]
+  },
+  {
+   "session": "case:r04",
+   "question": "Сколько Магос Унидем нужно на 10 л воды для мойки?",
+   "status": "ok",
+   "context": [
+    "a3a97aae335cc6e0",
+    "8c229956d8a970c2",
+    "56161a9863970242",
+    "bdca073e174a138f",
+    "ba65c76a7e9bb149",
+    "82311eedd30ddf2d",
+    "1d2f0994684db4c7",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef"
+   ],
+   "units": [
+    [
+     "b8439d74367c",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "f096cb921c4b",
+     "whole"
+    ]
+   ],
+   "standalone": "Сколько Магос Унидем нужно на 10 л воды для мойки?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "309582fe040fe45ea991be719ede514d893bcc02119f2b82ec89d91a27504abb"
+    }
+   ]
+  },
+  {
+   "session": "case:r05",
+   "question": "Когда проводится сезонное техническое обслуживание (СО)?",
+   "status": "ok",
+   "context": [
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "ba506b061063f294",
+    "99a8b5b7fa0266bf",
+    "ea89d8afa8a0db60",
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f"
+   ],
+   "units": [
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "66f6d34194ca",
+     "whole"
+    ],
+    [
+     "fcd9c0f74368",
+     "whole"
+    ]
+   ],
+   "standalone": "Когда проводится СО (СО)?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "4327ed7a4bcebd1786206b07c1b74d16cf9dfd396e8f0f7b8f366c9568e5c193"
+    }
+   ]
+  },
+  {
+   "session": "case:r06",
+   "question": "При какой наибольшей скорости ветра рассчитан работать автолифт?",
+   "status": "ok",
+   "context": [
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "b5193fc112608dac",
+    "106fd869e4fc1593",
+    "9c54908a833a5abe",
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376"
+   ],
+   "units": [
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "d707fdc6c9d4",
+     "whole"
+    ],
+    [
+     "d20cdb923368",
+     "whole"
+    ],
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ]
+   ],
+   "standalone": "При какой наибольшей скорости ветра рассчитан работать автолифт?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "0e372e54190179e7bcdd0361c43ea4d21398001b2ffae9af22fdfb1ce2317f04"
+    }
+   ]
+  },
+  {
+   "session": "case:r07",
+   "question": "По какому ГОСТ определено климатическое исполнение машины?",
+   "status": "ok",
+   "context": [
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "ba506b061063f294",
+    "99a8b5b7fa0266bf",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "9c54908a833a5abe",
+    "856a65234e8e9c8f",
+    "c0121bc25186f6d7",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a"
+   ],
+   "units": [
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "d20cdb923368",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ]
+   ],
+   "standalone": "По какому ГОСТ определено климатическое исполнение машины?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "1ba5f4bbe197fafad593f160f8203c55b6f918808f739df940aca9038f149e29"
+    }
+   ]
+  },
+  {
+   "session": "case:r08",
+   "question": "По какому покрытию перрона допускается ездить автолифту?",
+   "status": "ok",
+   "context": [
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "756a92ddb767b12f",
+    "9c54908a833a5abe",
+    "856a65234e8e9c8f",
+    "c0121bc25186f6d7",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a"
+   ],
+   "units": [
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "f13c6eb3902c",
+     "whole"
+    ],
+    [
+     "d20cdb923368",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ]
+   ],
+   "standalone": "По какому покрытию перрона допускается ездить автолифту?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "4921333018848639947357a255dc712c1546cd34867b3ce3bfc437b1ce2d3e25"
+    }
+   ]
+  },
+  {
+   "session": "case:r09",
+   "question": "Что дает своевременное и качественное обслуживание оборудования?",
+   "status": "ok",
+   "context": [
+    "c7442f0e23acf4cd",
+    "08151080ac9dde35",
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376",
+    "3822ffca049fcf54",
+    "85d33c09ca4dfc3b",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "fcd0d68bd035fe21",
+    "b24d0b22e872eb29"
+   ],
+   "units": [
+    [
+     "795a2f2ec356",
+     "whole"
+    ],
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ],
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "4c27536b834a",
+     "whole"
+    ]
+   ],
+   "standalone": "Что дает своевременное и качественное обслуживание оборудования?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "5e3c75c0a89960b83d86569c43c52588c1469d3ce69b6d0afaa8271d391e8225"
+    }
+   ]
+  },
+  {
+   "session": "case:r10",
+   "question": "Какое помещение требуется для обслуживания автолифта?",
+   "status": "ok",
+   "context": [
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef",
+    "ea89d8afa8a0db60",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "9630f396da2a1cf3"
+   ],
+   "units": [
+    [
+     "f096cb921c4b",
+     "whole"
+    ],
+    [
+     "66f6d34194ca",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "0756e4dd8dff",
+     "whole"
+    ]
+   ],
+   "standalone": "Какое помещение требуется для обслуживания автолифта?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "26bf8ea00babe5057f315bf223b86b8e01db52d60adbb5a0badb419fd9562f3d"
+    }
+   ]
+  },
+  {
+   "session": "case:r11",
+   "question": "Регулировочные и заправочные работы делают всегда или по необходимости?",
+   "status": "ok",
+   "context": [
+    "9c54908a833a5abe",
+    "44d303feedd3f45c",
+    "6fb4a7918b8062de",
+    "856a65234e8e9c8f",
+    "c0121bc25186f6d7",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376"
+   ],
+   "units": [
+    [
+     "d20cdb923368",
+     "whole"
+    ],
+    [
+     "c0c64fd26e5f",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ]
+   ],
+   "standalone": "Регулировочные и заправочные работы делают всегда или по необходимости?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "e7e2893cca20968810f1c0b5473a566733632d7a7c260fc3bf715749943ff966"
+    }
+   ]
+  },
+  {
+   "session": "case:r12",
+   "question": "Какие группы работ при обслуживании обязательны в любом случае?",
+   "status": "ok",
+   "context": [
+    "9c54908a833a5abe",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001"
+   ],
+   "units": [
+    [
+     "d20cdb923368",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "fcd9c0f74368",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ]
+   ],
+   "standalone": "Какие группы работ при обслуживании обязательны в любом случае?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "b0ece050f3ed6215608e22f72080fa5e9368d5a774c5ab180d64654311ec1a6a"
+    }
+   ]
+  },
+  {
+   "session": "case:r13",
+   "question": "Как называется документ, куда вносят отметку о выполненном обслуживании?",
+   "status": "ok",
+   "context": [
+    "3822ffca049fcf54",
+    "85d33c09ca4dfc3b",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "b9d0f010e5bee9f9",
+    "0ec205fbe4a9ed92",
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1"
+   ],
+   "units": [
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "3342c7a0ed07",
+     "whole"
+    ],
+    [
+     "fecbce1a8075",
+     "whole"
+    ],
+    [
+     "be89f0e24857",
+     "whole"
+    ]
+   ],
+   "standalone": "Как называется документ, куда вносят отметку о выполненном обслуживании?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "4e8ff3a984aedadea8b79f95bfbb88233859435e09423da100c6cadcd97e4138"
+    }
+   ]
+  },
+  {
+   "session": "case:r14",
+   "question": "Каким руководством пользоваться при обслуживании автомобиля Мерседес Бенц?",
+   "status": "ok",
+   "context": [
+    "b9d0f010e5bee9f9",
+    "0ec205fbe4a9ed92",
+    "856a65234e8e9c8f",
+    "c0121bc25186f6d7",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb"
+   ],
+   "units": [
+    [
+     "3342c7a0ed07",
+     "whole"
+    ],
+    [
+     "fecbce1a8075",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ]
+   ],
+   "standalone": "Каким руководством пользоваться при обслуживании автомобиля Мерседес Бенц?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "1e166e58134435372c24df88208af975176f59de7743100a90f058fe2e74306c"
+    }
+   ]
+  },
+  {
+   "session": "case:r15",
+   "question": "Могут ли посторонние находиться рядом во время обслуживания оборудования?",
+   "status": "ok",
+   "context": [
+    "756a92ddb767b12f",
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376",
+    "fcd0d68bd035fe21",
+    "b24d0b22e872eb29",
+    "56161a9863970242",
+    "bdca073e174a138f",
+    "ba65c76a7e9bb149",
+    "82311eedd30ddf2d",
+    "1d2f0994684db4c7"
+   ],
+   "units": [
+    [
+     "f13c6eb3902c",
+     "whole"
+    ],
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ],
+    [
+     "4c27536b834a",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ]
+   ],
+   "standalone": "Могут ли посторонние находиться рядом во время обслуживания оборудования?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "19357a01da468210b65c7a10328ea751e6e6176c829f9c0fce9e6bc391ab2f83"
+    }
+   ]
+  },
+  {
+   "session": "case:r16",
+   "question": "Какой зачет должен сдать работник, чтобы его допустили к обслуживанию?",
+   "status": "ok",
+   "context": [
+    "756a92ddb767b12f",
+    "9630f396da2a1cf3",
+    "9c54908a833a5abe",
+    "3822ffca049fcf54",
+    "85d33c09ca4dfc3b",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0"
+   ],
+   "units": [
+    [
+     "f13c6eb3902c",
+     "whole"
+    ],
+    [
+     "0756e4dd8dff",
+     "whole"
+    ],
+    [
+     "d20cdb923368",
+     "whole"
+    ],
+    [
+     "e2cae0883496",
+     "window"
+    ]
+   ],
+   "standalone": "Какой зачет должен сдать работник, чтобы его допустили к обслуживанию?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "5b9e5e952e34a3f5ea777bfe5680f956ed3443d054b933807276efcc8cabf0d0"
+    }
+   ]
+  },
+  {
+   "session": "case:r17",
+   "question": "Что должно страховать поднятую рабочую платформу во время ремонта?",
+   "status": "ok",
+   "context": [
+    "fcd0d68bd035fe21",
+    "b24d0b22e872eb29",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "e171d67427a298d8",
+    "b5193fc112608dac",
+    "106fd869e4fc1593",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b"
+   ],
+   "units": [
+    [
+     "4c27536b834a",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "d707fdc6c9d4",
+     "whole"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ]
+   ],
+   "standalone": "Что должно страховать поднятую рабочую платформу во время ремонта?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "0bebe775d839a0887d9aea639f968b19cb2bb6b9424a7a8688944a864253827b"
+    }
+   ]
+  },
+  {
+   "session": "case:r18",
+   "question": "Можно ли чистить и смазывать двигатель, пока он работает?",
+   "status": "ok",
+   "context": [
+    "44d303feedd3f45c",
+    "6fb4a7918b8062de",
+    "fcd0d68bd035fe21",
+    "b24d0b22e872eb29",
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376",
+    "9c54908a833a5abe"
+   ],
+   "units": [
+    [
+     "c0c64fd26e5f",
+     "whole"
+    ],
+    [
+     "4c27536b834a",
+     "whole"
+    ],
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ],
+    [
+     "d20cdb923368",
+     "whole"
+    ]
+   ],
+   "standalone": "Можно ли чистить и смазывать двигатель, пока он работает?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "f4165e241437be2056c4d561780fc45acd418909a9cd0a7c51cc58b2b6adbc24"
+    }
+   ]
+  },
+  {
+   "session": "case:r19",
+   "question": "Под какими препятствиями нельзя поднимать рабочую платформу?",
+   "status": "ok",
+   "context": [
+    "fcd0d68bd035fe21",
+    "b24d0b22e872eb29",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "e171d67427a298d8",
+    "b5193fc112608dac",
+    "106fd869e4fc1593",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001"
+   ],
+   "units": [
+    [
+     "4c27536b834a",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "d707fdc6c9d4",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ]
+   ],
+   "standalone": "Под какими препятствиями нельзя поднимать рабочую платформу?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "d3b71127a01db61f783089bdf493d664fe1984f827fedba2992f3161c43d3ee9"
+    }
+   ]
+  },
+  {
+   "session": "case:r20",
+   "question": "Где искать правила безопасности для работ с базовым автомобилем?",
+   "status": "ok",
+   "context": [
+    "856a65234e8e9c8f",
+    "c0121bc25186f6d7",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "0ec205fbe4a9ed92",
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef",
+    "9c54908a833a5abe"
+   ],
+   "units": [
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "fecbce1a8075",
+     "whole"
+    ],
+    [
+     "f096cb921c4b",
+     "whole"
+    ],
+    [
+     "d20cdb923368",
+     "whole"
+    ]
+   ],
+   "standalone": "Где искать правила безопасности для работ с базовым автомобилем?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "d935ca5af63b4d38393efb8c078005fec60e6e1b377f5de2ca07f93d2cd05b40"
+    }
+   ]
+  },
+  {
+   "session": "case:r21",
+   "question": "Сколько часов в общей трудоемкости сезонного обслуживания приходится на работы ТО-1?",
+   "status": "ok",
+   "context": [
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "9c54908a833a5abe"
+   ],
+   "units": [
+    [
+     "fcd9c0f74368",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "d20cdb923368",
+     "whole"
+    ]
+   ],
+   "standalone": "Сколько ч в общей трудоемкости сезонного обслуживания приходится на работы ТО-1?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "17c7874797fa3242006b8b4b005d333447784fb4bc641f68ff9cca9f18e83f1a"
+    }
+   ]
+  },
+  {
+   "session": "case:r22",
+   "question": "Из каких двух частей складывается ЕО?",
+   "status": "ok",
+   "context": [
+    "9630f396da2a1cf3",
+    "b5193fc112608dac",
+    "106fd869e4fc1593",
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef",
+    "a51816070d34cc91",
+    "5e046afc01b2df94"
+   ],
+   "units": [
+    [
+     "0756e4dd8dff",
+     "whole"
+    ],
+    [
+     "d707fdc6c9d4",
+     "whole"
+    ],
+    [
+     "f096cb921c4b",
+     "whole"
+    ],
+    [
+     "482864acfdea",
+     "whole"
+    ]
+   ],
+   "standalone": "Из каких двух частей складывается ЕО?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "ec68678a54a3ec8970e9399142674beb8a77927e929f8682cd56d64bdef28dfd"
+    }
+   ]
+  },
+  {
+   "session": "case:r23",
+   "question": "Что доливают в расширительный бачок перед выездом?",
+   "status": "ok",
+   "context": [
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "4f2157e8f8fc6a35",
+    "80c637ac1b94919a",
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "e171d67427a298d8",
+    "b29668ec1a1a9068",
+    "32b828e34f367c68"
+   ],
+   "units": [
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "cb58945fb504",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "366bd234d6a3",
+     "whole"
+    ]
+   ],
+   "standalone": "Что доливают в расширительный бачок перед выездом?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "484336d0ab3f0286be0381eeb7e4ce62505c3701406f4c8a909fcdaa1887fac5"
+    }
+   ]
+  },
+  {
+   "session": "case:r24",
+   "question": "Какие стекла и световые приборы протирают перед выездом?",
+   "status": "ok",
+   "context": [
+    "20479810c1688eca",
+    "2c55b9a02949868f",
+    "56161a9863970242",
+    "bdca073e174a138f",
+    "ba65c76a7e9bb149",
+    "82311eedd30ddf2d",
+    "44d303feedd3f45c",
+    "6fb4a7918b8062de",
+    "0f1e5527b98b3f16",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb"
+   ],
+   "units": [
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "c0c64fd26e5f",
+     "whole"
+    ],
+    [
+     "819e6c477a95",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ]
+   ],
+   "standalone": "Какие стекла и световые приборы протирают перед выездом?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "e14220234a39dc6d69c683ded19d69b01c06a10aeb15c212e8101ba4b0be696f"
+    }
+   ]
+  },
+  {
+   "session": "case:r25",
+   "question": "Что проверяют у заднего трапа, когда двигатель уже запущен?",
+   "status": "ok",
+   "context": [
+    "44d303feedd3f45c",
+    "6fb4a7918b8062de",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "ba506b061063f294",
+    "99a8b5b7fa0266bf",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b"
+   ],
+   "units": [
+    [
+     "c0c64fd26e5f",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ]
+   ],
+   "standalone": "Что проверяют у заднего трапа, когда двигатель уже запущен?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "8c29d3fa2f91482d5dd216a4185b063b623d2b22a4c488857964ab2aeb4d59a7"
+    }
+   ]
+  },
+  {
+   "session": "case:r26",
+   "question": "В каких системах ищут течи после пуска мотора?",
+   "status": "ok",
+   "context": [
+    "44d303feedd3f45c",
+    "6fb4a7918b8062de",
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001"
+   ],
+   "units": [
+    [
+     "c0c64fd26e5f",
+     "whole"
+    ],
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ]
+   ],
+   "standalone": "В каких системах ищут течи после пуска мотора?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "d95767aa5ce1463231ec328b9f4aea14ffb3df3e2e0fd28fe0ebe3479998ca08"
+    }
+   ]
+  },
+  {
+   "session": "case:r27",
+   "question": "Сколько минут насос должен поработать вхолостую в мороз?",
+   "status": "ok",
+   "context": [
+    "32b828e34f367c68",
+    "b5193fc112608dac",
+    "106fd869e4fc1593",
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb"
+   ],
+   "units": [
+    [
+     "366bd234d6a3",
+     "whole"
+    ],
+    [
+     "d707fdc6c9d4",
+     "whole"
+    ],
+    [
+     "fcd9c0f74368",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ]
+   ],
+   "standalone": "Сколько мин насос должен поработать вхолостую в мороз?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "dbeb0be9aa9f1c0d571bbb3f3d4af21f282dab2b10385c9cbddb049123402c7c"
+    }
+   ]
+  },
+  {
+   "session": "case:r28",
+   "question": "Что делать с ржавыми местами, найденными после смены?",
+   "status": "ok",
+   "context": [
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376",
+    "44d303feedd3f45c",
+    "6fb4a7918b8062de",
+    "fcd0d68bd035fe21",
+    "b24d0b22e872eb29",
+    "a3a97aae335cc6e0",
+    "8c229956d8a970c2"
+   ],
+   "units": [
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ],
+    [
+     "c0c64fd26e5f",
+     "whole"
+    ],
+    [
+     "4c27536b834a",
+     "whole"
+    ],
+    [
+     "b8439d74367c",
+     "whole"
+    ]
+   ],
+   "standalone": "Что делать с ржавыми местами, найденными после смены?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "39680f3209a259b1fb5499a0cb61470f1ed4129f87bc210fe84d0265edd8687a"
+    }
+   ]
+  },
+  {
+   "session": "case:r29",
+   "question": "Что проверить у аккумуляторов по окончании рабочего дня?",
+   "status": "ok",
+   "context": [
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "44d303feedd3f45c",
+    "6fb4a7918b8062de"
+   ],
+   "units": [
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "c0c64fd26e5f",
+     "whole"
+    ]
+   ],
+   "standalone": "Что проверить у аккумуляторов по окончании рабочего дня?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "01e443db7130c6aa8756ffa5a820ac017329eabc707d1891edba1a15c85088f1"
+    }
+   ]
+  },
+  {
+   "session": "case:r30",
+   "question": "Сколько раз в неделю советуют дезинфицировать фургон?",
+   "status": "ok",
+   "context": [
+    "a51816070d34cc91",
+    "5e046afc01b2df94",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "56161a9863970242",
+    "bdca073e174a138f",
+    "ba65c76a7e9bb149",
+    "82311eedd30ddf2d",
+    "1d2f0994684db4c7"
+   ],
+   "units": [
+    [
+     "482864acfdea",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ]
+   ],
+   "standalone": "Сколько раз в неделю советуют дезинфицировать фургон?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "f5b4a05c84f99a6b24028a5d1d4644a31920623a1e48f7e421da0738c1f2538e"
+    }
+   ]
+  },
+  {
+   "session": "case:r31",
+   "question": "Как часто мыть фургон, если он сильно загрязнен?",
+   "status": "ok",
+   "context": [
+    "a51816070d34cc91",
+    "5e046afc01b2df94",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "a3a97aae335cc6e0",
+    "8c229956d8a970c2"
+   ],
+   "units": [
+    [
+     "482864acfdea",
+     "whole"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "b8439d74367c",
+     "whole"
+    ]
+   ],
+   "standalone": "Как часто мыть фургон, если он сильно загрязнен?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "d2dde309d9c86c67f2d3c0557f2f5cd18fb499b1f42145901cb5c5a858fd34ae"
+    }
+   ]
+  },
+  {
+   "session": "case:r32",
+   "question": "Насколько теплую воду наливают в ведро, чтобы вымыть фургон?",
+   "status": "ok",
+   "context": [
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "a3a97aae335cc6e0",
+    "8c229956d8a970c2",
+    "a51816070d34cc91",
+    "5e046afc01b2df94"
+   ],
+   "units": [
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "b8439d74367c",
+     "whole"
+    ],
+    [
+     "482864acfdea",
+     "whole"
+    ]
+   ],
+   "standalone": "Насколько теплую воду наливают в ведро, чтобы вымыть фургон?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "761944a1dcd6c339f2332ec8e883bd4a0f04a692576599330cd006e171f0313d"
+    }
+   ]
+  },
+  {
+   "session": "case:r33",
+   "question": "Из какого материала сделана насадка МОП?",
+   "status": "ok",
+   "context": [
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "ba506b061063f294",
+    "99a8b5b7fa0266bf",
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "bdca073e174a138f",
+    "ba65c76a7e9bb149",
+    "82311eedd30ddf2d",
+    "1d2f0994684db4c7"
+   ],
+   "units": [
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "f096cb921c4b",
+     "whole"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ]
+   ],
+   "standalone": "Из какого материала сделана насадка МОП?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "d3360a17fd4472942395c70f221ef478b84d0d47baaa065e91b949d9881b7b3a"
+    }
+   ]
+  },
+  {
+   "session": "case:r34",
+   "question": "Чем убирают пыль и мелкий мусор с пола фургона?",
+   "status": "ok",
+   "context": [
+    "a3a97aae335cc6e0",
+    "8c229956d8a970c2",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "0f1e5527b98b3f16",
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376"
+   ],
+   "units": [
+    [
+     "b8439d74367c",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "819e6c477a95",
+     "whole"
+    ],
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ]
+   ],
+   "standalone": "Чем убирают пыль и мелкий мусор с пола фургона?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "56bdba42f1fff1ace0e6f226d4256188229def79864550c287c04edcfc6f5921"
+    }
+   ]
+  },
+  {
+   "session": "case:r35",
+   "question": "Надо ли смывать раствор с потолка фургона?",
+   "status": "ok",
+   "context": [
+    "a3a97aae335cc6e0",
+    "8c229956d8a970c2",
+    "9400deeb1ff63d85",
+    "8e7fdb5148e74f2e",
+    "603984e1ac3f3267",
+    "80c637ac1b94919a",
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef",
+    "a51816070d34cc91",
+    "5e046afc01b2df94"
+   ],
+   "units": [
+    [
+     "b8439d74367c",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "f096cb921c4b",
+     "whole"
+    ],
+    [
+     "482864acfdea",
+     "whole"
+    ]
+   ],
+   "standalone": "Надо ли смывать раствор с потолка фургона?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "6d1401ffcaab45988bef93e59d3a1bf4cbb08b25d4d2053123f5a0d6f0a54c6e"
+    }
+   ]
+  },
+  {
+   "session": "case:r36",
+   "question": "В чем промывают фильтроэлемент гидросистемы?",
+   "status": "ok",
+   "context": [
+    "642bda64007de346",
+    "7e9da7e3d1a55439",
+    "20479810c1688eca",
+    "2c55b9a02949868f",
+    "56161a9863970242",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb"
+   ],
+   "units": [
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ]
+   ],
+   "standalone": "В чем промывают фильтроэлемент гидросистемы?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "958748f0d7a62ef0c61be27e154183f29b99788e8e68ef91b3545631bd84d20f"
+    }
+   ]
+  },
+  {
+   "session": "case:r37",
+   "question": "Какие направляющие смазывают при ТО-1?",
+   "status": "ok",
+   "context": [
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "7e9da7e3d1a55439",
+    "20479810c1688eca",
+    "2c55b9a02949868f",
+    "56161a9863970242"
+   ],
+   "units": [
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ]
+   ],
+   "standalone": "Какие направляющие смазывают при ТО-1?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "4d3c953bed062760199ce113bc31980cf46730918bd818d15824ae64cef1f5c8"
+    }
+   ]
+  },
+  {
+   "session": "case:r38",
+   "question": "Сколько времени при ТО-1 отводится на аккумуляторные батареи?",
+   "status": "ok",
+   "context": [
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "d01cf7cea552afdc",
+    "1a8ea710646d0376"
+   ],
+   "units": [
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "1470b1aaf6d3",
+     "whole"
+    ]
+   ],
+   "standalone": "Сколько времени при ТО-1 отводится на аккумуляторные батареи?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "be4bdf926e2cbc8d9fb243205644f2d7d7dbeddbd908f17b016409aef55cf37f"
+    }
+   ]
+  },
+  {
+   "session": "case:r39",
+   "question": "Что проверяют в кабине осенью при сезонном обслуживании?",
+   "status": "ok",
+   "context": [
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "ba506b061063f294",
+    "99a8b5b7fa0266bf",
+    "fcd0d68bd035fe21",
+    "b24d0b22e872eb29"
+   ],
+   "units": [
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "4c27536b834a",
+     "whole"
+    ]
+   ],
+   "standalone": "Что проверяют в кабине осенью при сезонном обслуживании?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "a257c44ef78282eb0b430e0eeef9a1072760f940f69da5cb10daef62986a54a6"
+    }
+   ]
+  },
+  {
+   "session": "case:r40",
+   "question": "Сколько времени занимает проверка окраски с восстановлением покрытия?",
+   "status": "ok",
+   "context": [
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "ea89d8afa8a0db60"
+   ],
+   "units": [
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "66f6d34194ca",
+     "whole"
+    ]
+   ],
+   "standalone": "Сколько времени занимает проверка окраски с восстановлением покрытия?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "3c7ab9903a91f0637e9811e20bf84e589921870e73ca42cb72617735536df94f"
+    }
+   ]
+  },
+  {
+   "session": "case:r41",
+   "question": "Что осматривают на передвижной и выдвижной площадках?",
+   "status": "ok",
+   "context": [
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "e171d67427a298d8",
+    "b29668ec1a1a9068",
+    "642bda64007de346",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "44d303feedd3f45c",
+    "6fb4a7918b8062de",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c"
+   ],
+   "units": [
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "c0c64fd26e5f",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ]
+   ],
+   "standalone": "Что осматривают на передвижной и выдвижной площадках?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "9a998d38b04d558e05511417b89458b0917c9680c12bd08cddd50386c412dc6c"
+    }
+   ]
+  },
+  {
+   "session": "case:r42",
+   "question": "Как часто автолифт проходит техническое освидетельствование?",
+   "status": "ok",
+   "context": [
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "c7442f0e23acf4cd",
+    "08151080ac9dde35",
+    "20479810c1688eca",
+    "2c55b9a02949868f",
+    "56161a9863970242",
+    "bdca073e174a138f",
+    "ba65c76a7e9bb149",
+    "82311eedd30ddf2d",
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f"
+   ],
+   "units": [
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "795a2f2ec356",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "fcd9c0f74368",
+     "whole"
+    ]
+   ],
+   "standalone": "Как часто автолифт проходит техническое освидетельствование?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "b0dd88fd42012a22b76d54384127e1ca512ebaa40e7269ff7f3799b40fc7469f"
+    }
+   ]
+  },
+  {
+   "session": "case:r43",
+   "question": "При каком уровне масла в баке работать на автолифте запрещено?",
+   "status": "ok",
+   "context": [
+    "32b828e34f367c68",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c"
+   ],
+   "units": [
+    [
+     "366bd234d6a3",
+     "whole"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ]
+   ],
+   "standalone": "При каком уровне масла в баке работать на автолифте запрещено?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "83961065be9f1687bf578602f526489f055d0e11141794835d19b65487a2921f"
+    }
+   ]
+  },
+  {
+   "session": "case:r44",
+   "question": "До какой температуры может нагреваться гидрожидкость?",
+   "status": "ok",
+   "context": [
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "b5193fc112608dac",
+    "106fd869e4fc1593",
+    "32b828e34f367c68"
+   ],
+   "units": [
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "d707fdc6c9d4",
+     "whole"
+    ],
+    [
+     "366bd234d6a3",
+     "whole"
+    ]
+   ],
+   "standalone": "До какой температуры может нагреваться гидрожидкость?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "775f3ae41d5c57e7833b70086e4fad7c7a193dc143f52be2f9e552b3ae2ffffc"
+    }
+   ]
+  },
+  {
+   "session": "case:r45",
+   "question": "Сколько воды допускается в гидрожидкости?",
+   "status": "ok",
+   "context": [
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "32b828e34f367c68",
+    "e171d67427a298d8",
+    "b29668ec1a1a9068",
+    "642bda64007de346",
+    "7e9da7e3d1a55439",
+    "20479810c1688eca"
+   ],
+   "units": [
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "366bd234d6a3",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ]
+   ],
+   "standalone": "Сколько воды допускается в гидрожидкости?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "3b29e72b01e4ea5a3c20570e98bc67477b897983b23a03128723532c4727f8c7"
+    }
+   ]
+  },
+  {
+   "session": "case:r46",
+   "question": "Каким станет центр пятна на бумаге, если гидрожидкость загрязнена?",
+   "status": "ok",
+   "context": [
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "32b828e34f367c68",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001"
+   ],
+   "units": [
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "366bd234d6a3",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ]
+   ],
+   "standalone": "Каким станет центр пятна на бумаге, если гидрожидкость загрязнена?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "4a9a760562429cc0ad7a93344a1cc81d15c29c641cdd56fc20f5b93d5c7ebdef"
+    }
+   ]
+  },
+  {
+   "session": "case:r47",
+   "question": "Через сколько лет снимают для осмотра пальцы гидроцилиндров?",
+   "status": "ok",
+   "context": [
+    "4f2157e8f8fc6a35",
+    "967fe2394cac16ee",
+    "48ddf8389e3121fe",
+    "d838aaea5f2b387b",
+    "3822ffca049fcf54",
+    "85d33c09ca4dfc3b",
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef"
+   ],
+   "units": [
+    [
+     "cb58945fb504",
+     "whole"
+    ],
+    [
+     "15d2ad7134b4",
+     "whole"
+    ],
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "f096cb921c4b",
+     "whole"
+    ]
+   ],
+   "standalone": "Через сколько лет снимают для осмотра пальцы гидроцилиндров?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "41dbc7a5316c2b0f9f3c5fdf8208182556062f8d5b6e3e463a715a48503d3b52"
+    }
+   ]
+  },
+  {
+   "session": "case:r48",
+   "question": "Как расшифровывается КОМ?",
+   "status": "ok",
+   "context": [
+    "c259954fdc601165",
+    "ab99f3bf0c6b8175",
+    "8df176c1d696fb72",
+    "ceb1adb8ec06bbf0",
+    "ba506b061063f294",
+    "99a8b5b7fa0266bf",
+    "1a2bef70cae92c8f",
+    "268f284afb9dd5cb",
+    "a999885608e85a48",
+    "7d5ddb2b3bf9dd4c",
+    "c7442f0e23acf4cd",
+    "08151080ac9dde35"
+   ],
+   "units": [
+    [
+     "e2cae0883496",
+     "window"
+    ],
+    [
+     "488f0cc91e96",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "whole"
+    ],
+    [
+     "795a2f2ec356",
+     "whole"
+    ]
+   ],
+   "standalone": "Как расшифровывается КОМ?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "66622aaed1badae95d26226d92cb573f79902512d578a9e799ee00f16bfcd711"
+    }
+   ]
+  },
+  {
+   "session": "case:r49",
+   "question": "Что такое пресс-масленка?",
+   "status": "ok",
+   "context": [
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "7e9da7e3d1a55439",
+    "20479810c1688eca",
+    "2c55b9a02949868f",
+    "56161a9863970242",
+    "bdca073e174a138f",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001",
+    "a999885608e85a48"
+   ],
+   "units": [
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ],
+    [
+     "1404e484270a",
+     "window"
+    ]
+   ],
+   "standalone": "Что такое пресс-масленка?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "00e1568e844c588a2dca151da1082279439da2e932d88d7273de34d52f690f9a"
+    }
+   ]
+  },
+  {
+   "session": "case:r50",
+   "question": "Для чего служит передняя площадка?",
+   "status": "ok",
+   "context": [
+    "80c637ac1b94919a",
+    "3d299abf0b7b43f8",
+    "ce801307cbcd611b",
+    "e171d67427a298d8",
+    "b29668ec1a1a9068",
+    "58f72f741c0ceecd",
+    "cf47e8b03ba848ef",
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001"
+   ],
+   "units": [
+    [
+     "bbfbb45eaea3",
+     "window"
+    ],
+    [
+     "f096cb921c4b",
+     "whole"
+    ],
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "window"
+    ]
+   ],
+   "standalone": "Для чего служит передняя площадка?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "56c8a6ef5127f4c3f3c103ae107496b7763d2bd05e94e0a63ce154ad10560667"
+    }
+   ]
+  },
+  {
+   "session": "dialog",
+   "question": "Какова трудоёмкость ЕО летом?",
+   "status": "ok",
+   "context": [
+    "9630f396da2a1cf3",
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001"
+   ],
+   "units": [
+    [
+     "0756e4dd8dff",
+     "whole"
+    ],
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "fcd9c0f74368",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ]
+   ],
+   "standalone": "Какова трудоемкость ЕО летом?",
+   "messages_sha256": [
+    {
+     "kind": "generate",
+     "sha256": "2ddd29821ade2f5bb4eb67ad523b8087d1d12f05f6e49ad119744ba786eaa692"
+    }
+   ]
+  },
+  {
+   "session": "dialog",
+   "question": "А зимой?",
+   "status": "ok",
+   "context": [
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "9630f396da2a1cf3",
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001"
+   ],
+   "units": [
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "0756e4dd8dff",
+     "whole"
+    ],
+    [
+     "fcd9c0f74368",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ]
+   ],
+   "standalone": "Какова трудоёмкость ЕО зимой?",
+   "messages_sha256": [
+    {
+     "kind": "normalize",
+     "sha256": "01f9bc6088e1357faab8d048c2642462702e10b3e5e839218406895fc8b87ba0"
+    },
+    {
+     "kind": "generate",
+     "sha256": "1e50bbe18185bf01e1e00b6ed44e28b3ea0ff11808dcc2440121b5abf71b6d06"
+    }
+   ]
+  },
+  {
+   "session": "dialog",
+   "question": "А сколько это занимает?",
+   "status": "ok",
+   "context": [
+    "a96836fd592eca7c",
+    "6fe90c721a5ce1f1",
+    "0f7e933e7c6abae1",
+    "9630f396da2a1cf3",
+    "b1b93aa1ac3ee54b",
+    "0d35a6094dc4cc1f",
+    "63ce9d11be4263b8",
+    "dc6124a352bcafab",
+    "a14089b016ab0732",
+    "e27cf90c444a2718",
+    "422cd9625f5c91d6",
+    "32cdaf825897c001"
+   ],
+   "units": [
+    [
+     "be89f0e24857",
+     "whole"
+    ],
+    [
+     "0756e4dd8dff",
+     "whole"
+    ],
+    [
+     "fcd9c0f74368",
+     "whole"
+    ],
+    [
+     "1659e3736b78",
+     "whole"
+    ]
+   ],
+   "standalone": "Какова трудоёмкость ЕО зимой?",
+   "messages_sha256": [
+    {
+     "kind": "normalize",
+     "sha256": "b33462cd56c7b2e2533451095cbc8f75e73b151af963a2b253d60106972c16fa"
+    },
+    {
+     "kind": "generate",
+     "sha256": "987bd33cb6141defc9fc35dc1d2025a2aedf8e611302b5e5321e6400cf38a1a2"
+    }
+   ]
+  }
+ ]
+}

@@ -419,8 +419,6 @@ class TelegramBotService:
         text = result.get("answer", "")
         if self.settings.TG_SHOW_SOURCE and not result.get("error_code"):
             labels = {
-                "qa_direct": "проверенный ответ",
-                "qa_hybrid": "проверенный ответ",
                 "cache_exact": "из кеша",
                 "cache_semantic": "из кеша",
                 "rag": "по руководству",
@@ -460,13 +458,22 @@ class TelegramBotService:
         lines = [
             f"Запросов: {stats['requests']}",
             f"Статусы: {json.dumps(stats['statuses'], ensure_ascii=False)}",
-            f"Источники: {json.dumps(stats['sources'], ensure_ascii=False)}",
+            f"Каналы: {json.dumps(stats['sources'], ensure_ascii=False)}",
             f"Среднее время, мс: {stats['avg_total_ms']}",
             f"p95, мс: {stats['p95_total_ms']}",
             f"Стоимость, ₽: {stats['cost_rub'] or 0}",
         ]
         if not personal:
             lines.append(f"Пользователей: {stats['users']}")
+            answers = stats["answer_sources"]
+            cached = answers.get("cache_exact", 0) + answers.get("cache_semantic", 0)
+            rag = answers.get("rag", 0)
+            total = cached + rag
+            if total:
+                lines.append(f"Ответы из кеша: {cached} ({cached / total:.0%}), по руководству: {rag} ({rag / total:.0%})")
+            old = answers.get("qa_direct", 0) + answers.get("qa_hybrid", 0)
+            if old:
+                lines.append(f"Прежние версии (Q-A): {old}")
         return "\n".join(lines)
 
     async def balance_command(self, update: Update, context) -> None:

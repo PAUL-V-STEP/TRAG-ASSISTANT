@@ -233,12 +233,12 @@ def test_header_cost_is_actual_when_usage_cost_is_absent():
 def test_embeddings_do_not_pass_dimensions_and_separate_token_kind():
     endpoint = FakeEndpoint(embedding_response(2))
     result = client_for(FakeEndpoint(), embeddings=endpoint).embed(
-        ["one", "two"], kind="embed_qa"
+        ["one", "two"], kind="embed_retrieval"
     )
     assert "dimensions" not in endpoint.calls[0]
     assert endpoint.calls[0]["model"] == "openai/text-embedding-3-small"
     attempt = result.attempts[0]
-    assert attempt.kind == "embed_qa"
+    assert attempt.kind == "embed_retrieval"
     assert attempt.embedding_tokens == 2
     assert attempt.prompt_tokens is None
     assert attempt.completion_tokens is None

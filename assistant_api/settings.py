@@ -1,7 +1,8 @@
-"""Единая конфигурация RAG-AL (ТЗ-RAG-AL, раздел 6)."""
+"""Единая конфигурация TRAG-ассистента."""
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 from dataclasses import dataclass, fields
@@ -11,6 +12,7 @@ from typing import Any, Optional
 from dotenv import dotenv_values
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+logger = logging.getLogger(__name__)
 
 SECRET_SUFFIXES = ("_KEY", "_TOKEN", "_SECRET", "_PASSWORD")
 
@@ -21,9 +23,6 @@ DATA_RELATIVE_PATHS = {
     "REQUEST_LOG_DB",
     "INDEX_REGISTRY_DB",
     "APP_LOG_FILE",
-    "QA_LOG_FILE",
-    "QA_REPORTS_DIR",
-    "QA_REVIEW_DIR",
     "TRACE_FILE",
     "BATCH_OUTPUT_DIR",
 }
@@ -134,7 +133,6 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("FUZZY_CUTOFF", "int", 88, min_v=50, max_v=100),
     FieldSpec("GLOSSARY_EXTRA_FILE", "path", "assistant_api/data/glossary_extra.yaml"),
     FieldSpec("GLOSSARY_CANONICAL_FILE", "path", "assistant_api/data/glossary_canonical.yaml"),
-    FieldSpec("QA_SLOTS_REVIEW_FILE", "path", "assistant_api/data/qa/slots_review.yaml"),
     FieldSpec("EXACT_CACHE_ENABLED", "bool", True),
     FieldSpec("SEMANTIC_CACHE_ENABLED", "bool", True),
     FieldSpec("SEMANTIC_CACHE_MIN_SIMILARITY", "float", 0.88, min_v=0, max_v=1),
@@ -149,7 +147,6 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("REQUEST_LOG_ENABLED", "bool", True),
     FieldSpec("REQUEST_LOG_DB", "path", "logs/requests.db"),
     FieldSpec("INDEX_REGISTRY_DB", "path", "data/index_registry.sqlite"),
-    FieldSpec("LOG_QA_CANDIDATES", "bool", True),
     FieldSpec("APP_LOG_FILE", "path", "logs/app.log"),
     FieldSpec("APP_LOG_MAX_BYTES", "int", 5242880, min_v=1),
     FieldSpec("APP_LOG_BACKUPS", "int", 5, min_v=0),
@@ -179,75 +176,8 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("RAGAS_JUDGE_MODEL", "str", "gpt-6-luna"),
     FieldSpec("RAGAS_CASES_FILE", "path", "assistant_api/data/qa/ragas_cases.yaml"),
     FieldSpec("OPENAI_API_KEY", "str", ""),
-    FieldSpec("QA_LAYER_ENABLED", "bool", False),
-    FieldSpec("NORMS_MODE", "enum", "off", enum=("off", "shadow", "on")),
-    FieldSpec("QA_MODE", "enum", "shadow", enum=("off", "shadow", "hybrid_only", "full")),
-    FieldSpec("QA_BASE_FILE", "path", "assistant_api/data/qa/qa_base.yaml"),
-    FieldSpec("QA_TESTS_FILE", "path", "assistant_api/data/qa/qa_tests.yaml"),
-    FieldSpec("QA_MANIFEST_FILE", "path", "assistant_api/data/qa/qa_manifest.json"),
-    FieldSpec("QA_COLLECTION_PREFIX", "str", "qa_verified__"),
-    FieldSpec("QA_TOP_K", "int", 5, min_v=1, max_v=20),
-    FieldSpec("QA_CANDIDATE_K", "int", 20, min_v=1, max_v=200),
-    FieldSpec("QA_VECTOR_QUERY_K", "int", 60, min_v=20, max_v=200),
-    FieldSpec("QA_LEXICAL_WEIGHT", "float", 0.3, min_v=0.0, max_v=1.0),
-    FieldSpec("QA_DIRECT_MAX_DISTANCE", "float", 0.12, min_v=0, max_v=1),
-    FieldSpec("QA_DIRECT_MODE", "enum", "confirmed", enum=("confirmed", "distance", "off")),
-    FieldSpec("QA_DIRECT_CONFIRM_MAX_DISTANCE", "float", 0.25, min_v=0, max_v=1),
-    FieldSpec("QA_CONFIRM_SHOW_MATCHED", "bool", True),
-    FieldSpec("QA_CONFIRM_MATCHED_PROMPT_VERSION", "int", 3, min_v=2, max_v=99),
-    FieldSpec("QA_CONFIRM_MATCHED_MAX_CHARS", "int", 300, min_v=1, max_v=2000),
-    FieldSpec("QA_CONFIRM_BAND_MAX_DISTANCE", "float", 0.40, min_v=0.25, max_v=0.40),
-    FieldSpec("QA_CONFIRM_BAND_SELECTED", "bool", True),
-    FieldSpec("QA_OVERLAP_ISOLATED_DISTANCE", "float", 0.40, min_v=0, max_v=1),
-    FieldSpec("QA_EMBED_TEXT_VERSION", "str", "1"),
-    FieldSpec("QA_ITEM_ROWS", "enum", "off", enum=("off", "answer", "facts")),
-    FieldSpec("QA_ITEM_TEXT", "enum", "with_question", enum=("with_question", "item_only")),
     FieldSpec("FACT_MATCH_VERSION", "str", "2"),
-    FieldSpec("QA_CONFIRM_TOP_K", "int", 5, min_v=1, max_v=20),
-    FieldSpec("QA_CONFIRM_ANSWER_MAX_CHARS", "int", 1500, min_v=100, max_v=8000),
-    FieldSpec("QA_CONFIRM_TEMPERATURE", "float", 0.0, min_v=0, max_v=0),
-    FieldSpec("QA_CONFIRM_MAX_TOKENS", "int", 80, min_v=1, max_v=200),
-    FieldSpec("QA_DIRECT_REVIEW_FULL", "int", 200, min_v=1, max_v=100000),
-    FieldSpec("QA_DIRECT_REVIEW_SHARE", "float", 0.1, min_v=0, max_v=1),
-    FieldSpec("QA_HYBRID_MAX_DISTANCE", "float", 0.25, min_v=0, max_v=1),
-    FieldSpec("QA_MIN_MARGIN", "float", 0.03, min_v=0, max_v=1),
-    FieldSpec("QA_REQUIRE_VERIFIED", "bool", True),
-    FieldSpec("QA_STOP_RULES_ENABLED", "bool", True),
-    FieldSpec("QA_HYBRID_NUMBER_CHECK", "bool", True),
-    FieldSpec("QA_LOG_FILE", "path", "logs/qa_layer.jsonl"),
-    FieldSpec("QA_REPORTS_DIR", "path", "reports/qa"),
-    FieldSpec("QA_TOOL_MODE", "enum", "full", enum=("off", "shadow", "hybrid_only", "full")),
-    FieldSpec("QA_TOOL_IGNORE_VERIFIED", "bool", False),
-    FieldSpec("QA_TOOL_TEST_TYPES", "list", "match,contrast,no_match,dialog"),
-    FieldSpec("QA_TOOL_WITH_GENERATION", "bool", False),
-    FieldSpec("QA_TOOL_OUTPUT", "enum", "table", enum=("table", "json")),
-    FieldSpec("QA_TOOL_QUIET", "bool", False),
-    FieldSpec("QA_TOOL_CONFIRM", "bool", True),
-    FieldSpec("QA_TEST_FAIL_UNDER_MATCH", "float", 0.9, min_v=0, max_v=1),
-    FieldSpec("QA_TEST_MIN_DIRECT_SHARE", "float", 0.6, min_v=0, max_v=1),
-    FieldSpec("QA_TEST_RUNS", "int", 3, min_v=1, max_v=3),
-    FieldSpec("QA_TEST_MAX_CONTRAST_ERRORS", "int", 0, min_v=0),
-    FieldSpec("QA_TEST_MAX_NOMATCH_ERRORS", "int", 0, min_v=0),
-    FieldSpec("QA_VALIDATE_STRICT", "bool", False),
-    FieldSpec("QA_PARAPHRASE_DUP_THRESHOLD", "int", 95, min_v=0, max_v=100),
-    FieldSpec("QA_TEST_LEAK_THRESHOLD", "int", 90, min_v=0, max_v=100),
-    FieldSpec("QA_HOLDOUT_FILE", "path", "assistant_api/data/qa/qa_holdout.yaml"),
-    FieldSpec("QA_HOLDOUT2_FILE", "path", "assistant_api/data/qa/qa_holdout2.yaml"),
-    FieldSpec("QA_HOLDOUT3_FILE", "path", "assistant_api/data/qa/qa_holdout3.yaml"),
-    FieldSpec("QA_DEV_FILE", "path", "assistant_api/data/qa/qa_dev.yaml"),
-    FieldSpec("QA_GATE_MIN_ELIGIBLE", "int", 35, min_v=1, max_v=50),
-    FieldSpec("QA_REVIEWERS_FILE", "path", "assistant_api/data/qa/reviewers.yaml"),
-    FieldSpec("QA_REVIEW_DIR", "path", "reports/qa/review"),
-    FieldSpec("QA_REVIEW_LOG", "path", "assistant_api/data/qa/review_log.jsonl"),
-    FieldSpec("QA_HYBRID_DRAFT_MODE", "enum", "exclude", enum=("exclude", "labeled")),
     FieldSpec("MISSING_DOCS_FILE", "path", "missing_docs.yaml"),
-    FieldSpec("QA_CALIBRATE_DIRECT_RANGE", "range", "0.04:0.20:0.01"),
-    FieldSpec("QA_CALIBRATE_HYBRID_RANGE", "range", "0.10:0.40:0.02"),
-    FieldSpec("QA_CALIBRATE_MARGIN_RANGE", "range", "0:0.08:0.01"),
-    FieldSpec("QA_CALIBRATE_SPLIT", "float", 0.7, min_v=0.5, max_v=0.9),
-    FieldSpec("QA_CALIBRATE_SEED", "int", 42),
-    FieldSpec("QA_MANUAL_SHUFFLE", "bool", False),
-    FieldSpec("QA_MANUAL_LIMIT", "int", 0, min_v=0),
     FieldSpec("TRACE_MODE", "enum", "off", enum=("off", "summary", "full")),
     FieldSpec("TRACE_OUTPUT", "enum", "console", enum=("console", "file", "both")),
     FieldSpec("TRACE_FILE", "path", "logs/trace.jsonl"),
@@ -257,7 +187,7 @@ SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("TRACE_COLOR", "enum", "auto", enum=("auto", "on", "off")),
     FieldSpec("BATCH_INPUT_FILE", "path", ""),
     FieldSpec("BATCH_FORMAT", "enum", "auto", enum=("auto", "txt", "yaml", "jsonl", "csv")),
-    FieldSpec("BATCH_STAGE", "enum", "full", enum=("input_fix", "normalize", "qa", "retrieve", "full")),
+    FieldSpec("BATCH_STAGE", "enum", "full", enum=("input_fix", "normalize", "retrieve", "full")),
     FieldSpec("BATCH_OUTPUT_DIR", "path", "reports/batch"),
     FieldSpec("BATCH_PROFILES", "list", ""),
     FieldSpec("BATCH_COMPARE_WITH", "path", ""),
@@ -411,21 +341,6 @@ class Settings:
 
 
 def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
-    if values.get("NORMS_MODE") in {"shadow", "on"}:
-        extras = []
-        if values.get("QA_LAYER_ENABLED"):
-            extras.append("QA_LAYER_ENABLED")
-        if values.get("EXACT_CACHE_ENABLED"):
-            extras.append("EXACT_CACHE_ENABLED")
-        if values.get("SEMANTIC_CACHE_ENABLED"):
-            extras.append("SEMANTIC_CACHE_ENABLED")
-        if extras:
-            raise ConfigError(
-                "NORMS_MODE="
-                + str(values.get("NORMS_MODE"))
-                + " несовместим с "
-                + ", ".join(extras)
-            )
     confirm = values["LAYOUT_CONFIRM_MIN_RATIO"]
     auto = values["LAYOUT_AUTO_MIN_RATIO"]
     if confirm > auto:
@@ -465,20 +380,11 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
         raise ConfigError(
             "REQUEST_LOG_ENABLED=false допускается только при нулевых бюджетах и квотах"
         )
-    if values["QA_DIRECT_CONFIRM_MAX_DISTANCE"] > values["QA_HYBRID_MAX_DISTANCE"]:
-        raise ConfigError("QA_DIRECT_CONFIRM_MAX_DISTANCE не больше QA_HYBRID_MAX_DISTANCE")
-    if values["QA_EMBED_TEXT_VERSION"] not in {"1", "2"}:
-        raise ConfigError("QA_EMBED_TEXT_VERSION должен быть 1 или 2")
-    if os.environ.get("QA_CONFIRM_PROMPT_VERSION"):
-        raise ConfigError("QA_CONFIRM_PROMPT_VERSION вычисляется и напрямую не задаётся")
     if values["APP_PROFILE"] == "production":
         required = {
-            "QA_LAYER_ENABLED": True,
-            "QA_MODE": "full",
-            "QA_REQUIRE_VERIFIED": True,
-            "QA_HYBRID_DRAFT_MODE": "exclude",
-            "QA_VALIDATE_STRICT": True,
             "REQUEST_LOG_ENABLED": True,
+            "EXACT_CACHE_ENABLED": True,
+            "SEMANTIC_CACHE_ENABLED": True,
             "TG_MAX_CONCURRENCY": 1,
             "LLM_REASONING_EFFORT": "none",
             "LLM_PROVIDER": "proxyapi",
@@ -487,10 +393,6 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
         for name, expected in required.items():
             if values[name] != expected:
                 raise ConfigError(f"production требует {name}={expected!r}")
-        if values["QA_TOOL_IGNORE_VERIFIED"]:
-            raise ConfigError("production запрещает QA_TOOL_IGNORE_VERIFIED=true")
-        if values["QA_DIRECT_MODE"] == "distance":
-            raise ConfigError("production запрещает QA_DIRECT_MODE=distance")
         if values["BUDGET_DAILY_RUB"] <= 0 or values["BUDGET_MONTHLY_RUB"] <= 0:
             raise ConfigError("production требует положительные суточный и месячный бюджеты")
         if values["LOG_LEVEL"] == "DEBUG":
@@ -539,6 +441,30 @@ def _cross_validate(values: dict[str, Any], sources: dict[str, str]) -> None:
             raise ConfigError("Для открытого Telegram-бота бюджеты должны быть больше 0")
 
 
+_warned_removed: set[tuple[str, ...]] = set()
+
+
+def _is_removed(name: str) -> bool:
+    return name.startswith("QA_") or name in {"NORMS_MODE", "LOG_QA_CANDIDATES"}
+
+
+def _check_removed_settings(*sources) -> None:
+    """Слой Q-A и реестр норм удалены в 1.6.0; источники — в порядке приоритета."""
+    found: dict[str, str] = {}
+    for mapping in sources:
+        for name, raw in mapping.items():
+            if _is_removed(name) and raw is not None and str(raw).strip():
+                found.setdefault(name, str(raw).strip())
+    if found.get("QA_LAYER_ENABLED", "false").lower() not in BOOL_FALSE:
+        raise ConfigError("QA_LAYER_ENABLED: слой Q-A удалён в 1.6.0; удалите параметр или задайте false")
+    if found.get("NORMS_MODE", "off").lower() != "off":
+        raise ConfigError("NORMS_MODE: реестр норм удалён в 1.6.0; удалите параметр или задайте off")
+    names = tuple(sorted(found))
+    if names and names not in _warned_removed:
+        _warned_removed.add(names)
+        logger.warning("Параметры удалённых слоёв не действуют, их можно убрать: %s", ", ".join(names))
+
+
 def load_settings(
     cli_overrides: dict[str, Any] | None = None,
     env_file: str | None = None,
@@ -560,13 +486,7 @@ def load_settings(
     values: dict[str, Any] = {}
     sources: dict[str, str] = {}
     cli_overrides = cli_overrides or {}
-    if (
-        "QA_CONFIRM_PROMPT_VERSION" in cli_overrides
-        or "QA_CONFIRM_PROMPT_VERSION" in dotenv_map
-        or "QA_CONFIRM_PROMPT_VERSION" in profile_map
-        or os.environ.get("QA_CONFIRM_PROMPT_VERSION")
-    ):
-        raise ConfigError("QA_CONFIRM_PROMPT_VERSION вычисляется и напрямую не задаётся")
+    _check_removed_settings(cli_overrides, os.environ, profile_map, dotenv_map)
 
     for spec in SPECS:
         name = spec.name

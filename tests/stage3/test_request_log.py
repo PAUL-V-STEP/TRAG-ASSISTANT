@@ -9,6 +9,7 @@ from assistant_api.context import RequestContext
 from assistant_api.errors import BudgetLimitError, PaidCallsBlockedError
 from assistant_api.llm_client import LLMAttempt
 from assistant_api.request_log import RequestLog
+from assistant_api.telegram_bot import TelegramBotService
 
 
 def attempt(ledger_id, request_uuid="req", **overrides):
@@ -58,7 +59,6 @@ def finalize_ok(log, context, **overrides):
             depends_on_history=True,
         ),
         "context_docs": [{"id": "chunk-1", "distance": 0.2, "similarity": 0.8}],
-        "qa_candidates": [{"qa_id": "qa-1", "d": 0.2}],
         "index_version": "index-1",
         "kb_version": "kb-1",
         "total_ms": 25,
@@ -93,7 +93,9 @@ def test_request_lifecycle_and_atomic_children(request_log, context):
         assert row["fallback_reason"] == "dependent_standalone"
         assert row["depends_on_history"] == 1
         assert conn.execute("SELECT COUNT(*) FROM retrieved_chunks").fetchone()[0] == 1
-        assert conn.execute("SELECT COUNT(*) FROM qa_candidates").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM qa_candidates").fetchone()[0] == 0
+        assert [row[name] for name in ("qa_id", "qa_reason", "qa_direct_basis", "direct_band", "qa_base_sha256")] == [None] * 5
+        assert row["slot_unknown"] == 0  # колонка NOT NULL
         daily = conn.execute("SELECT * FROM spend_daily").fetchone()
         assert daily["budget_rub"] == 0.2
         assert daily["actual_rub"] == 0.2
@@ -108,7 +110,7 @@ def test_finalize_persists_notices_context_units_and_rerank_fields(request_log, 
     finalize_ok(
         request_log,
         context,
-        ref_notices=[{"notice_identity": "doc:appendix-3", "doc_id": "appendix-3", "n": None, "source": "qa_record"}],
+        ref_notices=[{"notice_identity": "doc:appendix-3", "doc_id": "appendix-3", "n": None, "source": "model"}],
         ref_marker_invalid=[2],
         context_units_count=1,
         context_chars=120,
@@ -122,12 +124,6 @@ def test_finalize_persists_notices_context_units_and_rerank_fields(request_log, 
             "section_id": "section-1", "section_part_no": 1,
             "in_pool": False, "rank": None,
         }],
-        qa_candidates=[{
-            "qa_id": "qa001", "raw_distance": 0.1, "d_eff": 0.1,
-            "emb_score": 0.9, "lex_score": 0.7, "combined_score": 0.84,
-            "emb_norm": 1.0, "lex_norm": 0.5, "rank_vector": 2,
-            "rank": 1, "match_kind": "hybrid", "decision_reason": "rerank_inversion",
-        }],
     )
     with sqlite3.connect(request_log.db_path) as conn:
         conn.row_factory = sqlite3.Row
@@ -140,10 +136,6 @@ def test_finalize_persists_notices_context_units_and_rerank_fields(request_log, 
         assert chunk["rank"] is None and chunk["in_pool"] == 0
         unit = conn.execute("SELECT * FROM context_units").fetchone()
         assert unit["section_id"] == "section-1" and unit["part_to"] == 2
-        candidate = conn.execute("SELECT * FROM qa_candidates").fetchone()
-        assert candidate["match_kind"] == "hybrid"
-        assert candidate["decision_reason"] == "rerank_inversion"
-        assert candidate["rank_vector"] == 2
 
 
 def test_daily_limit_is_checked_in_same_transaction(stage3_settings, fixed_clock, context):
@@ -367,3 +359,17 @@ def test_csv_formula_injection_and_display_timezone(request_log, context, tmp_pa
     assert "'=FORMULA" in text
     assert "'+SAFE" in text
     assert "+03:00" in text
+
+
+def test_stats_split_answers_by_source(request_log):
+    for number, source in enumerate(("rag", "cache_exact", "cache_semantic", "rag"), 1):
+        item = RequestContext(request_no=number, session_id="tg:1")
+        request_log.create_request(item, "Вопрос")
+        finalize_ok(request_log, item, answer_source=source)
+    with sqlite3.connect(request_log.db_path) as conn:
+        conn.execute("UPDATE requests SET answer_source='qa_direct', qa_id='qa001' WHERE request_no=4")
+    stats = request_log.get_stats()
+    assert stats["answer_sources"] == {"rag": 1, "cache_exact": 1, "cache_semantic": 1, "qa_direct": 1}
+    text = TelegramBotService._format_stats(stats, personal=False)
+    assert "Ответы из кеша: 2 (67%), по руководству: 1 (33%)" in text
+    assert "Прежние версии (Q-A): 1" in text

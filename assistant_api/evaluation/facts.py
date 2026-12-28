@@ -1,12 +1,12 @@
-"""Проверка фактов v2 (ТЗ 1.4.12, 5.10.4 п. 3)."""
+"""Проверка фактов v2 (ТЗ 1.4.12, 5.10.4 п. 3); перенесена из слоя Q-A без изменений в 1.6.0."""
 
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from assistant_api.normalization.canonicalizer import _token_pos, lemmatize_token
 from assistant_api.normalization.text_clean import fold_yo, tokenize
-from assistant_api.qa_layer.loader import fact_norm
 
 FACT_MATCH_VERSION = "2"
 _UNITS = ("м/с", "л/мин", "°c", "мин", "мл", "мес", "ч", "л", "%")
@@ -15,6 +15,13 @@ _STOP = {
     "и", "в", "во", "на", "с", "со", "к", "по", "для", "от", "до", "из", "у", "о", "об",
     "а", "но", "или", "ли", "же", "бы", "как", "что", "не",
 }
+
+
+def fact_norm(s: str) -> str:
+    t = unicodedata.normalize("NFKC", str(s)).replace("\u00a0", " ")
+    t = t.replace("−", "-").replace("–", "-")
+    t = re.sub(r"\s+", " ", t).lower()
+    return t
 
 
 def _norm_text(text: str) -> str:
