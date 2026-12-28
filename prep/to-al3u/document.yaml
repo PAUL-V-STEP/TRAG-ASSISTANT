@@ -1,0 +1,25 @@
+id: to-al3u
+source: "Оригинал ТО.docx"
+sha256: 4dbdc83e12120e065ea722208506849fbf207de5b229aad0b996a2526a4ac76d
+title: "Документ 1"
+designation: "Автолифт АЛ 3У-М6"
+missing_docs:
+  - "Руководству по эксплуатации автомобиля шасси"
+  - "инструкции по обслуживанию аккумуляторных батарей"
+  - "Руководству по эксплуатации» гидравлической насосной установки"
+  - "Приложение 3"
+profile: maintenance
+section_style: numbered
+heading_rest_max: 80
+protected:
+  - "ТО-1"
+  - "АЛ-3У"
+  - "ГОСТ 17216-71"
+  - "Приложение 3"
+  - "и т.д."
+  - "4.3.6"
+join_rules:
+  - when: starts_with
+    values: ["(", "["]
+  - when: previous_open
+    unless_previous_kind: [heading, lead_in]

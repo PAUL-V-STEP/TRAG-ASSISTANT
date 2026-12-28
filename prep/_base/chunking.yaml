@@ -1,0 +1,27 @@
+mode: sections
+size: 500
+overlap: 100
+split_at: sentence
+overlap_start: word
+heading_max_chars: 120
+context_line: true
+warn_short: 100
+warn_word_break: true
+metadata:
+  enabled: true
+  neighbours: true
+  section_chunks: true
+  paragraph_chunks: true
+  links_internal: true
+  links_back: false
+  links_external: true
+  document: true
+  glossary_terms: false
+  content_flags: false
+  custom: []
+links:
+  explicit: true
+  by_term: true
+  external: [document, standard, url]
+  mark_missing: true
+  on_broken: stop

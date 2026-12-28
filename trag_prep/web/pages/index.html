@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TRAG-PREP</title>
+  <link rel="stylesheet" href="/pages/app.css">
+</head>
+<body>
+  <aside>
+    <div class="brand">TRAG-PREP</div>
+    <nav id="menu"></nav>
+    <img class="logo" src="/brand/logo-ru-on-dark.png" alt="AI & HI">
+  </aside>
+  <main>
+    <p id="warn" class="warn" hidden></p>
+    <p id="stale" class="warn" hidden>Файл изменён. Требуется сборка.</p>
+    <section class="hints">
+      <div><strong>Для чего эта форма</strong><p id="purpose"></p></div>
+      <div><strong>Что нужно сделать</strong><p id="todo"></p></div>
+    </section>
+    <div id="error" class="error" hidden></div>
+    <div id="view"></div>
+  </main>
+  <div id="tip" class="tip" hidden role="dialog">
+    <button type="button" id="tipClose" aria-label="Закрыть">×</button>
+    <p id="tipText"></p>
+  </div>
+  <div id="editor" class="editor" hidden role="dialog" aria-modal="true">
+    <div class="editor-box">
+      <textarea id="editorText" class="edit"></textarea>
+      <p class="overview-actions">
+        <button type="button" id="editorClose">Выход</button>
+        <button type="button" class="primary" id="editorSave">Сохранить</button>
+      </p>
+    </div>
+  </div>
+  <script src="/pages/app.js"></script>
+</body>
+</html>

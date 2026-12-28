@@ -1,0 +1,19 @@
+- id: R01
+  name: Пробелы
+  level: document
+  mode: pattern
+  kind: clean
+  find: '[ \t\u00a0]{2,}|^[ \t\u00a0]+|[ \t\u00a0]+$'
+  replace: ' '
+  scope: all
+  enabled: true
+  builtin: true
+  order: 10
+  tests:
+    change:
+    - - слово  слово
+      - слово слово
+    - - '  край'
+      - ' край'
+    keep:
+    - одно слово

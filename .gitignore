@@ -45,3 +45,15 @@ desktop.ini
 .idea/
 .vscode/
 *.swp
+
+# Артефакты утилиты подготовки (TRAG-PREP): исходники, результаты, решения и отчёты
+*.docx
+kb.txt
+chunks.jsonl
+links.jsonl
+decisions.yaml
+report.md
+log.jsonl
+glossary.yaml
+!prep/_profiles/*/glossary.yaml
+prep/*/out/

@@ -1,0 +1,204 @@
+"""Предварительная и итоговая сборка. Итог — только когда открытых вопросов нет."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from trag_prep.check import run_checks
+from trag_prep.chunking import chunk_kb, chunk_warnings, metadata_for, validate_chunking
+from trag_prep.clean import clean_elements
+from trag_prep.extract import extract_docx
+from trag_prep.io_text import sha256_file, write_json, write_text
+from trag_prep.journal import Journal
+from trag_prep.links import find_links
+from trag_prep.parse import parse_paragraphs
+from trag_prep.profiles import PREP_ROOT, PROJECT_ROOT, load_document, load_profile, load_yaml, merged_rules
+from trag_prep.questions import apply_external_marks, apply_text_edits, approved_titles, clear_needs_rebuild, ensure_questions, load_decisions, open_count
+from trag_prep.structure import build_sections, render_kb
+
+
+def load_chunking(document_dir: Path, profile_name: str) -> dict[str, Any]:
+    merged: dict[str, Any] = {}
+    for path in (
+        PREP_ROOT / "_base" / "chunking.yaml",
+        PREP_ROOT / "_profiles" / profile_name / "chunking.yaml",
+        document_dir / "chunking.yaml",
+    ):
+        data = load_yaml(path) or {}
+        if isinstance(data, dict):
+            merged = _deep_merge(merged, data)
+    validate_chunking(merged)
+    return merged
+
+
+def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str, Any]:
+    document = load_document(document_dir)
+    profile = load_profile(str(document["profile"]))
+    source = Path(document["source"])
+    if not source.is_absolute():
+        source = PROJECT_ROOT / source
+    settings = load_chunking(document_dir, str(document["profile"]))
+    paragraphs = extract_docx(
+        source,
+        expected_sha256=document.get("sha256"),
+        section_style=str(document.get("section_style") or profile.get("section_style")),
+    )
+    parsed = parse_paragraphs(paragraphs, document)
+    rules = merged_rules(document_dir, str(document["profile"]))
+    cleaned = clean_elements(
+        parsed,
+        rules,
+        critical_words=list(profile.get("critical_words") or []),
+        protected=list(document.get("protected") or []),
+    )
+    cleaned = apply_text_edits(cleaned, load_decisions(document_dir))
+    sections = build_sections(cleaned, document, context_line=bool(settings.get("context_line", True)))
+    kb_text = render_kb(sections)
+    kb_again = render_kb(build_sections(cleaned, document, context_line=bool(settings.get("context_line", True))))
+    chunks = chunk_kb(kb_text, sections, settings)
+    chunks_again = chunk_kb(kb_again, sections, settings)
+    links = find_links(sections, chunks, document, settings)
+    decisions = ensure_questions(document_dir, cleaned, links)
+    cleaned = apply_external_marks(cleaned, decisions)
+    write_json(document_dir / "out" / "cleaned.json", cleaned)
+    document = {**document, "approved_titles": approved_titles(decisions)}
+    sections = build_sections(cleaned, document, context_line=bool(settings.get("context_line", True)))
+    kb_text = render_kb(sections)
+    kb_again = render_kb(build_sections(cleaned, document, context_line=bool(settings.get("context_line", True))))
+    chunks = chunk_kb(kb_text, sections, settings)
+    chunks_again = chunk_kb(kb_again, sections, settings)
+    links = find_links(sections, chunks, document, settings)
+    run_checks(
+        paragraphs=paragraphs,
+        elements=cleaned,
+        kb_text=kb_text,
+        kb_text_again=kb_again,
+        chunks=chunks,
+        chunks_again=chunks_again,
+        links=links,
+        critical_words=list(profile.get("critical_words") or []),
+    )
+    open_questions = open_count(decisions)
+    final = (not preview_only) and open_questions == 0
+    out = document_dir / "out" / ("preview" if not final else "")
+    if final:
+        out = document_dir / "out"
+    _write_outputs(
+        out,
+        document=document,
+        source=source,
+        kb_text=kb_text,
+        chunks=chunks,
+        links=links,
+        settings=settings,
+        cleaned=cleaned,
+        final=final,
+        open_questions=open_questions,
+    )
+    journal = Journal(out / "log.jsonl", str(document.get("id")))
+    journal.add("build", "message", str(out), "сборка проверена", "смотреть предварительные файлы")
+    journal.save()
+    clear_needs_rebuild(document_dir)
+    return {
+        "final": final,
+        "open_questions": open_questions,
+        "chunks": len(chunks),
+        "links": len(links),
+        "warnings": chunk_warnings(chunks, settings),
+        "out": str(out),
+    }
+
+
+def trial_chunks(document_dir: Path, size: int | None, overlap: int | None) -> dict[str, Any]:
+    document = load_document(document_dir)
+    profile = load_profile(str(document["profile"]))
+    source = Path(document["source"])
+    if not source.is_absolute():
+        source = PROJECT_ROOT / source
+    settings = load_chunking(document_dir, str(document["profile"]))
+    if size is not None:
+        settings["size"] = size
+    if overlap is not None:
+        settings["overlap"] = overlap
+    validate_chunking(settings)
+    paragraphs = extract_docx(
+        source,
+        expected_sha256=document.get("sha256"),
+        section_style=str(document.get("section_style") or profile.get("section_style")),
+    )
+    parsed = parse_paragraphs(paragraphs, document)
+    cleaned = clean_elements(
+        parsed,
+        merged_rules(document_dir, str(document["profile"])),
+        critical_words=list(profile.get("critical_words") or []),
+        protected=list(document.get("protected") or []),
+    )
+    sections = build_sections(cleaned, document, context_line=bool(settings.get("context_line", True)))
+    kb_text = render_kb(sections)
+    chunks = chunk_kb(kb_text, sections, settings)
+    lengths = [len(chunk["text"]) for chunk in chunks]
+    return {
+        "size": settings["size"],
+        "overlap": settings["overlap"],
+        "chunks": len(chunks),
+        "avg": round(sum(lengths) / len(lengths), 1) if lengths else 0,
+        "max": max(lengths) if lengths else 0,
+        "longer_than_size": sum(1 for length in lengths if length > int(settings["size"])),
+        "word_breaks": sum(1 for chunk in chunks if chunk.get("word_break")),
+    }
+
+
+def _write_outputs(
+    out: Path,
+    *,
+    document: dict[str, Any],
+    source: Path,
+    kb_text: str,
+    chunks: list[dict[str, Any]],
+    links: list[dict[str, Any]],
+    settings: dict[str, Any],
+    cleaned: list[dict[str, Any]],
+    final: bool,
+    open_questions: int,
+) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    write_text(out / "kb.txt", kb_text)
+    lines = []
+    for chunk in chunks:
+        row = {
+            "chunk_id": chunk["chunk_id"],
+            "position": chunk["position"],
+            "text": chunk["text"],
+            "metadata": metadata_for(chunk, chunks, settings, document),
+        }
+        lines.append(json.dumps(row, ensure_ascii=False))
+    write_text(out / "chunks.jsonl", "\n".join(lines))
+    write_text(out / "links.jsonl", "\n".join(json.dumps(row, ensure_ascii=False) for row in links))
+    report = ["# Отчёт предварительной сборки", "", f"Открытых вопросов: {open_questions}", ""]
+    for element in cleaned:
+        for change in element.get("changes") or []:
+            report.append(f"- {element['id']}: правило {change['rule']}, вид {change['kind']}")
+    write_text(out / "report.md", "\n".join(report))
+    write_text(out / "glossary.yaml", "[]\n")
+    manifest = {
+        "final": final,
+        "open_questions": open_questions,
+        "source_sha256": sha256_file(source),
+        "kb_sha256": sha256_file(out / "kb.txt"),
+        "chunks_sha256": sha256_file(out / "chunks.jsonl"),
+    }
+    write_json(out / "manifest.json", manifest)
+
+
+def _deep_merge(base: dict[str, Any], extra: dict[str, Any]) -> dict[str, Any]:
+    result = dict(base)
+    for key, value in extra.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = _deep_merge(result[key], value)
+        else:
+            result[key] = value
+    return result

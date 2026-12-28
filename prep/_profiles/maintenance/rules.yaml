@@ -1,0 +1,82 @@
+- id: R08
+  name: Температурный диапазон
+  level: domain
+  mode: pattern
+  kind: normalization
+  find: '(\d+)\s*-\s*(\d+)\s*град\.?\s*С'
+  replace: '\1–\2 °C'
+  scope: all
+  enabled: true
+  builtin: true
+  order: 80
+  tests:
+    change:
+      - ["11-33 град.С", "11–33 °C"]
+    keep:
+      - "11-33"
+- id: R09
+  name: Градусы
+  level: domain
+  mode: pattern
+  kind: normalization
+  find: '°С'
+  replace: '°C'
+  scope: all
+  enabled: true
+  builtin: true
+  order: 90
+  tests:
+    change:
+      - ["80 °С", "80 °C"]
+    keep:
+      - "80 °C"
+- id: R10
+  name: Часы
+  level: domain
+  mode: pattern
+  kind: normalization
+  find: '(\d) час(?:а|ов)?(?![а-яё])'
+  replace: '\1 ч'
+  scope: all
+  enabled: true
+  builtin: true
+  order: 100
+  tests:
+    change:
+      - ["7,5 часа", "7,5 ч"]
+    keep:
+      - "часть"
+      - "час"
+- id: R11
+  name: Словесный диапазон
+  level: domain
+  mode: pattern
+  kind: clean
+  find: '\b([А-Яа-яЁё]+)\s+[–—-]\s+([А-Яа-яЁё]+)\b'
+  replace: '\1-\2'
+  scope: all
+  enabled: true
+  builtin: true
+  order: 110
+  tests:
+    change:
+      - ["семь – восемь", "семь-восемь"]
+    keep:
+      - "семь-восемь"
+- id: R12
+  name: Минуты
+  level: domain
+  mode: pattern
+  kind: normalization
+  find: '(\d) минут(?:а|ы)?(?![а-яё])'
+  replace: '\1 мин'
+  scope: all
+  enabled: true
+  builtin: true
+  order: 120
+  tests:
+    change:
+      - ["47 минут", "47 мин"]
+      - ["25 мин. Зимой 50 мин.", "25 мин. Зимой 50 мин."]
+    keep:
+      - "минута дела"

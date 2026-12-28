@@ -1,0 +1,122 @@
+- id: R01
+  name: Пробелы
+  level: base
+  mode: pattern
+  kind: clean
+  find: '[ \t\u00a0]{2,}|^[ \t\u00a0]+|[ \t\u00a0]+$'
+  replace: ' '
+  scope: all
+  enabled: true
+  builtin: true
+  order: 10
+  tests:
+    change:
+      - ["слово  слово", "слово слово"]
+      - ["  край", " край"]
+    keep:
+      - "одно слово"
+- id: R02
+  name: Номер пункта
+  level: base
+  mode: pattern
+  kind: clean
+  find: '(?<=\d)\.(?=[^\s\d.])'
+  replace: '. '
+  scope: all
+  enabled: true
+  builtin: true
+  order: 20
+  tests:
+    change:
+      - ["1.2.3.Название", "1.2.3. Название"]
+    keep:
+      - "1.2.3"
+      - "см. далее"
+- id: R03
+  name: Маркеры
+  level: base
+  mode: pattern
+  kind: clean
+  find: '^(?:•\s*|-(?=\S))'
+  replace: '- '
+  scope: all
+  enabled: true
+  builtin: true
+  order: 30
+  tests:
+    change:
+      - ["• пункт", "- пункт"]
+      - ["-пункт", "- пункт"]
+    keep:
+      - "- пункт"
+- id: R04
+  name: Шаги
+  level: base
+  mode: pattern
+  kind: clean
+  find: '^([А-ЯA-Z])\)\.?\s*'
+  replace: '\1) '
+  scope: all
+  enabled: true
+  builtin: true
+  order: 40
+  tests:
+    change:
+      - ["А). текст", "А) текст"]
+      - ["А).Текст", "А) Текст"]
+    keep:
+      - "А) текст"
+      - "- пункт"
+- id: R05
+  name: Повтор знаков
+  level: base
+  mode: pattern
+  kind: clean
+  find: ';{2,}'
+  replace: ';'
+  scope: all
+  enabled: true
+  builtin: true
+  order: 50
+  tests:
+    change:
+      - ["конец;; дальше", "конец; дальше"]
+    keep:
+      - "конец; дальше"
+- id: R06
+  name: Кавычки
+  level: base
+  mode: pattern
+  kind: clean
+  find: '"([^"\n]+)"|''([^''\n]+)"'
+  replace: '«\1\2»'
+  scope: all
+  enabled: true
+  builtin: true
+  order: 60
+  tests:
+    change:
+      - ['"пример"', "«пример»"]
+      - ["\"пример”", "«пример»"]
+      - ["“пример”", "«пример»"]
+      - ["„пример“", "«пример»"]
+      - ["«пример\"", "«пример»"]
+    keep:
+      - "«пример»"
+      - "незакрытая \"кавычка"
+- id: R07
+  name: Тире
+  level: base
+  mode: pattern
+  kind: clean
+  find: '(?<=\S) [-–] (?=\S)'
+  replace: ' — '
+  scope: all
+  enabled: true
+  builtin: true
+  order: 70
+  tests:
+    change:
+      - ["слово - слово", "слово — слово"]
+    keep:
+      - "11-33"
