@@ -283,6 +283,7 @@ SQLite копируется через online backup. Перед копиров�
 
 ## Документация
 
+- [ТЗ 1.6.0](docs/TZ-TRAG-1.6.0.md)
 - [Развёртывание на VPS](docs/DEPLOY.md)
 - [Проверка секретов](docs/SECURITY.md)
 - [История изменений](CHANGELOG.md)
