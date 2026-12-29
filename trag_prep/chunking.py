@@ -76,13 +76,17 @@ def covers_text(text: str, chunks: list[dict[str, Any]]) -> bool:
     if not text:
         return True
     covered = [False] * len(text)
+    cursor = 0
     for chunk in chunks:
         body = chunk["text"][len(chunk.get("overlap") or ""):]
-        start = text.find(body)
+        start = text.find(body, cursor)
+        if start < 0:
+            start = text.find(body)
         if start < 0:
             continue
         for index in range(start, min(len(text), start + len(body))):
             covered[index] = True
+        cursor = max(cursor, start + len(body))
     return all(flag or text[index].isspace() for index, flag in enumerate(covered))
 
 

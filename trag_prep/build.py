@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +18,8 @@ from trag_prep.journal import Journal
 from trag_prep.links import find_links
 from trag_prep.parse import parse_paragraphs
 from trag_prep.profiles import PREP_ROOT, PROJECT_ROOT, load_document, load_profile, load_yaml, merged_rules
-from trag_prep.questions import apply_external_marks, apply_text_edits, approved_titles, clear_needs_rebuild, ensure_questions, load_decisions, open_count
+from trag_prep.progress import reset_progress
+from trag_prep.questions import apply_external_marks, apply_link_decisions, apply_text_edits, approved_titles, clear_needs_rebuild, ensure_questions, load_decisions, open_count
 from trag_prep.structure import build_sections, render_kb
 
 
@@ -72,6 +74,7 @@ def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str
     chunks = chunk_kb(kb_text, sections, settings)
     chunks_again = chunk_kb(kb_again, sections, settings)
     links = find_links(sections, chunks, document, settings)
+    links = apply_link_decisions(links, decisions)
     run_checks(
         paragraphs=paragraphs,
         elements=cleaned,
@@ -89,6 +92,7 @@ def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str
         out = document_dir / "out"
     _write_outputs(
         out,
+        document_dir=document_dir,
         document=document,
         source=source,
         kb_text=kb_text,
@@ -111,6 +115,23 @@ def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str
         "warnings": chunk_warnings(chunks, settings),
         "out": str(out),
     }
+
+
+def clear_build(document_dir: Path) -> dict[str, Any]:
+    """Удаляет внутреннее представление сборки и историю работы с ней. Исходник и настройки документа не трогает."""
+    reset_progress()
+    removed = []
+    for name in ("decisions.yaml", "glossary.yaml"):
+        path = document_dir / name
+        if path.is_file():
+            path.unlink()
+            removed.append(name)
+    for name in ("out", "prompts"):
+        path = document_dir / name
+        if path.exists():
+            shutil.rmtree(path)
+            removed.append(name)
+    return {"ok": True, "removed": removed}
 
 
 def trial_chunks(document_dir: Path, size: int | None, overlap: int | None) -> dict[str, Any]:
@@ -155,6 +176,7 @@ def trial_chunks(document_dir: Path, size: int | None, overlap: int | None) -> d
 def _write_outputs(
     out: Path,
     *,
+    document_dir: Path,
     document: dict[str, Any],
     source: Path,
     kb_text: str,
@@ -183,7 +205,9 @@ def _write_outputs(
         for change in element.get("changes") or []:
             report.append(f"- {element['id']}: правило {change['rule']}, вид {change['kind']}")
     write_text(out / "report.md", "\n".join(report))
-    write_text(out / "glossary.yaml", "[]\n")
+    from trag_prep.glossary import write_glossary_file
+
+    write_glossary_file(document_dir, out)
     manifest = {
         "final": final,
         "open_questions": open_questions,

@@ -2,11 +2,13 @@ const SCREENS = [
   ["overview", "Обзор"],
   ["rules", "Правила очистки"],
   ["decisions", "Решения"],
+  ["glossary", "Глоссарий"],
   ["text", "Текст"],
   ["chunking", "Настройка нарезки"],
   ["chunks", "Чанки"],
   ["files", "Файлы"],
   ["stats", "Статистика и журнал"],
+  ["prompts", "Промпты"],
 ];
 
 let state = null;
@@ -16,6 +18,11 @@ let dirty = false;
 let currentDecision = null;
 let currentChunk = 0;
 let editorParagraph = "";
+let currentPrompt = "P1";
+let runTimer = null;
+let lastBuild = null;
+let glossaryDraft = null;
+let glossarySort = {field: "canonical", dir: 1};
 
 async function boot() {
   help = await (await fetch("/api/help")).json();
@@ -34,17 +41,32 @@ async function boot() {
     event.preventDefault();
     event.returnValue = "";
   });
+  const pageTop = document.getElementById("pageTop");
+  pageTop.onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
+  window.addEventListener("scroll", drawPageTop);
+  drawPageTop();
+}
+
+function drawPageTop() {
+  const pageTop = document.getElementById("pageTop");
+  if (!pageTop) return;
+  const longPage = document.documentElement.scrollHeight > window.innerHeight + 80;
+  pageTop.hidden = !(longPage && window.scrollY > 160);
 }
 
 async function reload() {
   state = await (await fetch("/api/state")).json();
+  glossaryDraft = null;
   const warn = document.getElementById("warn");
   warn.hidden = !state.brand_warning;
   warn.textContent = state.brand_warning || "";
   const stale = document.getElementById("stale");
-  stale.hidden = !state.needs_rebuild;
+  stale.hidden = true;
   renderMenu();
   render();
+  drawStatus();
+  drawRun(state.progress || {});
+  if ((state.progress || {}).status === "running") watchRun();
 }
 
 function renderMenu() {
@@ -72,12 +94,15 @@ function render() {
   document.getElementById("purpose").textContent = help.purpose[screen] || "";
   document.getElementById("todo").textContent = help.todo[screen] || "";
   document.getElementById("error").hidden = true;
+  drawStatus();
+  drawRun((state && state.progress) || {});
   const view = document.getElementById("view");
   const draw = {
-    overview, rules, decisions, text, chunking, chunks, files, stats,
+    overview, rules, decisions, glossary, text, chunking, chunks, files, stats, prompts,
   }[screen];
   view.innerHTML = "";
   draw(view);
+  drawPageTop();
 }
 
 function overview(view) {
@@ -92,6 +117,8 @@ function overview(view) {
       <p class="overview-actions">
         <button id="saveSource">Загрузить</button>
         <button class="primary" id="build">Собрать</button>
+        <button id="buildAi">Собрать с ИИ</button>
+        <button id="clearBuild">Удалить сборку</button>
       </p>
       <p class="overview-questions">
         <span>Открытых вопросов: <strong>${state.open_questions}</strong></span>
@@ -104,7 +131,9 @@ function overview(view) {
       <p>Критичные слова: ${escapeHtml((doc.critical_words || []).join(", "))}</p>
       <p>Не изменять: ${escapeHtml((doc.protected || []).join(", "))}</p>
     </div>`;
-  view.querySelector("#build").onclick = () => post({action: "build"});
+  view.querySelector("#build").onclick = () => runBuild();
+  view.querySelector("#buildAi").onclick = () => runAllPrompts();
+  view.querySelector("#clearBuild").onclick = () => clearBuild();
   view.querySelector("#first").onclick = () => go("decisions");
   view.querySelector("#saveSource").onclick = () => post({action: "source", source: view.querySelector("#source").value});
 }
@@ -132,7 +161,7 @@ function rules(view) {
 }
 
 function decisions(view) {
-  const rows = (state.decisions || []).filter((row) => row.type !== "title" && row.status !== "approved");
+  const rows = (state.decisions || []).filter((row) => row.status !== "approved" && row.status !== "rejected");
   if (!rows.some((row) => row.id === currentDecision) && rows.length) currentDecision = rows[0].id;
   const list = rows.map((row) => `<button data-id="${row.id}">${row.id} · ${escapeHtml(row.target || "")} · ${row.status}</button>`).join("");
   const row = rows.find((item) => item.id === currentDecision) || rows[0];
@@ -147,12 +176,27 @@ function decisions(view) {
     ? parts.map((part, index) => `<p>Исходная строка ${index + 1}: ${escapeHtml(part)}</p>`).join("")
     : (row.quotes || []).map((quote, index) => `<p>Цитата ${index + 1}: ${escapeHtml(quote.text || "")}</p>`).join("");
   const step = stepReference(place.text || ((row.quotes || [])[0] || {}).text || "");
+  const termLink = (row.options || []).includes("Верно");
+  const sections = sectionChoices();
   view.querySelector("#card").innerHTML = `
     <p>${row.id} · ${escapeHtml(row.target || "")} · ${row.found_by} · ${row.status}</p>
+    ${row.note ? `<p>${escapeHtml(row.note)}</p>` : ""}
     <p>${escapeHtml(step ? step.question : row.question)}</p>
     ${quotes}
     ${parts.length ? `<p class="muted">Склеенный текст</p>` : ""}
     ${step ? `<p>${escapeHtml(step.line)}</p>` : ""}
+    ${termLink ? `<p>Предполагаемый раздел: ${escapeHtml(sectionTitle(row.target))}</p>
+    <p class="muted">Это вопрос о ссылке. Текст строки не меняется.</p>
+    <p><label>Причина <span class="q" data-help="reason">?</span><input id="reason" value="${escapeHtml(row.reason || "")}"></label></p>
+    <button class="primary" id="termYes">Верно</button>
+    <button id="termOther">Другой раздел</button>
+    <button id="termNo">Это не ссылка</button>
+    <p id="otherBox" hidden>
+      <label>Раздел <select id="otherSection">${sections.map((item) => `<option value="${escapeHtml(item.number)}">${escapeHtml(item.text)}</option>`).join("")}</select></label>
+      <button class="primary" id="termOtherSave">Сохранить раздел</button>
+    </p>
+    <button id="skip">Пропустить</button>
+    <button id="next">Следующий вопрос</button>` : `
     ${place.before ? `<p class="muted">До: ${escapeHtml(place.before)}</p>` : ""}
     <textarea id="edit" class="edit">${escapeHtml(row.value || place.text)}</textarea>
     ${place.after ? `<p class="muted">После: ${escapeHtml(place.after)}</p>` : ""}
@@ -161,24 +205,50 @@ function decisions(view) {
     <button class="primary" id="save">Сохранить</button>
     <button id="skip">Пропустить</button>
     <button id="next">Следующий вопрос</button>
-    <button id="external">Внешняя ссылка</button>`;
+    <button id="external">Внешняя ссылка</button>
+    ${row.type === "title" ? `<button id="untitled">Без названия</button>` : ""}`}`;
   bindHelp(view);
-  view.querySelector("#edit").oninput = () => { dirty = true; };
-  view.querySelector("#keep").onclick = async () => {
-    await post({action: "decision", id: row.id, answer: "keep", value: place.text, reason: view.querySelector("#reason").value, status: "approved"});
-    dirty = false;
-  };
-  view.querySelector("#save").onclick = async () => {
-    await post({action: "decision", id: row.id, answer: "edit", value: view.querySelector("#edit").value, reason: view.querySelector("#reason").value, status: "approved"});
-    dirty = false;
-  };
+  if (termLink) {
+    view.querySelector("#termYes").onclick = () => post({action: "decision", id: row.id, answer: "option", value: "Верно", reason: view.querySelector("#reason").value, status: "approved"});
+    view.querySelector("#termNo").onclick = () => post({action: "decision", id: row.id, answer: "option", value: "Это не ссылка", reason: view.querySelector("#reason").value, status: "approved"});
+    view.querySelector("#termOther").onclick = () => { view.querySelector("#otherBox").hidden = false; };
+    view.querySelector("#termOtherSave").onclick = () => post({action: "decision", id: row.id, answer: "custom", value: view.querySelector("#otherSection").value, reason: view.querySelector("#reason").value, status: "approved"});
+  } else {
+    view.querySelector("#edit").oninput = () => { dirty = true; };
+    view.querySelector("#keep").onclick = async () => {
+      await post({action: "decision", id: row.id, answer: "keep", value: place.text, reason: view.querySelector("#reason").value, status: "approved"});
+      dirty = false;
+    };
+    view.querySelector("#save").onclick = async () => {
+      if (!row.id) {
+        showError({happened: "У карточки нет номера.", where: "решения", action: "обновить страницу"});
+        return;
+      }
+      await post({action: "decision", id: row.id, answer: "edit", value: view.querySelector("#edit").value, reason: view.querySelector("#reason").value, status: "approved"});
+      dirty = false;
+    };
+    view.querySelector("#external").onclick = () => post({action: "decision", id: row.id, answer: "external", status: "approved"});
+    if (view.querySelector("#untitled")) {
+      view.querySelector("#untitled").onclick = () => post({action: "decision", id: row.id, answer: "keep", value: "", reason: view.querySelector("#reason").value, status: "approved"});
+    }
+  }
   view.querySelector("#skip").onclick = () => post({action: "decision", id: row.id, answer: "defer", status: "deferred"});
-  view.querySelector("#external").onclick = () => post({action: "decision", id: row.id, answer: "external", status: "approved"});
   view.querySelector("#next").onclick = () => {
     const index = rows.findIndex((item) => item.id === row.id);
     currentDecision = rows[(index + 1) % rows.length].id;
     decisions(view);
   };
+}
+
+function sectionChoices() {
+  return (state.cleaned || [])
+    .filter((item) => item.number)
+    .map((item) => ({number: String(item.number), text: item.text || String(item.number)}));
+}
+
+function sectionTitle(number) {
+  const item = (state.cleaned || []).find((row) => String(row.number || "") === String(number || ""));
+  return item ? (item.text || String(number)) : String(number || "");
 }
 
 function stepReference(text) {
@@ -209,6 +279,261 @@ function decisionPlace(row) {
   };
 }
 
+function glossary(view) {
+  const settings = state.glossary_settings || {};
+  if (!glossaryDraft) glossaryDraft = (state.glossary || []).map((row) => ({...row}));
+  const order = glossaryOrder();
+  const rows = order.map((index, place) => {
+    const row = glossaryDraft[index];
+    return `<tr>
+    <td class="glossary-num">${place + 1}</td>
+    <td class="glossary-term"><textarea data-field="canonical" data-index="${index}" rows="1">${escapeHtml(row.canonical || "")}</textarea></td>
+    <td><input data-field="type" data-index="${index}" value="${escapeHtml(row.type || "term")}"></td>
+    <td><input data-field="node" data-index="${index}" value="${escapeHtml(row.node || "")}"></td>
+    <td><input data-field="abbr" data-index="${index}" value="${escapeHtml((row.abbr || []).join(", "))}"></td>
+    <td><input data-field="variants" data-index="${index}" value="${escapeHtml((row.variants || []).join(", "))}"></td>
+    <td><select data-field="status" data-index="${index}">
+      <option value="proposed"${(row.status || "proposed") === "proposed" ? " selected" : ""}>proposed</option>
+      <option value="approved"${row.status === "approved" ? " selected" : ""}>approved</option>
+      <option value="rejected"${row.status === "rejected" ? " selected" : ""}>rejected</option>
+    </select></td>
+    <td class="glossary-check"><input type="checkbox" data-field="replace_in_text" data-index="${index}" ${row.replace_in_text ? "checked" : ""}></td>
+    <td><input data-field="do_not_merge" data-index="${index}" value="${escapeHtml((row.do_not_merge || []).join(", "))}"></td>
+    <td class="glossary-delete-cell"><button type="button" class="glossary-delete" data-delete="${index}" aria-label="Удалить" title="Удалить">×</button></td>
+  </tr>`;
+  }).join("");
+  view.innerHTML = `<div class="panel">
+    <p><label><input type="checkbox" id="useGlossary" ${settings.use_glossary ? "checked" : ""}> Использовать глоссарий</label></p>
+    <p><label><input type="checkbox" id="prepareFile" ${settings.prepare_file ? "checked" : ""}> Готовить файл глоссария</label></p>
+    <p><label><input type="checkbox" id="expandAbbr" ${settings.expand_abbr ? "checked" : ""}> Раскрывать сокращения</label></p>
+    <p><label><input type="checkbox" id="replaceSynonyms" ${settings.replace_synonyms ? "checked" : ""}> Приводить синонимы к основному термину</label></p>
+    <p><label><input type="checkbox" id="addSection" ${settings.add_section ? "checked" : ""}> Добавить раздел в базу</label></p>
+    <p><button id="saveGlossarySettings">Сохранить настройки</button></p>
+    <p>Всего элементов: <strong id="glossaryCount">${glossaryDraft.length}</strong></p>
+    <p><button id="addTerm">Добавить строку</button> <button id="approveAll">Утвердить все</button> <button id="cancelAll">Отменить все</button> <button id="deleteAll">Удалить всё</button> <button class="primary" id="saveGlossary">Сохранить глоссарий</button></p>
+  </div>
+  <table class="glossary-table"><colgroup><col class="col-num"><col class="col-term"><col class="col-type"><col class="col-node"><col class="col-abbr"><col class="col-variants"><col class="col-status"><col class="col-replace"><col class="col-merge"><col class="col-delete"></colgroup><thead><tr><th>№</th><th data-sort="canonical">Термин${sortMark("canonical")}</th><th data-sort="type">Тип${sortMark("type")} <span class="q" data-help="glossary_type">?</span></th><th data-sort="node">Узел${sortMark("node")} <span class="q" data-help="glossary_node">?</span></th><th data-sort="abbr">Сокращения${sortMark("abbr")}</th><th data-sort="variants">Варианты${sortMark("variants")}</th><th data-sort="status">Статус${sortMark("status")}</th><th data-sort="replace_in_text">Замена в тексте${sortMark("replace_in_text")}</th><th data-sort="do_not_merge">Не объединять${sortMark("do_not_merge")} <span class="q" data-help="glossary_merge">?</span></th><th></th></tr></thead><tbody>${rows || "<tr><td colspan='10'>Записей нет</td></tr>"}</tbody></table>`;
+  view.querySelector("#saveGlossarySettings").onclick = () => post({
+    action: "glossary_settings",
+    settings: {
+      use_glossary: view.querySelector("#useGlossary").checked,
+      prepare_file: view.querySelector("#prepareFile").checked,
+      expand_abbr: view.querySelector("#expandAbbr").checked,
+      replace_synonyms: view.querySelector("#replaceSynonyms").checked,
+      add_section: view.querySelector("#addSection").checked,
+    },
+  });
+  view.querySelectorAll("[data-field]").forEach((node) => {
+    const write = () => {
+      const row = glossaryDraft[Number(node.dataset.index)];
+      const field = node.dataset.field;
+      if (field === "replace_in_text") row[field] = node.checked;
+      else if (field === "abbr" || field === "variants" || field === "do_not_merge") row[field] = splitList(node.value);
+      else row[field] = node.value;
+      dirty = true;
+    };
+    node.oninput = write;
+    node.onchange = write;
+    if (node.dataset.field === "canonical") {
+      fitTermBox(node);
+      requestAnimationFrame(() => fitTermBox(node));
+      node.addEventListener("input", () => fitTermBox(node));
+    }
+  });
+  bindHelp(view);
+  view.querySelectorAll("th[data-sort]").forEach((header) => {
+    header.onclick = (event) => {
+      if (event.target.closest(".q")) return;
+      const field = header.dataset.sort;
+      if (glossarySort.field === field) glossarySort.dir *= -1;
+      else glossarySort = {field, dir: 1};
+      glossary(view);
+    };
+  });
+  view.querySelector("#approveAll").onclick = () => setGlossaryStatus("approved", view);
+  view.querySelector("#cancelAll").onclick = () => setGlossaryStatus("proposed", view);
+  view.querySelector("#deleteAll").onclick = () => {
+    if (!glossaryDraft.length) return;
+    if (!confirm("Будут удалены все записи глоссария на этом экране. Чтобы удаление попало в файл, после этого нажмите «Сохранить глоссарий». Продолжить?")) return;
+    glossaryDraft = [];
+    dirty = true;
+    glossary(view);
+  };
+  view.querySelector("#addTerm").onclick = () => {
+    glossaryDraft.push({canonical: "", type: "term", node: "", abbr: [], variants: [], status: "proposed", replace_in_text: false, do_not_merge: []});
+    dirty = true;
+    glossary(view);
+  };
+  view.querySelector("#saveGlossary").onclick = async () => {
+    const entries = glossaryDraft.filter((row) => String(row.canonical || "").trim());
+    const result = await post({action: "glossary_save", entries});
+    if (result && result.ok) {
+      glossaryDraft = null;
+      dirty = false;
+    }
+  };
+  view.querySelectorAll("[data-delete]").forEach((button) => {
+    button.onclick = () => {
+      glossaryDraft.splice(Number(button.dataset.delete), 1);
+      dirty = true;
+      glossary(view);
+    };
+  });
+}
+
+function splitList(value) {
+  return String(value || "").split(",").map((item) => item.trim()).filter(Boolean);
+}
+
+function glossaryFieldValue(row, field) {
+  if (field === "abbr" || field === "variants" || field === "do_not_merge") return (row[field] || []).join(", ");
+  if (field === "replace_in_text") return row.replace_in_text ? "1" : "0";
+  return String(row[field] || "");
+}
+
+function glossaryOrder() {
+  return glossaryDraft.map((_, index) => index).sort((left, right) => {
+    const compared = glossaryFieldValue(glossaryDraft[left], glossarySort.field)
+      .localeCompare(glossaryFieldValue(glossaryDraft[right], glossarySort.field), "ru", {sensitivity: "base", numeric: true});
+    return compared ? compared * glossarySort.dir : left - right;
+  });
+}
+
+function sortMark(field) {
+  if (glossarySort.field !== field) return "";
+  return glossarySort.dir > 0 ? " ↑" : " ↓";
+}
+
+function setGlossaryStatus(status, view) {
+  glossaryDraft.forEach((row) => { row.status = status; });
+  dirty = true;
+  glossary(view);
+}
+
+function fitTermBox(box) {
+  box.style.height = "auto";
+  box.style.height = `${box.scrollHeight + 2}px`;
+}
+
+function prompts(view) {
+  const rows = state.prompts || [];
+  const current = rows.find((row) => row.id === currentPrompt) || rows[0];
+  const budget = state.budget || {};
+  const list = rows.map((row) => `<button data-prompt="${row.id}">${row.id} · ${escapeHtml(row.title)} · ${row.level}${row.changed ? " · изменён" : ""}</button>`).join("");
+  view.innerHTML = `<div class="split"><div>${list}</div><div class="card">
+    <p>Модель: ${escapeHtml(budget.model || "")}. Температура: ${budget.temperature}. Ключ доступа не показывается.</p>
+    <p>Предел за сутки: ${budget.limit} ₽. Расход сегодня: ${budget.spent} ₽. Остаток: ${budget.left} ₽.</p>
+    <p><label>Суточный предел <input id="dailyLimit" type="number" value="${budget.limit || 1000}"></label> <button id="saveLimit">Сохранить предел</button></p>
+    ${current ? `<p>${current.id} · ${escapeHtml(current.title)} · уровень ${escapeHtml(current.level)}</p>
+    ${current.answer_format ? "" : "<p class='warn'>Формат ответа убран. Ответ может не пройти проверку.</p>"}
+    <textarea id="promptText" class="edit">${escapeHtml(current.text)}</textarea>
+    <p><label>Уровень <select id="promptLevel"><option value="base">общий</option><option value="domain">предметная область</option><option value="document">документ</option></select></label></p>
+    <p><button class="primary" id="savePrompt">Сохранить</button> <button id="restorePrompt">Вернуть исходный</button> <button id="previewPrompt">Показать запрос</button></p>
+    <p><button id="trialPrompt">Пробный запуск</button> <button id="runPrompt">Получить предложения</button></p>
+    <pre id="promptOut"></pre>` : "<p>Промптов нет.</p>"}
+  </div></div>`;
+  view.querySelectorAll("[data-prompt]").forEach((button) => {
+    button.onclick = () => { currentPrompt = button.dataset.prompt; prompts(view); };
+  });
+  if (!current) return;
+  view.querySelector("#promptLevel").value = current.level === "supply" ? "document" : current.level;
+  view.querySelector("#promptText").oninput = () => { dirty = true; };
+  view.querySelector("#saveLimit").onclick = () => post({action: "budget_save", settings: {daily_limit_rub: Number(view.querySelector("#dailyLimit").value)}});
+  view.querySelector("#savePrompt").onclick = async () => {
+    await post({action: "prompt_save", id: current.id, text: view.querySelector("#promptText").value, level: view.querySelector("#promptLevel").value});
+    dirty = false;
+  };
+  view.querySelector("#restorePrompt").onclick = () => post({action: "prompt_restore", id: current.id});
+  view.querySelector("#previewPrompt").onclick = async () => {
+    const result = await post({action: "prompt_preview", id: current.id}, false);
+    view.querySelector("#promptOut").textContent = result.text || "";
+  };
+  view.querySelector("#trialPrompt").onclick = () => runPaid(current.id, true);
+  view.querySelector("#runPrompt").onclick = () => runPaid(current.id, false);
+}
+
+async function runPaid(promptId, trial) {
+  const budget = state.budget || {};
+  const ok = confirm(`Текст документа будет передан поставщику модели. Предел ${budget.left} ₽. Продолжить?`);
+  if (!ok) return;
+  await startRun({action: "propose", id: promptId, confirm: true, trial, limit: budget.left});
+}
+
+async function clearBuild() {
+  const ok = confirm("Будут удалены внутреннее представление сборки, решения, правки, предложения ИИ и история работы. Исходный файл и настройки документа останутся. Продолжить?");
+  if (!ok) return;
+  await post({action: "clear_build", confirm: true});
+}
+
+async function runAllPrompts() {
+  const budget = state.budget || {};
+  const ok = confirm(`Текст документа будет передан поставщику модели. Промпты P1, P2, P3 и P4 запустятся по очереди. Предел ${budget.left} ₽. Продолжить?`);
+  if (!ok) return;
+  await startRun({action: "propose", confirm: true, trial: false, limit: budget.left});
+}
+
+async function startRun(payload) {
+  const data = await post(payload, false);
+  if (!data || data.happened) return;
+  drawRun(data.progress || {status: "running", message: "Запуск начат."});
+  watchRun();
+}
+
+function watchRun() {
+  if (runTimer) return;
+  const tick = async () => {
+    try {
+      const progress = await (await fetch("/api/progress")).json();
+      if (state) state.progress = progress;
+      drawRun(progress);
+      if (progress.status === "running") {
+        runTimer = setTimeout(tick, 400);
+        return;
+      }
+      runTimer = null;
+      await reload();
+    } catch (err) {
+      runTimer = null;
+      showError({happened: "Не удалось получить ход запуска.", where: "форма", action: "обновить страницу"});
+    }
+  };
+  runTimer = setTimeout(tick, 200);
+}
+
+function drawRun(progress) {
+  const panel = document.getElementById("runPanel");
+  if (!panel) return;
+  const status = (progress && progress.status) || "idle";
+  const onRunScreen = screen === "overview" || screen === "prompts";
+  panel.hidden = status === "idle" || (!onRunScreen && status !== "running");
+  if (panel.hidden) return;
+  const total = Number(progress.total || 0);
+  const stage = Number(progress.stage || 0);
+  const percent = Number(progress.percent || 0);
+  const titles = {running: "Идёт запуск", done: "Запуск завершён", error: "Запуск завершён с ошибкой", idle: ""};
+  document.getElementById("runTitle").textContent = titles[status] || status;
+  document.getElementById("runStage").textContent = total
+    ? `Промпт: ${progress.prompt || "—"}. Этап ${stage} из ${total}. Выполнено ${percent}%.`
+    : "";
+  document.getElementById("runBar").style.width = `${Math.max(0, Math.min(100, percent))}%`;
+  document.getElementById("runMessage").textContent = progress.message || "";
+  document.getElementById("runDone").innerHTML = (progress.done || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+  const reports = progress.reports || [];
+  document.getElementById("runReport").innerHTML = reports.length
+    ? `<table><thead><tr><th>Промпт</th><th>Принято</th><th>Отклонено</th><th>Расход, ₽</th><th>Итог</th></tr></thead><tbody>${
+        reports.map((row) => `<tr><td>${escapeHtml(row.prompt || "")}</td><td>${row.accepted ?? 0}</td><td>${row.rejected ?? 0}</td><td>${row.rub ?? ""}</td><td>${escapeHtml(row.error || "готово")}</td></tr>`).join("")
+      }</tbody></table>`
+    : "";
+  const err = document.getElementById("runError");
+  if (progress.error) {
+    err.hidden = false;
+    err.textContent = `${progress.error.happened || "Ошибка"} Где: ${progress.error.where || ""}. Что сделать: ${progress.error.action || ""}`;
+  } else {
+    err.hidden = true;
+    err.textContent = "";
+  }
+}
+
 function text(view) {
   const rows = (state.cleaned || []).map((row) => {
     const before = row.text_before || "";
@@ -217,7 +542,12 @@ function text(view) {
     const marked = markChanges(before, after);
     return `<tr><td>${row.id}</td><td>${escapeHtml(kindLabel(row))}</td><td>${marked.before}</td><td class="after" data-id="${escapeHtml(row.id)}" data-text="${escapeHtml(after)}">${marked.after}</td><td>${escapeHtml(reason)}</td></tr>`;
   }).join("");
-  view.innerHTML = `<table><thead><tr><th>Абзац</th><th>Вид</th><th>Было</th><th>Стало</th><th>Причина</th></tr></thead><tbody>${rows}</tbody></table>`;
+  view.innerHTML = `<p><button id="toTop">На верх</button></p>
+    <table><thead><tr><th>Абзац</th><th>Вид</th><th>Было</th><th>Стало</th><th>Причина</th></tr></thead><tbody>${rows}</tbody></table>
+    <button class="to-top" id="toTopFloat">На верх</button>`;
+  const goTop = () => window.scrollTo({top: 0, behavior: "smooth"});
+  view.querySelector("#toTop").onclick = goTop;
+  view.querySelector("#toTopFloat").onclick = goTop;
   view.querySelectorAll("td.after").forEach((cell) => {
     cell.ondblclick = () => openEditor(cell.dataset.id, cell.dataset.text);
   });
@@ -328,7 +658,7 @@ function chunks(view) {
   const scrollTop = previous ? previous.scrollTop : 0;
   const list = state.chunks.map((row) => `<button data-pos="${row.position}" class="${row.position === currentChunk ? "current" : ""}">${chunkLabel(row)}</button>`).join("");
   const related = relatedChunks(chunk).map((row) => `<button data-pos="${row.position}" class="${row.position === currentChunk ? "current" : ""}">${row.position}</button>`).join("");
-  const links = state.links.filter((row) => row.position === chunk.position).map((row) => `<li>${row.kind === "external" ? "Внешняя" : "Раздел"}: ${escapeHtml(row.label || row.target)}</li>`).join("");
+  const links = state.links.filter((row) => row.position === chunk.position).map((row) => `<li>${row.kind === "external" ? "Внешняя" : "Раздел"}: ${escapeHtml(row.label || row.target)}${row.confirmed === false ? " · Не подтверждена" : ""}</li>`).join("");
   view.innerHTML = `<div class="split"><div class="chunk-nums">${list}</div><div class="card">
     <p>Чанк ${chunk.position}. Нумерация с нуля.</p>
     <p>Связанные чанки</p>
@@ -394,21 +724,67 @@ function stats(view) {
 }
 
 async function post(payload, refresh = true) {
-  const response = await fetch("/api/" + (payload.action === "trial" ? "trial" : "action"), {
-    method: "POST",
-    headers: {"Content-Type": "application/json", "X-CSRF-Token": state.csrf},
-    body: JSON.stringify(payload),
-  });
-  const data = await response.json();
-  if (!response.ok) { showError(data); return data; }
-  if (refresh) await reload();
-  return data;
+  try {
+    const response = await fetch("/api/" + (payload.action === "trial" ? "trial" : "action"), {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRF-Token": state.csrf},
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok) { showError(data); return data; }
+    if (refresh) await reload();
+    return data;
+  } catch (err) {
+    const data = {happened: "Запрос не выполнен.", where: "форма", action: "проверить, что утилита запущена, и повторить"};
+    showError(data);
+    return data;
+  }
 }
 
 function showError(data) {
   const box = document.getElementById("error");
   box.hidden = false;
   box.textContent = `${data.happened || "Ошибка"} Где: ${data.where || ""}. Что сделать: ${data.action || ""}`;
+}
+
+async function runBuild() {
+  const data = await post({action: "build"}, false);
+  if (!data || data.happened) {
+    lastBuild = {ok: false, text: `Сборка не выполнена. ${data.happened || "Ошибка"} Где: ${data.where || "сборка"}. Что сделать: ${data.action || "исправить и собрать снова"}`};
+    await reload();
+    drawStatus();
+    return;
+  }
+  lastBuild = {ok: true, text: `Сборка выполнена. Чанков: ${data.chunks}. Ссылок: ${data.links}. Открытых вопросов: ${data.open_questions}.`};
+  await reload();
+  drawStatus();
+}
+
+function drawStatus() {
+  const box = document.getElementById("status");
+  if (!box) return;
+  if (state && state.needs_rebuild) {
+    box.className = "status status-need";
+    box.textContent = "Требуется сборка.";
+    return;
+  }
+  if (lastBuild && !lastBuild.ok) {
+    box.className = "status status-bad";
+    box.textContent = lastBuild.text;
+    return;
+  }
+  if (state && state.open_questions) {
+    box.className = "status status-need";
+    box.textContent = `Открытых вопросов: ${state.open_questions}.`;
+    return;
+  }
+  if (lastBuild && lastBuild.ok) {
+    box.className = "status status-ok";
+    box.textContent = lastBuild.text;
+    return;
+  }
+  box.className = "status status-ok";
+  box.textContent = "Сборка актуальна.";
 }
 
 function bindHelp(view) {

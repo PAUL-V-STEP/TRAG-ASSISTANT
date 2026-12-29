@@ -57,3 +57,5 @@ log.jsonl
 glossary.yaml
 !prep/_profiles/*/glossary.yaml
 prep/*/out/
+prep/spend.jsonl
+prep/*/prompts/history/

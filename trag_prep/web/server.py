@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import secrets
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -12,10 +13,14 @@ from urllib.parse import parse_qs, urlparse
 
 import yaml
 
-from trag_prep.build import build_document, load_chunking, trial_chunks
+from trag_prep.build import build_document, clear_build, load_chunking, trial_chunks
 from trag_prep.errors import PrepError
 from trag_prep.io_text import sha256_file
-from trag_prep.profiles import PROJECT_ROOT, load_document, load_profile, merged_rules
+from trag_prep.glossary import load_entries, load_settings, save_entries, save_settings
+from trag_prep.profiles import PROJECT_ROOT, load_document, load_profile, load_project_env, merged_rules
+from trag_prep.progress import begin_progress, current_progress, finish_progress, update_progress
+from trag_prep.prompts import assembled_request, list_prompts, load_prompt, restore_prompt, restore_version, save_prompt
+from trag_prep.propose import budget_state, propose_document, save_prep_settings
 from trag_prep.questions import (
     apply_text_edits,
     load_decisions,
@@ -23,6 +28,7 @@ from trag_prep.questions import (
     needs_rebuild,
     open_count,
     refresh_quotes,
+    reject_stale_ai,
     save_decisions,
     save_paragraph_edit,
 )
@@ -37,6 +43,8 @@ class PrepServer(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", port), Handler)
         self.port = port
         self.csrf = secrets.token_urlsafe(24)
+        self.job_lock = threading.Lock()
+        self.job_running = False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -62,6 +70,9 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/state":
             self._json(self._state())
             return
+        if parsed.path == "/api/progress":
+            self._json(current_progress(DOCUMENT))
+            return
         if parsed.path == "/api/help":
             self._json(yaml.safe_load((WEB / "help.yaml").read_text(encoding="utf-8")))
             return
@@ -82,6 +93,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(trial_chunks(DOCUMENT, payload.get("size"), payload.get("overlap")))
             except PrepError as exc:
                 self._json({"happened": exc.happened, "where": exc.where, "action": exc.action}, 400)
+            except Exception:
+                self._json({"happened": "Запрос не выполнен.", "where": "сервер", "action": "повторить"}, 500)
             return
         if not self._allowed():
             self._json({"happened": "Запрос отклонён.", "where": "сервер", "action": "открыть форму с этого компьютера"}, 403)
@@ -92,6 +105,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(self._action(payload))
         except PrepError as exc:
             self._json({"happened": exc.happened, "where": exc.where, "action": exc.action}, 400)
+        except Exception:
+            self._json({"happened": "Запрос не выполнен.", "where": "сервер", "action": "повторить"}, 500)
 
     def _allowed(self) -> bool:
         origin = self.headers.get("Origin") or self.headers.get("Referer") or ""
@@ -122,8 +137,9 @@ class Handler(BaseHTTPRequestHandler):
         cleaned_path = DOCUMENT / "out" / "cleaned.json"
         if cleaned_path.is_file():
             cleaned = json.loads(cleaned_path.read_text(encoding="utf-8"))
-            decisions = refresh_quotes(decisions, cleaned)
             cleaned = apply_text_edits(copy.deepcopy(cleaned), decisions)
+            decisions = refresh_quotes(decisions, cleaned)
+            decisions = reject_stale_ai(decisions, cleaned)
         log = []
         log_path = preview / "log.jsonl"
         if log_path.is_file():
@@ -158,12 +174,24 @@ class Handler(BaseHTTPRequestHandler):
             "files": sorted(path.name for path in preview.iterdir()) if preview.is_dir() else [],
             "brand_warning": " ".join(warnings),
             "needs_rebuild": needs_rebuild(DOCUMENT),
+            "prompts": list_prompts(DOCUMENT),
+            "glossary": load_entries(DOCUMENT),
+            "glossary_settings": load_settings(DOCUMENT),
+            "budget": budget_state(),
+            "progress": current_progress(DOCUMENT),
         }
 
     def _action(self, payload: dict[str, Any]) -> dict[str, Any]:
         action = payload.get("action")
         if action == "build":
             return build_document(DOCUMENT, preview_only=False)
+        if action == "clear_build":
+            if not payload.get("confirm"):
+                raise PrepError("Удаление не подтверждено.", "сборка", "подтвердить удаление")
+            with self.server.job_lock:
+                if self.server.job_running:
+                    raise PrepError("Запуск ещё идёт.", "сборка", "дождаться окончания и повторить")
+            return clear_build(DOCUMENT)
         if action == "trial":
             return trial_chunks(DOCUMENT, payload.get("size"), payload.get("overlap"))
         if action == "decision":
@@ -178,6 +206,29 @@ class Handler(BaseHTTPRequestHandler):
             return _rule_toggle(payload)
         if action == "chunking_apply":
             return _apply_chunking(payload)
+        if action == "prompt_save":
+            return save_prompt(DOCUMENT, str(payload.get("id")), str(payload.get("text") or ""), str(payload.get("level") or "document"), str(payload.get("comment") or ""))
+        if action == "prompt_restore":
+            if payload.get("version"):
+                return restore_version(DOCUMENT, str(payload.get("id")), str(payload.get("version")))
+            return restore_prompt(DOCUMENT, str(payload.get("id")))
+        if action == "prompt_preview":
+            cleaned = json.loads((DOCUMENT / "out" / "cleaned.json").read_text(encoding="utf-8")) if (DOCUMENT / "out" / "cleaned.json").is_file() else []
+            paragraphs = [{"id": row.get("id"), "number": row.get("number"), "kind": row.get("kind"), "text": row.get("text")} for row in cleaned]
+            return {"text": assembled_request(DOCUMENT, str(payload.get("id")), paragraphs), "prompt": load_prompt(DOCUMENT, str(payload.get("id")))}
+        if action == "glossary_save":
+            save_entries(DOCUMENT, list(payload.get("entries") or []))
+            mark_needs_rebuild(DOCUMENT)
+            return {"ok": True}
+        if action == "glossary_settings":
+            return save_settings(DOCUMENT, payload.get("settings") or {})
+        if action == "budget_save":
+            return save_prep_settings(payload.get("settings") or {})
+        if action == "propose":
+            if not payload.get("confirm"):
+                raise PrepError("Платный запрос не подтверждён.", "промпты", "подтвердить запуск")
+            prompt_ids = (str(payload.get("id") or "P1"),) if payload.get("id") else ("P1", "P2", "P3", "P4")
+            return _start_propose(self.server, prompt_ids, payload.get("limit"), bool(payload.get("trial")))
         raise PrepError("Неизвестное действие.", str(action), "обновить страницу")
 
     def _preview_file(self, name: str) -> None:
@@ -207,6 +258,54 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
+def _start_propose(server: PrepServer, prompt_ids: tuple[str, ...], limit_rub: Any, trial: bool) -> dict[str, Any]:
+    with server.job_lock:
+        if server.job_running:
+            raise PrepError("Запуск уже идёт.", "промпты", "дождаться окончания текущего запуска")
+        server.job_running = True
+    begin_progress(DOCUMENT, prompt_ids, trial)
+
+    def work() -> None:
+        reports: list[dict[str, Any]] = []
+        try:
+            result = propose_document(
+                DOCUMENT,
+                allow_paid=True,
+                limit_rub=limit_rub,
+                prompt_ids=prompt_ids,
+                trial=trial,
+                on_progress=lambda fields: update_progress(DOCUMENT, status="running", **fields),
+            )
+            reports = list(result.get("reports") or [])
+            errors = [row for row in reports if row.get("error")]
+            error = None
+            if errors:
+                error = {
+                    "happened": "Часть промптов не дала ответа.",
+                    "where": ", ".join(str(row.get("prompt")) for row in errors),
+                    "action": "посмотреть отчёт и при необходимости запустить снова",
+                }
+            finish_progress(DOCUMENT, reports, error)
+        except PrepError as exc:
+            finish_progress(
+                DOCUMENT,
+                reports,
+                {"happened": exc.happened, "where": exc.where, "action": exc.action},
+            )
+        except Exception:
+            finish_progress(
+                DOCUMENT,
+                reports,
+                {"happened": "Запуск остановился.", "where": "промпты", "action": "повторить позже"},
+            )
+        finally:
+            with server.job_lock:
+                server.job_running = False
+
+    threading.Thread(target=work, daemon=True).start()
+    return {"ok": True, "started": True, "progress": current_progress(DOCUMENT)}
+
+
 def _jsonl(path: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         return []
@@ -214,9 +313,12 @@ def _jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def _save_decision(payload: dict[str, Any]) -> dict[str, Any]:
+    decision_id = str(payload.get("id") or "").strip()
+    if not decision_id or decision_id in {"undefined", "null", "None"}:
+        raise PrepError("Вопрос не выбран.", "решения", "выбрать карточку в списке")
     rows = load_decisions(DOCUMENT)
     for row in rows:
-        if row.get("id") != payload.get("id"):
+        if str(row.get("id") or "") != decision_id:
             continue
         previous = {"answer": row.get("answer"), "value": row.get("value"), "status": row.get("status")}
         row.setdefault("history", []).append(previous)
@@ -227,12 +329,33 @@ def _save_decision(payload: dict[str, Any]) -> dict[str, Any]:
         row["reason"] = payload.get("reason") or ""
         if payload.get("answer") == "edit" and not str(payload.get("value") or "").strip():
             raise PrepError("Текст пустой.", str(payload.get("id")), "исправить текст и сохранить")
+        if "Верно" in (row.get("options") or []):
+            _check_term_answer(payload)
         if payload.get("answer") == "defer" or status == "deferred":
             row["status"] = "deferred"
         save_decisions(DOCUMENT, rows)
         mark_needs_rebuild(DOCUMENT)
         return {"ok": True, "open_questions": open_count(rows)}
     raise PrepError("Вопрос не найден.", str(payload.get("id")), "выбрать вопрос в списке")
+
+
+def _check_term_answer(payload: dict[str, Any]) -> None:
+    answer = str(payload.get("answer") or "")
+    value = str(payload.get("value") or "")
+    if answer == "defer":
+        return
+    if answer == "option" and value in {"Верно", "Это не ссылка"}:
+        return
+    if answer == "custom" and value:
+        cleaned_path = DOCUMENT / "out" / "cleaned.json"
+        numbers = set()
+        if cleaned_path.is_file():
+            cleaned = json.loads(cleaned_path.read_text(encoding="utf-8"))
+            numbers = {str(item.get("number") or "") for item in cleaned if item.get("number")}
+        if value in numbers:
+            return
+        raise PrepError("Раздел не найден.", value, "выбрать раздел из списка")
+    raise PrepError("Нужен ответ по ссылке.", str(payload.get("id") or ""), "выбрать «Верно», «Другой раздел» или «Это не ссылка»")
 
 
 def _save_text_edit(payload: dict[str, Any]) -> dict[str, Any]:
@@ -332,6 +455,7 @@ def _mime(path: str) -> str:
 
 
 def serve(port: int = 8770) -> None:
+    load_project_env()
     server = PrepServer(port)
     print(f"http://127.0.0.1:{port}")
     server.serve_forever()

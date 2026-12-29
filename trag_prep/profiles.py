@@ -13,6 +13,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PREP_ROOT = PROJECT_ROOT / "prep"
 
 
+def load_project_env() -> None:
+    """Ключи и настройки модели из локального .env. Уже заданные переменные не перезаписываются."""
+    from dotenv import load_dotenv
+
+    load_dotenv(PROJECT_ROOT / ".env")
+
+
 def load_yaml(path: Path) -> Any:
     if not path.is_file():
         return None

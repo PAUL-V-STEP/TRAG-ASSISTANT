@@ -25,7 +25,22 @@ def load_decisions(document_dir: Path) -> list[dict[str, Any]]:
     if not path.is_file():
         return []
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or []
-    return data if isinstance(data, list) else []
+    rows = data if isinstance(data, list) else []
+    if assign_missing_ids(rows):
+        save_decisions(document_dir, rows)
+    return rows
+
+
+def assign_missing_ids(rows: list[dict[str, Any]]) -> bool:
+    changed = False
+    next_id = _next_id(rows)
+    for row in rows:
+        if row.get("id"):
+            continue
+        row["id"] = f"C-{next_id:03d}"
+        next_id += 1
+        changed = True
+    return changed
 
 
 def save_decisions(document_dir: Path, rows: list[dict[str, Any]]) -> None:
@@ -103,7 +118,7 @@ def open_count(rows: list[dict[str, Any]]) -> int:
     return sum(
         1
         for row in rows
-        if row.get("type") != "title" and row.get("status") in {"proposed", "deferred"}
+        if row.get("status") in {"proposed", "deferred"}
     )
 
 
@@ -112,8 +127,9 @@ def ensure_questions(
     elements: list[dict[str, Any]],
     links: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    existing = [row for row in load_decisions(document_dir) if row.get("type") != "title"]
+    existing = load_decisions(document_dir)
     refresh_quotes(existing, elements)
+    reject_stale_ai(existing, elements)
     found = find_questions(elements, links or [])
     current: dict[tuple, dict[str, Any]] = {}
     for row in found:
@@ -136,6 +152,7 @@ def ensure_questions(
         _apply_found(row, fresh)
         kept.append(row)
         seen.add(key)
+    assign_missing_ids(kept)
     next_id = _next_id(kept)
     for row in found:
         key = _stable_key(row)
@@ -151,6 +168,7 @@ def ensure_questions(
 
 def find_questions(elements: list[dict[str, Any]], links: list[dict[str, Any]]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
+    rows.extend(_untitled(elements))
     rows.extend(_loose_text(elements))
     rows.extend(_joined(elements))
     rows.extend(_quotes(elements))
@@ -170,18 +188,28 @@ def apply_text_edits(elements: list[dict[str, Any]], decisions: list[dict[str, A
     for row in decisions:
         if row.get("status") != "approved" or row.get("answer") != "edit":
             continue
+        if _term_link(row):
+            continue
         paragraph = decision_paragraph(row, elements)
         text = row.get("value")
         if not paragraph or text is None or paragraph not in by_id:
             continue
         element = by_id[paragraph]
         edited = str(text)
-        if element.get("text") == edited:
+        current = str(element.get("text") or "")
+        fragment = str(row.get("before") or "")
+        if fragment:
+            if fragment not in current:
+                continue
+            edited = current.replace(fragment, edited, 1)
+        elif row.get("found_by") == "ai":
+            continue
+        if current == edited:
             element["owner_edit"] = True
             continue
-        before = str(element.get("text") or "")
+        label = "ai" if row.get("found_by") == "ai" else "owner"
         element.setdefault("changes", []).append(
-            {"rule": "owner", "kind": "edit", "before": before, "after": edited}
+            {"rule": label, "kind": "edit", "before": current, "after": edited}
         )
         element["text"] = edited
         element["owner_edit"] = True
@@ -206,6 +234,37 @@ def decision_paragraph(row: dict[str, Any], elements: list[dict[str, Any]]) -> s
         if needle in str(element.get("text") or ""):
             return str(element.get("id") or "")
     return ""
+
+
+def apply_link_decisions(links: list[dict[str, Any]], decisions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Подтверждает, снимает или переназначает ссылку, найденную по названию раздела."""
+    chosen = {
+        str(row.get("target") or ""): row
+        for row in decisions
+        if _term_link(row) and row.get("status") == "approved" and row.get("target")
+    }
+    applied: list[dict[str, Any]] = []
+    for link in links:
+        if link.get("kind") != "by_term":
+            applied.append(link)
+            continue
+        row = chosen.get(str(link.get("target") or ""))
+        if row is None:
+            applied.append(link)
+            continue
+        value = str(row.get("value") or "")
+        if value == "Это не ссылка" or row.get("answer") == "reject":
+            continue
+        updated = dict(link)
+        if row.get("answer") == "custom" and value and value not in {"Верно", "Другой раздел", "Это не ссылка"}:
+            updated["target"] = value
+        updated["confirmed"] = True
+        applied.append(updated)
+    return applied
+
+
+def _term_link(row: dict[str, Any]) -> bool:
+    return row.get("type") == "link" and "Верно" in (row.get("options") or [])
 
 
 def apply_external_marks(elements: list[dict[str, Any]], decisions: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -500,12 +559,41 @@ def _card(kind: str, target: str, question: str, element: dict[str, Any]) -> dic
     }
 
 
+def reject_stale_ai(rows: list[dict[str, Any]], elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Снимает открытое предложение ИИ, если фрагмент уже исчез из текущего абзаца."""
+    texts = {str(element.get("id")): str(element.get("text") or "") for element in elements}
+    for row in rows:
+        if row.get("found_by") != "ai" or row.get("status") not in {"proposed", "deferred"}:
+            continue
+        fragment = str(row.get("before") or "")
+        paragraph = decision_paragraph(row, elements)
+        current = texts.get(paragraph, "")
+        if fragment and current and fragment not in current:
+            row.setdefault("history", []).append(
+                {"answer": row.get("answer"), "value": row.get("value"), "status": row.get("status")}
+            )
+            row["status"] = "rejected"
+            row["note"] = "Абзац уже изменён. Предложение относилось к прежнему тексту."
+    return rows
+
+
 def refresh_quotes(rows: list[dict[str, Any]], elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
     by_id = {str(element.get("id")): element for element in elements}
     texts = {element_id: str(element.get("text") or "") for element_id, element in by_id.items()}
     for row in rows:
         for quote in row.get("quotes") or []:
             paragraph = str(quote.get("paragraph") or "")
+            fragment = str(row.get("before") or "")
+            if fragment and paragraph and paragraph in texts:
+                current = texts[paragraph]
+                after = str(row.get("value") or "")
+                if fragment in current:
+                    quote["text"] = fragment
+                elif after and after in current:
+                    quote["text"] = after
+                else:
+                    quote["text"] = current
+                continue
             if paragraph and paragraph in texts:
                 quote["text"] = texts[paragraph]
                 continue

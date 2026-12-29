@@ -1,2 +1,3 @@
 temperature: 0
 daily_limit_rub: 1000
+max_tokens: 12000

@@ -13,6 +13,7 @@
     <img class="logo" src="/brand/logo-ru-on-dark.png" alt="AI & HI">
   </aside>
   <main>
+    <p id="status" class="status">Сборка актуальна.</p>
     <p id="warn" class="warn" hidden></p>
     <p id="stale" class="warn" hidden>Файл изменён. Требуется сборка.</p>
     <section class="hints">
@@ -20,6 +21,15 @@
       <div><strong>Что нужно сделать</strong><p id="todo"></p></div>
     </section>
     <div id="error" class="error" hidden></div>
+    <div id="runPanel" class="card run-panel" hidden>
+      <p id="runTitle"></p>
+      <p id="runStage"></p>
+      <div class="progress"><div id="runBar"></div></div>
+      <p id="runMessage"></p>
+      <ul id="runDone"></ul>
+      <div id="runReport"></div>
+      <p id="runError" class="error" hidden></p>
+    </div>
     <div id="view"></div>
   </main>
   <div id="tip" class="tip" hidden role="dialog">
@@ -35,6 +45,7 @@
       </p>
     </div>
   </div>
+  <button type="button" class="page-top" id="pageTop" hidden>На верх</button>
   <script src="/pages/app.js"></script>
 </body>
 </html>

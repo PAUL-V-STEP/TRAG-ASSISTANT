@@ -15,7 +15,7 @@ from trag_prep.io_text import write_json
 from trag_prep.journal import Journal
 from trag_prep.parse import parse_paragraphs
 from trag_prep.build import build_document, trial_chunks
-from trag_prep.profiles import PROJECT_ROOT, load_document, load_profile, merged_rules
+from trag_prep.profiles import PROJECT_ROOT, load_document, load_profile, load_project_env, merged_rules
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -43,7 +43,13 @@ def main(argv: list[str] | None = None) -> int:
     review_cmd = sub.add_parser("review", help="таблица решений")
     review_cmd.add_argument("document_dir")
 
+    propose_cmd = sub.add_parser("propose", help="предложения P1–P4")
+    propose_cmd.add_argument("document_dir")
+    propose_cmd.add_argument("--allow-paid", action="store_true")
+    propose_cmd.add_argument("--limit", type=float)
+
     args = parser.parse_args(argv)
+    load_project_env()
     try:
         if args.command == "new":
             return _cmd_new(Path(args.source), args.profile)
@@ -59,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "review":
             return _cmd_review(Path(args.document_dir))
+        if args.command == "propose":
+            return _cmd_propose(Path(args.document_dir), args.allow_paid, args.limit)
     except PrepError as exc:
         sys.stdout.write(f"{exc.happened}\nГде: {exc.where}\nЧто сделать: {exc.action}\n")
         return 1
@@ -137,6 +145,14 @@ def _cmd_build(document_dir: Path) -> int:
         f"чанков {result['chunks']}, ссылок {result['links']}, "
         f"открытых вопросов {result['open_questions']}, final: false\n"
     )
+    return 0
+
+
+def _cmd_propose(document_dir: Path, allow_paid: bool, limit: float | None) -> int:
+    from trag_prep.propose import propose_document
+
+    result = propose_document(_resolve_dir(document_dir), allow_paid=allow_paid, limit_rub=limit)
+    sys.stdout.write(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     return 0
 
 

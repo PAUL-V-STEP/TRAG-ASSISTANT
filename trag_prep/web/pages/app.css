@@ -18,10 +18,13 @@ body {
   font: 15px/1.45 "Segoe UI", sans-serif;
 }
 aside {
-  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
   background: var(--panel);
   border-right: 1px solid var(--line);
-  padding: 16px;
+  padding: 16px 16px 140px;
 }
 .brand { font-weight: 700; margin-bottom: 16px; }
 nav button {
@@ -46,7 +49,81 @@ main { padding: 20px 24px 40px; }
 }
 .hints div, .card, .panel { padding: 12px; }
 .warn { color: var(--orange); }
+.status {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-weight: 700;
+}
+.status-need, .status-bad { border-color: var(--orange); color: var(--orange); }
+.status-ok { border-color: #3d8f5a; color: #9be7b0; }
 .error { border: 1px solid var(--orange); padding: 10px; margin-bottom: 12px; }
+.to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 15;
+}
+.page-top {
+  position: fixed;
+  left: 28px;
+  bottom: 96px;
+  z-index: 16;
+  width: 184px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #041018;
+  border-color: var(--blue);
+  font-weight: 700;
+}
+.page-top[hidden] { display: none; }
+.glossary-table { table-layout: fixed; width: 100%; }
+.glossary-table .col-num { width: 36px; }
+.glossary-table .col-term { width: auto; }
+.glossary-table .col-type { width: 64px; }
+.glossary-table .col-node { width: 96px; }
+.glossary-table .col-abbr { width: 108px; }
+.glossary-table .col-variants { width: 96px; }
+.glossary-table .col-status { width: 88px; }
+.glossary-table .col-replace { width: 68px; }
+.glossary-table .col-merge { width: 96px; }
+.glossary-table .col-delete { width: 34px; }
+.glossary-table th, .glossary-table td { min-width: 0; padding: 4px; }
+.glossary-table th {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.glossary-table th[data-sort] { cursor: pointer; }
+.glossary-table .glossary-num { text-align: right; color: var(--muted); }
+.glossary-table input, .glossary-table select, .glossary-table textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 3px 5px;
+}
+.glossary-table textarea[data-field="canonical"] {
+  display: block;
+  min-height: 28px;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.glossary-table .glossary-check { text-align: center; }
+.glossary-table .glossary-check input { width: auto; }
+.glossary-delete-cell { text-align: center; }
+.glossary-delete {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #d24a4a;
+  background: #1a1214;
+  color: #ff4d4d;
+  font-size: 18px;
+  line-height: 22px;
+}
 table { width: 100%; border-collapse: collapse; }
 th, td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
 button, input, select, textarea {
@@ -119,3 +196,12 @@ td.after { user-select: text; cursor: text; }
   padding: 16px;
 }
 .editor-box textarea.edit { min-height: 240px; margin-top: 0; }
+.run-panel { margin-bottom: 12px; }
+.progress {
+  height: 10px;
+  background: #132038;
+  border: 1px solid var(--line);
+  margin: 8px 0;
+}
+#runBar { height: 100%; width: 0; background: var(--blue); }
+#runDone { margin: 8px 0; padding-left: 18px; }
