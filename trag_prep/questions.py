@@ -306,9 +306,21 @@ def _mark_target(text: str, target: str) -> str:
 def approved_titles(rows: list[dict[str, Any]]) -> dict[str, str]:
     titles: dict[str, str] = {}
     for row in rows:
-        if row.get("type") == "title" and row.get("status") == "approved" and row.get("value"):
-            titles[str(row.get("target"))] = str(row["value"])
+        if row.get("type") != "title" or row.get("status") != "approved":
+            continue
+        if row.get("answer") in {"keep", "defer"}:
+            continue
+        value = str(row.get("value") or "").strip()
+        if not value or _title_repeats_paragraph(row, value):
+            continue
+        titles[str(row.get("target"))] = value
     return titles
+
+
+def _title_repeats_paragraph(row: dict[str, Any], value: str) -> bool:
+    quotes = [str(item.get("text") or "").strip() for item in row.get("quotes") or []]
+    folded = " ".join(value.casefold().split())
+    return any(folded and folded == " ".join(quote.casefold().split()) for quote in quotes)
 
 
 def _untitled(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:

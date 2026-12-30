@@ -27,3 +27,13 @@ join_rules:
   unless_previous_kind:
   - heading
   - lead_in
+glossary:
+  use_glossary: true
+  prepare_file: true
+  replace_synonyms: true
+  add_section: false
+  abbr_mode: abbr
+  min_uses: 0
+  keep_if_abbr: false
+  keep_if_variants: false
+  apply_filter: false

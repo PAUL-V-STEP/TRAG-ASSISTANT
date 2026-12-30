@@ -71,7 +71,7 @@ def _new_section(element: dict[str, Any], titles: dict[str, str], approved: dict
         title = _heading_title(element)
         temporary = False
     else:
-        title = f"ПУНКТ {number}"
+        title = ""
         temporary = True
     titles[number] = title
     return {
@@ -87,7 +87,7 @@ def _heading_title(element: dict[str, Any]) -> str:
     text = element["text"]
     match = _NUMBER_RE.match(text)
     rest = text[match.end():].lstrip(" .") if match else text
-    return rest or f"ПУНКТ {element['number']}"
+    return rest
 
 
 def _heading_has_body(element: dict[str, Any]) -> bool:
@@ -99,9 +99,12 @@ def _heading_body(element: dict[str, Any]) -> str:
 
 
 def _heading_line(section: dict[str, Any]) -> str:
-    title = str(section["title"]).upper()
-    if section["number"]:
-        return f"{section['number']} {title}"
+    title = str(section.get("title") or "").strip().upper()
+    number = str(section.get("number") or "")
+    if number and title:
+        return f"{number} {title}"
+    if number:
+        return number
     return title
 
 
@@ -112,8 +115,8 @@ def _context_line(section: dict[str, Any], titles: dict[str, str], designation: 
         bits = number.split(".")
         for index in range(1, len(bits) + 1):
             prefix = ".".join(bits[:index])
-            label = titles.get(prefix, prefix)
-            parts.append(f"{prefix} {label}".strip())
+            label = str(titles.get(prefix) or "").strip()
+            parts.append(f"{prefix} {label}".strip() if label else prefix)
     else:
-        parts.append(str(section["title"]))
-    return "Контекст: " + " › ".join(parts)
+        parts.append(str(section.get("title") or ""))
+    return "Контекст: " + " › ".join(part for part in parts if part)

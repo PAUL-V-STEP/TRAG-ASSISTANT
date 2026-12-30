@@ -18,9 +18,24 @@ from trag_prep.journal import Journal
 from trag_prep.links import find_links
 from trag_prep.parse import parse_paragraphs
 from trag_prep.profiles import PREP_ROOT, PROJECT_ROOT, load_document, load_profile, load_yaml, merged_rules
-from trag_prep.progress import reset_progress
+from trag_prep.progress import dismiss_progress, reset_progress
+from trag_prep.glossary import apply_glossary_expansion, record_glossary_texts
 from trag_prep.questions import apply_external_marks, apply_link_decisions, apply_text_edits, approved_titles, clear_needs_rebuild, ensure_questions, load_decisions, open_count
 from trag_prep.structure import build_sections, render_kb
+
+
+def current_build_dir(document_dir: Path) -> Path:
+    final_dir = document_dir / "out"
+    preview_dir = final_dir / "preview"
+    final_manifest = final_dir / "manifest.json"
+    preview_manifest = preview_dir / "manifest.json"
+    if final_manifest.is_file() and preview_manifest.is_file():
+        if preview_manifest.stat().st_mtime > final_manifest.stat().st_mtime:
+            return preview_dir
+        return final_dir
+    if final_manifest.is_file():
+        return final_dir
+    return preview_dir
 
 
 def load_chunking(document_dir: Path, profile_name: str) -> dict[str, Any]:
@@ -38,6 +53,7 @@ def load_chunking(document_dir: Path, profile_name: str) -> dict[str, Any]:
 
 
 def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str, Any]:
+    dismiss_progress(document_dir)
     document = load_document(document_dir)
     profile = load_profile(str(document["profile"]))
     source = Path(document["source"])
@@ -58,9 +74,9 @@ def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str
         protected=list(document.get("protected") or []),
     )
     cleaned = apply_text_edits(cleaned, load_decisions(document_dir))
-    sections = build_sections(cleaned, document, context_line=bool(settings.get("context_line", True)))
+    sections, _notes = _prepared_sections(cleaned, document, document_dir, settings)
     kb_text = render_kb(sections)
-    kb_again = render_kb(build_sections(cleaned, document, context_line=bool(settings.get("context_line", True))))
+    kb_again = render_kb(_prepared_sections(cleaned, document, document_dir, settings)[0])
     chunks = chunk_kb(kb_text, sections, settings)
     chunks_again = chunk_kb(kb_again, sections, settings)
     links = find_links(sections, chunks, document, settings)
@@ -68,9 +84,11 @@ def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str
     cleaned = apply_external_marks(cleaned, decisions)
     write_json(document_dir / "out" / "cleaned.json", cleaned)
     document = {**document, "approved_titles": approved_titles(decisions)}
-    sections = build_sections(cleaned, document, context_line=bool(settings.get("context_line", True)))
+    sections, glossary_notes = _prepared_sections(cleaned, document, document_dir, settings)
     kb_text = render_kb(sections)
-    kb_again = render_kb(build_sections(cleaned, document, context_line=bool(settings.get("context_line", True))))
+    kb_again = render_kb(_prepared_sections(cleaned, document, document_dir, settings)[0])
+    record_glossary_texts(cleaned, sections)
+    write_json(document_dir / "out" / "cleaned.json", cleaned)
     chunks = chunk_kb(kb_text, sections, settings)
     chunks_again = chunk_kb(kb_again, sections, settings)
     links = find_links(sections, chunks, document, settings)
@@ -102,6 +120,7 @@ def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str
         cleaned=cleaned,
         final=final,
         open_questions=open_questions,
+        glossary_notes=glossary_notes,
     )
     journal = Journal(out / "log.jsonl", str(document.get("id")))
     journal.add("build", "message", str(out), "сборка проверена", "смотреть предварительные файлы")
@@ -121,7 +140,7 @@ def clear_build(document_dir: Path) -> dict[str, Any]:
     """Удаляет внутреннее представление сборки и историю работы с ней. Исходник и настройки документа не трогает."""
     reset_progress()
     removed = []
-    for name in ("decisions.yaml", "glossary.yaml"):
+    for name in ("decisions.yaml", "glossary.yaml", "query_variants.yaml"):
         path = document_dir / name
         if path.is_file():
             path.unlink()
@@ -158,7 +177,7 @@ def trial_chunks(document_dir: Path, size: int | None, overlap: int | None) -> d
         critical_words=list(profile.get("critical_words") or []),
         protected=list(document.get("protected") or []),
     )
-    sections = build_sections(cleaned, document, context_line=bool(settings.get("context_line", True)))
+    sections, _notes = _prepared_sections(cleaned, document, document_dir, settings)
     kb_text = render_kb(sections)
     chunks = chunk_kb(kb_text, sections, settings)
     lengths = [len(chunk["text"]) for chunk in chunks]
@@ -186,6 +205,7 @@ def _write_outputs(
     cleaned: list[dict[str, Any]],
     final: bool,
     open_questions: int,
+    glossary_notes: list[str] | None = None,
 ) -> None:
     out.mkdir(parents=True, exist_ok=True)
     write_text(out / "kb.txt", kb_text)
@@ -204,10 +224,16 @@ def _write_outputs(
     for element in cleaned:
         for change in element.get("changes") or []:
             report.append(f"- {element['id']}: правило {change['rule']}, вид {change['kind']}")
+    if glossary_notes:
+        report.append("")
+        report.extend(glossary_notes)
     write_text(out / "report.md", "\n".join(report))
     from trag_prep.glossary import write_glossary_file
 
     write_glossary_file(document_dir, out)
+    from trag_prep.queries import write_query_file
+
+    write_query_file(document_dir, out)
     manifest = {
         "final": final,
         "open_questions": open_questions,
@@ -216,6 +242,17 @@ def _write_outputs(
         "chunks_sha256": sha256_file(out / "chunks.jsonl"),
     }
     write_json(out / "manifest.json", manifest)
+
+
+def _prepared_sections(
+    elements: list[dict[str, Any]],
+    document: dict[str, Any],
+    document_dir: Path,
+    settings: dict[str, Any],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    sections = build_sections(elements, document, context_line=bool(settings.get("context_line", True)))
+    notes = apply_glossary_expansion(sections, document_dir)
+    return sections, notes
 
 
 def _deep_merge(base: dict[str, Any], extra: dict[str, Any]) -> dict[str, Any]:

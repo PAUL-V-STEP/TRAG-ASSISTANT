@@ -79,17 +79,39 @@ main { padding: 20px 24px 40px; }
   font-weight: 700;
 }
 .page-top[hidden] { display: none; }
+.glossary-settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+  align-items: stretch;
+}
+.glossary-settings-row fieldset {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 8px 12px 4px;
+}
+.glossary-settings-row legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.glossary-settings-row p { margin: 8px 0; }
+.glossary-settings-row select { min-width: 220px; }
 .glossary-table { table-layout: fixed; width: 100%; }
 .glossary-table .col-num { width: 36px; }
+.glossary-table .col-uses { width: 72px; }
 .glossary-table .col-term { width: auto; }
-.glossary-table .col-type { width: 64px; }
+.glossary-table .col-type { width: 128px; }
+.glossary-table .col-add { width: 120px; }
 .glossary-table .col-node { width: 96px; }
 .glossary-table .col-abbr { width: 108px; }
 .glossary-table .col-variants { width: 96px; }
-.glossary-table .col-status { width: 88px; }
-.glossary-table .col-replace { width: 68px; }
+.glossary-table .col-status { width: 108px; }
+.glossary-table .col-replace { width: 92px; }
 .glossary-table .col-merge { width: 96px; }
 .glossary-table .col-delete { width: 34px; }
+.queries-table .col-query { width: auto; }
 .glossary-table th, .glossary-table td { min-width: 0; padding: 4px; }
 .glossary-table th {
   overflow: hidden;
@@ -97,7 +119,11 @@ main { padding: 20px 24px 40px; }
   white-space: normal;
 }
 .glossary-table th[data-sort] { cursor: pointer; }
-.glossary-table .glossary-num { text-align: right; color: var(--muted); }
+.glossary-table th.glossary-num, .glossary-table th.glossary-uses,
+.glossary-table .glossary-num, .glossary-table .glossary-uses { text-align: center; color: var(--muted); }
+.glossary-table .glossary-head-check { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+.glossary-table .glossary-head-check input { width: auto; }
+input[type="number"] { text-align: center; }
 .glossary-table input, .glossary-table select, .glossary-table textarea {
   width: 100%;
   min-width: 0;
@@ -111,6 +137,21 @@ main { padding: 20px 24px 40px; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.glossary-table tr.current td { background: #1b3b66; }
+.glossary-popup {
+  position: fixed;
+  z-index: 25;
+  background: var(--panel);
+  border: 1px solid var(--blue);
+  padding: 8px;
+}
+.glossary-popup textarea {
+  display: block;
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+}
+.glossary-table th.glossary-add { white-space: nowrap; text-align: center; }
 .glossary-table .glossary-check { text-align: center; }
 .glossary-table .glossary-check input { width: auto; }
 .glossary-delete-cell { text-align: center; }
@@ -133,7 +174,25 @@ button, input, select, textarea {
   padding: 6px 8px;
 }
 button.primary { background: var(--blue); color: #041018; }
-.q { color: var(--blue); cursor: pointer; margin-left: 4px; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.q {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  padding: 0;
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--blue);
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
 .split { display: grid; grid-template-columns: 280px 1fr; gap: 12px; align-items: start; }
 .split > div:first-child {
   max-height: calc(100vh - 240px);
@@ -145,12 +204,22 @@ mark { background: #3a2a12; color: var(--text); }
 pre { white-space: pre-wrap; }
 .tip {
   position: fixed;
-  z-index: 20;
-  width: 280px;
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  overflow: auto;
   background: var(--panel);
   border: 1px solid var(--blue);
   padding: 28px 12px 12px;
 }
+.tip p {
+  margin: 0;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.tip p + p { margin-top: 0.75em; }
+.tip.wrap p { white-space: normal; }
 .tip button {
   position: absolute;
   top: 4px;
@@ -165,7 +234,7 @@ del, .removed { background: #8a3030; color: #fff; }
 .example { white-space: pre-wrap; margin: 0 0 8px; }
 textarea.edit { display: block; width: 100%; min-height: 280px; margin: 8px 0; resize: vertical; }
 #source { min-width: 280px; }
-.overview-actions { display: flex; gap: 8px; }
+.overview-actions, .field-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .overview-questions {
   display: flex;
   align-items: center;
@@ -173,6 +242,7 @@ textarea.edit { display: block; width: 100%; min-height: 280px; margin: 8px 0; r
 }
 .chunk-nums { display: flex; flex-direction: column; gap: 4px; }
 .chunk-nums button { width: 100%; text-align: left; }
+.chunk-nums button.q { width: 22px; align-self: flex-start; margin: 6px 0 0; }
 .chunk-related { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .chunk-nums button.current, .chunk-related button.current {
   background: var(--blue);
@@ -197,6 +267,15 @@ td.after { user-select: text; cursor: text; }
 }
 .editor-box textarea.edit { min-height: 240px; margin-top: 0; }
 .run-panel { margin-bottom: 12px; }
+.run-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.run-panel-head p { margin: 0; }
+.run-panel-actions { display: flex; gap: 8px; }
+.run-panel.minimized #runBody { display: none; }
 .progress {
   height: 10px;
   background: #132038;

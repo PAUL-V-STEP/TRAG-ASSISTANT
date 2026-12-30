@@ -3,6 +3,7 @@ const SCREENS = [
   ["rules", "Правила очистки"],
   ["decisions", "Решения"],
   ["glossary", "Глоссарий"],
+  ["queries", "Варианты запросов"],
   ["text", "Текст"],
   ["chunking", "Настройка нарезки"],
   ["chunks", "Чанки"],
@@ -21,15 +22,28 @@ let editorParagraph = "";
 let currentPrompt = "P1";
 let runTimer = null;
 let lastBuild = null;
+let runMinimized = false;
 let glossaryDraft = null;
 let glossarySort = {field: "canonical", dir: 1};
+let glossaryCurrent = null;
+let glossaryPopup = null;
+let glossaryFilter = null;
+let glossaryShowExcluded = false;
+let queriesDraft = null;
+let queriesSort = {field: "canonical", dir: 1};
+let queriesCurrent = null;
+let queriesPopup = null;
+let queriesLoadNote = "";
 
 async function boot() {
   help = await (await fetch("/api/help")).json();
   await reload();
   document.getElementById("tipClose").onclick = closeTip;
+  bindHelp(document.getElementById("editor"));
   document.getElementById("editorClose").onclick = closeEditor;
   document.getElementById("editorSave").onclick = saveEditor;
+  document.getElementById("runMin").onclick = toggleRunPanel;
+  document.getElementById("runClose").onclick = closeRunPanel;
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       closeTip();
@@ -44,6 +58,12 @@ async function boot() {
   const pageTop = document.getElementById("pageTop");
   pageTop.onclick = () => window.scrollTo({top: 0, behavior: "smooth"});
   window.addEventListener("scroll", drawPageTop);
+  document.addEventListener("mousedown", (event) => {
+    const tip = document.getElementById("tip");
+    if (tip && !tip.hidden && !tip.contains(event.target) && !event.target.closest(".q")) closeTip();
+    if (glossaryPopup && !event.target.closest(".glossary-popup") && event.target !== glossaryPopup.input) closeGlossaryPopup();
+    if (queriesPopup && !event.target.closest(".glossary-popup") && event.target !== queriesPopup.input) closeQueriesPopup();
+  });
   drawPageTop();
 }
 
@@ -57,6 +77,9 @@ function drawPageTop() {
 async function reload() {
   state = await (await fetch("/api/state")).json();
   glossaryDraft = null;
+  glossaryFilter = null;
+  queriesDraft = null;
+  queriesLoadNote = "";
   const warn = document.getElementById("warn");
   warn.hidden = !state.brand_warning;
   warn.textContent = state.brand_warning || "";
@@ -85,6 +108,11 @@ function renderMenu() {
 function go(id) {
   if (dirty && !confirm("Есть несохранённые изменения. Уйти с экрана?")) return;
   dirty = false;
+  if (screen === "glossary") glossaryDraft = null;
+  if (screen === "queries") {
+    queriesDraft = null;
+    queriesLoadNote = "";
+  }
   screen = id;
   renderMenu();
   render();
@@ -98,11 +126,17 @@ function render() {
   drawRun((state && state.progress) || {});
   const view = document.getElementById("view");
   const draw = {
-    overview, rules, decisions, glossary, text, chunking, chunks, files, stats, prompts,
+    overview, rules, decisions, glossary, queries, text, chunking, chunks, files, stats, prompts,
   }[screen];
+  closeTip();
   view.innerHTML = "";
   draw(view);
+  bindHelp(view);
   drawPageTop();
+}
+
+function helpMark(id) {
+  return `<button type="button" class="q" data-help="${id}" aria-label="Справка">?</button>`;
 }
 
 function overview(view) {
@@ -113,23 +147,25 @@ function overview(view) {
   const buildLine = `Финальная сборка: ${finalYes ? "ДА" : "НЕТ"}`;
   view.innerHTML = `
     <div class="card">
-      <p><label>Исходный файл: <select id="source">${options || `<option value="">нет файлов .docx</option>`}</select></label></p>
+      <p class="field-actions"><label>Исходный файл: <select id="source">${options || `<option value="">нет файлов .docx</option>`}</select></label>${helpMark("overview_source")}</p>
       <p class="overview-actions">
         <button id="saveSource">Загрузить</button>
         <button class="primary" id="build">Собрать</button>
         <button id="buildAi">Собрать с ИИ</button>
         <button id="clearBuild">Удалить сборку</button>
+        ${helpMark("overview_actions")}
       </p>
       <p class="overview-questions">
         <span>Открытых вопросов: <strong>${state.open_questions}</strong></span>
         <button id="first">К вопросам</button>
+        ${helpMark("overview_questions")}
       </p>
       <p>${buildLine}</p>
       <p>Чанков: ${state.chunks.length}. Ссылок: ${state.links.length}.</p>
       <p>Список файлов .docx из папки проекта. Хеш: <span class="muted">${escapeHtml(doc.sha256 || "")}</span></p>
       <p>Профиль: ${escapeHtml(doc.profile || "")}. Вид разделов: ${escapeHtml(doc.section_style || "")}.</p>
       <p>Критичные слова: ${escapeHtml((doc.critical_words || []).join(", "))}</p>
-      <p>Не изменять: ${escapeHtml((doc.protected || []).join(", "))}</p>
+      <p class="field-actions">Не изменять: ${escapeHtml((doc.protected || []).join(", "))}${helpMark("overview_status")}</p>
     </div>`;
   view.querySelector("#build").onclick = () => runBuild();
   view.querySelector("#buildAi").onclick = () => runAllPrompts();
@@ -149,8 +185,7 @@ function rules(view) {
       <td>${rule.id}</td><td>${escapeHtml(rule.name || "")}</td>
       <td>${rule.level}</td><td>${rule.kind || ""}</td><td>${examples}</td></tr>`;
   }).join("");
-  view.innerHTML = `<table><thead><tr><th>Вкл. <span class="q" data-help="enabled">?</span></th><th>Номер</th><th>Название</th><th>Уровень</th><th>Вид</th><th>Пример</th></tr></thead><tbody>${rows}</tbody></table>`;
-  bindHelp(view);
+  view.innerHTML = `<table><thead><tr><th>Вкл. ${helpMark("enabled")}</th><th>Номер</th><th>Название</th><th>Уровень</th><th>Вид</th><th>Пример ${helpMark("rules_example")}</th></tr></thead><tbody>${rows}</tbody></table>`;
   view.querySelectorAll("[data-rule]").forEach((button) => {
     button.onclick = () => post({
       action: "rule_toggle",
@@ -187,27 +222,36 @@ function decisions(view) {
     ${step ? `<p>${escapeHtml(step.line)}</p>` : ""}
     ${termLink ? `<p>Предполагаемый раздел: ${escapeHtml(sectionTitle(row.target))}</p>
     <p class="muted">Это вопрос о ссылке. Текст строки не меняется.</p>
-    <p><label>Причина <span class="q" data-help="reason">?</span><input id="reason" value="${escapeHtml(row.reason || "")}"></label></p>
+    <p><label>Причина ${helpMark("reason")}<input id="reason" value="${escapeHtml(row.reason || "")}"></label></p>
+    <p class="field-actions">
     <button class="primary" id="termYes">Верно</button>
     <button id="termOther">Другой раздел</button>
     <button id="termNo">Это не ссылка</button>
+    ${helpMark("decisions_link")}
+    </p>
     <p id="otherBox" hidden>
       <label>Раздел <select id="otherSection">${sections.map((item) => `<option value="${escapeHtml(item.number)}">${escapeHtml(item.text)}</option>`).join("")}</select></label>
       <button class="primary" id="termOtherSave">Сохранить раздел</button>
     </p>
+    <p class="field-actions">
     <button id="skip">Пропустить</button>
-    <button id="next">Следующий вопрос</button>` : `
+    <button id="next">Следующий вопрос</button>
+    ${helpMark("decisions_actions")}
+    </p>` : `
     ${place.before ? `<p class="muted">До: ${escapeHtml(place.before)}</p>` : ""}
+    <p class="field-actions"><span>Текст ответа</span>${helpMark("decisions_text")}</p>
     <textarea id="edit" class="edit">${escapeHtml(row.value || place.text)}</textarea>
     ${place.after ? `<p class="muted">После: ${escapeHtml(place.after)}</p>` : ""}
-    <p><label>Причина <span class="q" data-help="reason">?</span><input id="reason" value="${escapeHtml(row.reason || "")}"></label></p>
+    <p><label>Причина ${helpMark("reason")}<input id="reason" value="${escapeHtml(row.reason || "")}"></label></p>
+    <p class="field-actions">
     <button id="keep">Оставить</button>
     <button class="primary" id="save">Сохранить</button>
     <button id="skip">Пропустить</button>
     <button id="next">Следующий вопрос</button>
     <button id="external">Внешняя ссылка</button>
-    ${row.type === "title" ? `<button id="untitled">Без названия</button>` : ""}`}`;
-  bindHelp(view);
+    ${row.type === "title" ? `<button id="untitled">Без названия</button>` : ""}
+    ${helpMark("decisions_actions")}
+    </p>`}`;
   if (termLink) {
     view.querySelector("#termYes").onclick = () => post({action: "decision", id: row.id, answer: "option", value: "Верно", reason: view.querySelector("#reason").value, status: "approved"});
     view.querySelector("#termNo").onclick = () => post({action: "decision", id: row.id, answer: "option", value: "Это не ссылка", reason: view.querySelector("#reason").value, status: "approved"});
@@ -216,7 +260,8 @@ function decisions(view) {
   } else {
     view.querySelector("#edit").oninput = () => { dirty = true; };
     view.querySelector("#keep").onclick = async () => {
-      await post({action: "decision", id: row.id, answer: "keep", value: place.text, reason: view.querySelector("#reason").value, status: "approved"});
+      const kept = row.type === "title" ? "" : place.text;
+      await post({action: "decision", id: row.id, answer: "keep", value: kept, reason: view.querySelector("#reason").value, status: "approved"});
       dirty = false;
     };
     view.querySelector("#save").onclick = async () => {
@@ -233,6 +278,7 @@ function decisions(view) {
     }
   }
   view.querySelector("#skip").onclick = () => post({action: "decision", id: row.id, answer: "defer", status: "deferred"});
+  bindHelp(view);
   view.querySelector("#next").onclick = () => {
     const index = rows.findIndex((item) => item.id === row.id);
     currentDecision = rows[(index + 1) % rows.length].id;
@@ -279,50 +325,97 @@ function decisionPlace(row) {
   };
 }
 
+const GLOSSARY_TYPES = ["термин", "изделие", "узел", "деталь", "операция", "вид обслуживания", "параметр", "условие", "тема"];
+const GLOSSARY_STATUSES = [["proposed", "предложен"], ["approved", "утверждён"], ["rejected", "отклонён"]];
+
 function glossary(view) {
+  closeGlossaryPopup();
   const settings = state.glossary_settings || {};
-  if (!glossaryDraft) glossaryDraft = (state.glossary || []).map((row) => ({...row}));
-  const order = glossaryOrder();
-  const rows = order.map((index, place) => {
-    const row = glossaryDraft[index];
-    return `<tr>
-    <td class="glossary-num">${place + 1}</td>
-    <td class="glossary-term"><textarea data-field="canonical" data-index="${index}" rows="1">${escapeHtml(row.canonical || "")}</textarea></td>
-    <td><input data-field="type" data-index="${index}" value="${escapeHtml(row.type || "term")}"></td>
-    <td><input data-field="node" data-index="${index}" value="${escapeHtml(row.node || "")}"></td>
-    <td><input data-field="abbr" data-index="${index}" value="${escapeHtml((row.abbr || []).join(", "))}"></td>
-    <td><input data-field="variants" data-index="${index}" value="${escapeHtml((row.variants || []).join(", "))}"></td>
-    <td><select data-field="status" data-index="${index}">
-      <option value="proposed"${(row.status || "proposed") === "proposed" ? " selected" : ""}>proposed</option>
-      <option value="approved"${row.status === "approved" ? " selected" : ""}>approved</option>
-      <option value="rejected"${row.status === "rejected" ? " selected" : ""}>rejected</option>
-    </select></td>
-    <td class="glossary-check"><input type="checkbox" data-field="replace_in_text" data-index="${index}" ${row.replace_in_text ? "checked" : ""}></td>
-    <td><input data-field="do_not_merge" data-index="${index}" value="${escapeHtml((row.do_not_merge || []).join(", "))}"></td>
-    <td class="glossary-delete-cell"><button type="button" class="glossary-delete" data-delete="${index}" aria-label="Удалить" title="Удалить">×</button></td>
-  </tr>`;
-  }).join("");
+  const rules = glossaryRules();
+  if (!glossaryDraft) glossaryDraft = (state.glossary || []).map((row) => ({...row, type: glossaryType(row), filter_keep: !!row.filter_keep}));
+  const excluded = glossaryDraft.map((row, index) => rowExcluded(row) ? index : -1).filter((index) => index >= 0);
+  if (glossaryShowExcluded && !excluded.length) glossaryShowExcluded = false;
+  const visible = glossaryOrder().filter((index) => glossaryShowExcluded ? excluded.includes(index) : !excluded.includes(index));
+  const replaceRows = visible.map((index) => glossaryDraft[index]);
+  const replaceAll = replaceRows.length > 0 && replaceRows.every((row) => row.replace_in_text);
+  const replaceSome = replaceRows.some((row) => row.replace_in_text);
+  const rows = visible.map((index, place) => glossaryRow(index, place)).join("");
+  const minOptions = [0, 1, 2, 3, 4].map((value) => `<option value="${value}"${rules.min === value ? " selected" : ""}>${value}</option>`).join("");
+  const abbrMode = ["none", "abbr", "both"].includes(settings.abbr_mode) ? settings.abbr_mode : "both";
+  const abbrOptions = [["none", "Без сокращений"], ["abbr", "Только сокращение"], ["both", "Текст и сокращение"]].map(([value, label]) => `<option value="${value}"${abbrMode === value ? " selected" : ""}>${label}</option>`).join("");
+  const addCol = glossaryShowExcluded ? `<col class="col-add">` : "";
+  const addHead = glossaryShowExcluded ? `<th class="glossary-add">Добавить ${helpMark("glossary_add")}</th>` : "";
+  const colspan = glossaryShowExcluded ? 12 : 11;
   view.innerHTML = `<div class="panel">
-    <p><label><input type="checkbox" id="useGlossary" ${settings.use_glossary ? "checked" : ""}> Использовать глоссарий</label></p>
-    <p><label><input type="checkbox" id="prepareFile" ${settings.prepare_file ? "checked" : ""}> Готовить файл глоссария</label></p>
-    <p><label><input type="checkbox" id="expandAbbr" ${settings.expand_abbr ? "checked" : ""}> Раскрывать сокращения</label></p>
-    <p><label><input type="checkbox" id="replaceSynonyms" ${settings.replace_synonyms ? "checked" : ""}> Приводить синонимы к основному термину</label></p>
-    <p><label><input type="checkbox" id="addSection" ${settings.add_section ? "checked" : ""}> Добавить раздел в базу</label></p>
-    <p><button id="saveGlossarySettings">Сохранить настройки</button></p>
-    <p>Всего элементов: <strong id="glossaryCount">${glossaryDraft.length}</strong></p>
-    <p><button id="addTerm">Добавить строку</button> <button id="approveAll">Утвердить все</button> <button id="cancelAll">Отменить все</button> <button id="deleteAll">Удалить всё</button> <button class="primary" id="saveGlossary">Сохранить глоссарий</button></p>
+    <div class="glossary-settings-row">
+      <fieldset>
+        <legend>Настройки глоссария ${helpMark("glossary_settings")}</legend>
+        <p class="field-actions"><label><input type="checkbox" id="useGlossary" ${settings.use_glossary ? "checked" : ""}> Использовать глоссарий</label>${helpMark("glossary_use")}</p>
+        <p class="field-actions"><label><input type="checkbox" id="prepareFile" ${settings.prepare_file ? "checked" : ""}> Готовить файл глоссария</label>${helpMark("glossary_prepare")}</p>
+        <p class="field-actions"><label>Сокращения <select id="abbrMode">${abbrOptions}</select></label>${helpMark("glossary_abbr")}</p>
+        <p class="field-actions"><label><input type="checkbox" id="replaceSynonyms" ${settings.replace_synonyms ? "checked" : ""}> Замена синонимов</label>${helpMark("glossary_replace_synonyms")}</p>
+        <p class="field-actions"><label><input type="checkbox" id="addSection" ${settings.add_section ? "checked" : ""}> Добавить раздел в базу</label>${helpMark("glossary_add_section")}</p>
+        <p class="field-actions"><button id="saveGlossarySettings">Сохранить настройки</button>${helpMark("glossary_save_settings")}</p>
+      </fieldset>
+      <fieldset>
+        <legend>Настройки фильтра ${helpMark("glossary_filter")}</legend>
+        <p class="field-actions"><label>Минимум вхождений <select id="minUses">${minOptions}</select></label>${helpMark("glossary_min_uses")}</p>
+        <p class="field-actions"><label><input type="checkbox" id="keepAbbr" ${rules.keepAbbr ? "checked" : ""}> Исключение: есть сокращение</label>${helpMark("glossary_keep_abbr")}</p>
+        <p class="field-actions"><label><input type="checkbox" id="keepVariants" ${rules.keepVariants ? "checked" : ""}> Исключение: есть варианты</label>${helpMark("glossary_keep_variants")}</p>
+        <p class="field-actions"><label><input type="checkbox" id="applyFilter" ${rules.apply ? "checked" : ""}> Применить фильтр</label>${helpMark("glossary_apply_filter")}</p>
+        <p>${glossaryShowExcluded ? `<button id="showGlossary">Показать глоссарий</button>` : `<button id="showExcluded" ${excluded.length ? "" : "disabled"}>Показать исключённые${excluded.length ? ` (${excluded.length})` : ""}</button>`}</p>
+      </fieldset>
+    </div>
+    <p>Всего элементов: <strong id="glossaryCount">${visible.length}</strong>. Исключено: <strong>${excluded.length}</strong>.</p>
+    <p class="field-actions"><button id="addTerm">Добавить строку</button> <button id="approveAll">Утвердить все</button> <button id="cancelAll">Отменить все</button> <button id="deleteAll">Удалить всё</button> <button class="primary" id="saveGlossary">Сохранить глоссарий</button>${helpMark("glossary_actions")}</p>
   </div>
-  <table class="glossary-table"><colgroup><col class="col-num"><col class="col-term"><col class="col-type"><col class="col-node"><col class="col-abbr"><col class="col-variants"><col class="col-status"><col class="col-replace"><col class="col-merge"><col class="col-delete"></colgroup><thead><tr><th>№</th><th data-sort="canonical">Термин${sortMark("canonical")}</th><th data-sort="type">Тип${sortMark("type")} <span class="q" data-help="glossary_type">?</span></th><th data-sort="node">Узел${sortMark("node")} <span class="q" data-help="glossary_node">?</span></th><th data-sort="abbr">Сокращения${sortMark("abbr")}</th><th data-sort="variants">Варианты${sortMark("variants")}</th><th data-sort="status">Статус${sortMark("status")}</th><th data-sort="replace_in_text">Замена в тексте${sortMark("replace_in_text")}</th><th data-sort="do_not_merge">Не объединять${sortMark("do_not_merge")} <span class="q" data-help="glossary_merge">?</span></th><th></th></tr></thead><tbody>${rows || "<tr><td colspan='10'>Записей нет</td></tr>"}</tbody></table>`;
-  view.querySelector("#saveGlossarySettings").onclick = () => post({
-    action: "glossary_settings",
-    settings: {
-      use_glossary: view.querySelector("#useGlossary").checked,
-      prepare_file: view.querySelector("#prepareFile").checked,
-      expand_abbr: view.querySelector("#expandAbbr").checked,
-      replace_synonyms: view.querySelector("#replaceSynonyms").checked,
-      add_section: view.querySelector("#addSection").checked,
-    },
+  <table class="glossary-table"><colgroup>${addCol}<col class="col-num"><col class="col-uses"><col class="col-term"><col class="col-type"><col class="col-node"><col class="col-abbr"><col class="col-variants"><col class="col-status"><col class="col-replace"><col class="col-merge"><col class="col-delete"></colgroup><thead><tr>${addHead}<th class="glossary-num">№</th><th class="glossary-uses" data-sort="uses">Вхождений${sortMark("uses")}</th><th data-sort="canonical">Термин${sortMark("canonical")}</th><th data-sort="type">Тип${sortMark("type")} ${helpMark("glossary_type")}</th><th data-sort="node">Узел${sortMark("node")} ${helpMark("glossary_node")}</th><th data-sort="abbr">Сокращения${sortMark("abbr")}</th><th data-sort="variants">Варианты${sortMark("variants")} ${helpMark("glossary_variants")}</th><th data-sort="status">Статус${sortMark("status")}</th><th data-sort="replace_in_text"><label class="glossary-head-check">Замена в тексте${sortMark("replace_in_text")} ${helpMark("glossary_replace")}<input type="checkbox" id="replaceAll" ${replaceAll ? "checked" : ""}></label></th><th data-sort="do_not_merge">Не объединять${sortMark("do_not_merge")} ${helpMark("glossary_merge")}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="${colspan}">Записей нет</td></tr>`}</tbody></table>`;
+  const replaceAllBox = view.querySelector("#replaceAll");
+  if (replaceAllBox) {
+    replaceAllBox.indeterminate = replaceSome && !replaceAll;
+    replaceAllBox.onclick = (event) => event.stopPropagation();
+    replaceAllBox.onchange = () => {
+      visible.forEach((index) => { glossaryDraft[index].replace_in_text = replaceAllBox.checked; });
+      dirty = true;
+      glossary(view);
+    };
+  }
+  const readFilter = () => {
+    glossaryFilter = {
+      min: Number(view.querySelector("#minUses").value),
+      keepAbbr: view.querySelector("#keepAbbr").checked,
+      keepVariants: view.querySelector("#keepVariants").checked,
+      apply: view.querySelector("#applyFilter").checked,
+    };
+  };
+  ["#minUses", "#keepAbbr", "#keepVariants", "#applyFilter"].forEach((selector) => {
+    view.querySelector(selector).onchange = () => {
+      readFilter();
+      glossaryShowExcluded = false;
+      glossary(view);
+    };
   });
+  const showExcluded = view.querySelector("#showExcluded");
+  if (showExcluded) showExcluded.onclick = () => { glossaryShowExcluded = true; glossary(view); };
+  const showGlossary = view.querySelector("#showGlossary");
+  if (showGlossary) showGlossary.onclick = () => { glossaryShowExcluded = false; glossary(view); };
+  view.querySelector("#saveGlossarySettings").onclick = () => {
+    readFilter();
+    post({
+      action: "glossary_settings",
+      settings: {
+        use_glossary: view.querySelector("#useGlossary").checked,
+        prepare_file: view.querySelector("#prepareFile").checked,
+        abbr_mode: view.querySelector("#abbrMode").value,
+        replace_synonyms: view.querySelector("#replaceSynonyms").checked,
+        add_section: view.querySelector("#addSection").checked,
+        min_uses: glossaryFilter.min,
+        keep_if_abbr: glossaryFilter.keepAbbr,
+        keep_if_variants: glossaryFilter.keepVariants,
+        apply_filter: glossaryFilter.apply,
+      },
+    });
+  };
   view.querySelectorAll("[data-field]").forEach((node) => {
     const write = () => {
       const row = glossaryDraft[Number(node.dataset.index)];
@@ -334,6 +427,12 @@ function glossary(view) {
     };
     node.oninput = write;
     node.onchange = write;
+    node.addEventListener("focus", () => markGlossaryRow(view, Number(node.dataset.index)));
+    node.addEventListener("mousedown", () => {
+      markGlossaryRow(view, Number(node.dataset.index));
+      if (node.dataset.field === "variants") openGlossaryPopup(node);
+      else closeGlossaryPopup();
+    });
     if (node.dataset.field === "canonical") {
       fitTermBox(node);
       requestAnimationFrame(() => fitTermBox(node));
@@ -343,15 +442,15 @@ function glossary(view) {
   bindHelp(view);
   view.querySelectorAll("th[data-sort]").forEach((header) => {
     header.onclick = (event) => {
-      if (event.target.closest(".q")) return;
+      if (event.target.closest(".q") || event.target.closest(".glossary-head-check")) return;
       const field = header.dataset.sort;
       if (glossarySort.field === field) glossarySort.dir *= -1;
       else glossarySort = {field, dir: 1};
       glossary(view);
     };
   });
-  view.querySelector("#approveAll").onclick = () => setGlossaryStatus("approved", view);
-  view.querySelector("#cancelAll").onclick = () => setGlossaryStatus("proposed", view);
+  view.querySelector("#approveAll").onclick = () => setGlossaryStatus("approved", view, visible);
+  view.querySelector("#cancelAll").onclick = () => setGlossaryStatus("proposed", view, visible);
   view.querySelector("#deleteAll").onclick = () => {
     if (!glossaryDraft.length) return;
     if (!confirm("Будут удалены все записи глоссария на этом экране. Чтобы удаление попало в файл, после этого нажмите «Сохранить глоссарий». Продолжить?")) return;
@@ -360,12 +459,12 @@ function glossary(view) {
     glossary(view);
   };
   view.querySelector("#addTerm").onclick = () => {
-    glossaryDraft.push({canonical: "", type: "term", node: "", abbr: [], variants: [], status: "proposed", replace_in_text: false, do_not_merge: []});
+    glossaryDraft.push({canonical: "", type: "термин", node: "", abbr: [], variants: [], status: "proposed", replace_in_text: false, do_not_merge: [], filter_keep: true});
     dirty = true;
     glossary(view);
   };
   view.querySelector("#saveGlossary").onclick = async () => {
-    const entries = glossaryDraft.filter((row) => String(row.canonical || "").trim());
+    const entries = glossaryDraft.filter((row) => String(row.canonical || "").trim() && !rowExcluded(row));
     const result = await post({action: "glossary_save", entries});
     if (result && result.ok) {
       glossaryDraft = null;
@@ -379,6 +478,64 @@ function glossary(view) {
       glossary(view);
     };
   });
+  view.querySelectorAll("[data-add]").forEach((box) => {
+    box.onchange = () => {
+      glossaryDraft[Number(box.dataset.add)].filter_keep = box.checked;
+      dirty = true;
+      glossary(view);
+    };
+  });
+}
+
+function glossaryRules() {
+  if (glossaryFilter) return glossaryFilter;
+  const settings = state.glossary_settings || {};
+  glossaryFilter = {
+    min: Math.min(4, Math.max(0, Number(settings.min_uses || 0))),
+    keepAbbr: !!settings.keep_if_abbr,
+    keepVariants: !!settings.keep_if_variants,
+    apply: !!settings.apply_filter,
+  };
+  return glossaryFilter;
+}
+
+function glossaryType(row) {
+  const value = String(row.type || "").trim();
+  if (!value || value === "term") return "термин";
+  return value;
+}
+
+function rowExcluded(row) {
+  const rules = glossaryRules();
+  if (!rules.apply || row.filter_keep) return false;
+  if (termUses(row) >= rules.min) return false;
+  if (rules.keepAbbr && (row.abbr || []).some((item) => String(item || "").trim())) return false;
+  if (rules.keepVariants && (row.variants || []).some((item) => String(item || "").trim())) return false;
+  return true;
+}
+
+function glossaryRow(index, place) {
+  const row = glossaryDraft[index];
+  const type = glossaryType(row);
+  const types = GLOSSARY_TYPES.includes(type) ? GLOSSARY_TYPES : [type, ...GLOSSARY_TYPES];
+  const typeOptions = types.map((item) => `<option value="${escapeHtml(item)}"${item === type ? " selected" : ""}>${escapeHtml(item)}</option>`).join("");
+  const status = row.status || "proposed";
+  const statusOptions = GLOSSARY_STATUSES.map(([value, label]) => `<option value="${value}"${status === value ? " selected" : ""}>${label}</option>`).join("");
+  const addCell = glossaryShowExcluded ? `<td class="glossary-check"><input type="checkbox" data-add="${index}" ${row.filter_keep ? "checked" : ""} aria-label="Добавить"></td>` : "";
+  return `<tr data-row="${index}" class="${glossaryCurrent === index ? "current" : ""}">
+    ${addCell}
+    <td class="glossary-num">${place + 1}</td>
+    <td class="glossary-uses">${termUses(row)}</td>
+    <td class="glossary-term"><textarea data-field="canonical" data-index="${index}" rows="1">${escapeHtml(row.canonical || "")}</textarea></td>
+    <td><select data-field="type" data-index="${index}">${typeOptions}</select></td>
+    <td><input data-field="node" data-index="${index}" value="${escapeHtml(row.node || "")}"></td>
+    <td><input data-field="abbr" data-index="${index}" value="${escapeHtml((row.abbr || []).join(", "))}"></td>
+    <td><input data-field="variants" data-index="${index}" readonly value="${escapeHtml((row.variants || []).join(", "))}"></td>
+    <td><select data-field="status" data-index="${index}">${statusOptions}</select></td>
+    <td class="glossary-check"><input type="checkbox" data-field="replace_in_text" data-index="${index}" ${row.replace_in_text ? "checked" : ""}></td>
+    <td><input data-field="do_not_merge" data-index="${index}" value="${escapeHtml((row.do_not_merge || []).join(", "))}"></td>
+    <td class="glossary-delete-cell"><button type="button" class="glossary-delete" data-delete="${index}" aria-label="Удалить" title="Удалить">×</button></td>
+  </tr>`;
 }
 
 function splitList(value) {
@@ -388,7 +545,44 @@ function splitList(value) {
 function glossaryFieldValue(row, field) {
   if (field === "abbr" || field === "variants" || field === "do_not_merge") return (row[field] || []).join(", ");
   if (field === "replace_in_text") return row.replace_in_text ? "1" : "0";
+  if (field === "uses") return String(termUses(row)).padStart(6, "0");
+  if (field === "type") return glossaryType(row);
+  if (field === "status") return (GLOSSARY_STATUSES.find(([value]) => value === (row.status || "proposed")) || ["", ""])[1];
   return String(row[field] || "");
+}
+
+function termUses(row) {
+  const forms = [row.canonical, ...(row.variants || []), ...(row.abbr || [])]
+    .map((item) => String(item || "").trim())
+    .filter(Boolean)
+    .sort((left, right) => right.length - left.length);
+  const text = (state.cleaned || []).map((item) => item.text || "").join("\n");
+  if (!forms.length || !text) return 0;
+  const lower = text.toLocaleLowerCase("ru");
+  const taken = new Array(text.length).fill(false);
+  let count = 0;
+  for (const form of forms) {
+    const needle = form.toLocaleLowerCase("ru");
+    let from = 0;
+    while (from <= lower.length - needle.length) {
+      const at = lower.indexOf(needle, from);
+      if (at < 0) break;
+      const end = at + needle.length;
+      const before = at === 0 ? "" : text[at - 1];
+      const after = end >= text.length ? "" : text[end];
+      const free = taken.slice(at, end).every((flag) => !flag);
+      if (termBound(before) && termBound(after) && free) {
+        for (let index = at; index < end; index += 1) taken[index] = true;
+        count += 1;
+      }
+      from = at + 1;
+    }
+  }
+  return count;
+}
+
+function termBound(char) {
+  return !char || !/[0-9A-Za-zА-Яа-яЁё-]/.test(char);
 }
 
 function glossaryOrder() {
@@ -404,8 +598,44 @@ function sortMark(field) {
   return glossarySort.dir > 0 ? " ↑" : " ↓";
 }
 
-function setGlossaryStatus(status, view) {
-  glossaryDraft.forEach((row) => { row.status = status; });
+function markGlossaryRow(view, index) {
+  glossaryCurrent = index;
+  view.querySelectorAll(".glossary-table tbody tr").forEach((row) => {
+    row.classList.toggle("current", Number(row.dataset.row) === index);
+  });
+}
+
+function openGlossaryPopup(input) {
+  closeGlossaryPopup();
+  const box = document.createElement("div");
+  box.className = "glossary-popup";
+  box.innerHTML = `<textarea>${escapeHtml(input.value)}</textarea>`;
+  document.body.appendChild(box);
+  const area = box.querySelector("textarea");
+  const rect = input.getBoundingClientRect();
+  const width = Math.min(420, window.innerWidth - 24);
+  box.style.width = `${width}px`;
+  box.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))}px`;
+  box.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 180)}px`;
+  area.value = input.value;
+  area.focus();
+  area.oninput = () => {
+    input.value = area.value;
+    const row = glossaryDraft[Number(input.dataset.index)];
+    row.variants = splitList(area.value);
+    dirty = true;
+  };
+  glossaryPopup = {box, input};
+}
+
+function closeGlossaryPopup() {
+  if (!glossaryPopup) return;
+  glossaryPopup.box.remove();
+  glossaryPopup = null;
+}
+
+function setGlossaryStatus(status, view, indexes) {
+  (indexes || glossaryDraft.map((_, index) => index)).forEach((index) => { glossaryDraft[index].status = status; });
   dirty = true;
   glossary(view);
 }
@@ -413,6 +643,182 @@ function setGlossaryStatus(status, view) {
 function fitTermBox(box) {
   box.style.height = "auto";
   box.style.height = `${box.scrollHeight + 2}px`;
+}
+
+function queries(view) {
+  closeQueriesPopup();
+  if (!queriesDraft) {
+    queriesDraft = (state.query_variants || []).map((row) => ({
+      canonical: row.canonical || "",
+      abbr: [...(row.abbr || [])],
+      variants: [...(row.variants || [])],
+      query_variants: [...(row.query_variants || [])],
+      status: row.status || "proposed",
+    }));
+  }
+  const visible = queriesOrder();
+  const rows = visible.map((index, place) => queriesRow(index, place)).join("");
+  const note = queriesLoadNote ? `<p>${escapeHtml(queriesLoadNote)}</p>` : "";
+  view.innerHTML = `<div class="panel">
+    <p>Всего элементов: <strong id="queriesCount">${visible.length}</strong>.</p>
+    ${note}
+    <p class="field-actions"><button id="loadQueries">Загрузить из P3</button> <button id="addQuery">Добавить строку</button> <button id="approveQueries">Утвердить все</button> <button id="cancelQueries">Отменить все</button> <button id="deleteQueries">Удалить всё</button> <button class="primary" id="saveQueries">Сохранить варианты</button>${helpMark("queries_actions")}</p>
+  </div>
+  <table class="glossary-table queries-table"><colgroup><col class="col-num"><col class="col-term"><col class="col-query"><col class="col-status"><col class="col-delete"></colgroup><thead><tr><th class="glossary-num">№</th><th data-sort="canonical">Термин${queriesSortMark("canonical")}</th><th data-sort="query_variants">Варианты запросов${queriesSortMark("query_variants")} ${helpMark("queries_variants")}</th><th data-sort="status">Статус${queriesSortMark("status")}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="5">Записей нет</td></tr>`}</tbody></table>`;
+  view.querySelectorAll("[data-query-field]").forEach((node) => {
+    const write = () => {
+      const row = queriesDraft[Number(node.dataset.index)];
+      const field = node.dataset.queryField;
+      if (field === "query_variants") row[field] = splitList(node.value);
+      else row[field] = node.value;
+      dirty = true;
+    };
+    node.oninput = write;
+    node.onchange = write;
+    node.addEventListener("focus", () => markQueriesRow(view, Number(node.dataset.index)));
+    node.addEventListener("mousedown", () => {
+      markQueriesRow(view, Number(node.dataset.index));
+      if (node.dataset.queryField === "query_variants") openQueriesPopup(node);
+      else closeQueriesPopup();
+    });
+    if (node.dataset.queryField === "canonical") {
+      fitTermBox(node);
+      requestAnimationFrame(() => fitTermBox(node));
+      node.addEventListener("input", () => fitTermBox(node));
+    }
+  });
+  bindHelp(view);
+  view.querySelectorAll("th[data-sort]").forEach((header) => {
+    header.onclick = (event) => {
+      if (event.target.closest(".q")) return;
+      const field = header.dataset.sort;
+      if (queriesSort.field === field) queriesSort.dir *= -1;
+      else queriesSort = {field, dir: 1};
+      queries(view);
+    };
+  });
+  view.querySelector("#loadQueries").onclick = async () => {
+    const result = await post({action: "query_load"}, false);
+    if (!result || result.happened) return;
+    queriesDraft = (result.entries || []).map((row) => ({
+      canonical: row.canonical || "",
+      abbr: [...(row.abbr || [])],
+      variants: [...(row.variants || [])],
+      query_variants: [...(row.query_variants || [])],
+      status: row.status || "proposed",
+    }));
+    queriesLoadNote = result.message || `Из P3 загружено записей: ${result.loaded || 0}. Всего в списке: ${result.total || 0}. Сохраните список после проверки.`;
+    dirty = true;
+    queries(view);
+  };
+  view.querySelector("#approveQueries").onclick = () => setQueriesStatus("approved", view, visible);
+  view.querySelector("#cancelQueries").onclick = () => setQueriesStatus("proposed", view, visible);
+  view.querySelector("#deleteQueries").onclick = () => {
+    if (!queriesDraft.length) return;
+    if (!confirm("Будут удалены все записи вариантов запросов на этом экране. Глоссарий не изменится. Чтобы удаление попало в файл, после этого нажмите «Сохранить варианты». Продолжить?")) return;
+    queriesDraft = [];
+    dirty = true;
+    queries(view);
+  };
+  view.querySelector("#addQuery").onclick = () => {
+    queriesDraft.push({canonical: "", abbr: [], variants: [], query_variants: [], status: "proposed"});
+    dirty = true;
+    queries(view);
+  };
+  view.querySelector("#saveQueries").onclick = async () => {
+    const entries = queriesDraft.filter((row) => String(row.canonical || "").trim());
+    const result = await post({action: "query_save", entries}, false);
+    if (result && result.ok) {
+      queriesDraft = null;
+      queriesLoadNote = result.message || "Варианты запросов сохранены.";
+      dirty = false;
+      await reload();
+      queriesLoadNote = result.message || "Варианты запросов сохранены.";
+      queries(document.getElementById("view"));
+    }
+  };
+  view.querySelectorAll("[data-query-delete]").forEach((button) => {
+    button.onclick = () => {
+      const index = Number(button.dataset.queryDelete);
+      queriesDraft.splice(index, 1);
+      dirty = true;
+      queries(view);
+    };
+  });
+}
+
+function queriesRow(index, place) {
+  const row = queriesDraft[index];
+  const status = row.status || "proposed";
+  const statusOptions = GLOSSARY_STATUSES.map(([value, label]) => `<option value="${value}"${status === value ? " selected" : ""}>${label}</option>`).join("");
+  return `<tr data-row="${index}" class="${queriesCurrent === index ? "current" : ""}">
+    <td class="glossary-num">${place + 1}</td>
+    <td class="glossary-term"><textarea data-query-field="canonical" data-index="${index}" rows="1">${escapeHtml(row.canonical || "")}</textarea></td>
+    <td><input data-query-field="query_variants" data-index="${index}" readonly value="${escapeHtml((row.query_variants || []).join(", "))}"></td>
+    <td><select data-query-field="status" data-index="${index}">${statusOptions}</select></td>
+    <td class="glossary-delete-cell"><button type="button" class="glossary-delete" data-query-delete="${index}" aria-label="Удалить" title="Удалить">×</button></td>
+  </tr>`;
+}
+
+function queriesFieldValue(row, field) {
+  if (field === "query_variants") return (row.query_variants || []).join(", ");
+  if (field === "status") return (GLOSSARY_STATUSES.find(([value]) => value === (row.status || "proposed")) || ["", ""])[1];
+  return String(row[field] || "");
+}
+
+function queriesOrder() {
+  return queriesDraft.map((_, index) => index).sort((left, right) => {
+    const compared = queriesFieldValue(queriesDraft[left], queriesSort.field)
+      .localeCompare(queriesFieldValue(queriesDraft[right], queriesSort.field), "ru", {sensitivity: "base", numeric: true});
+    return compared ? compared * queriesSort.dir : left - right;
+  });
+}
+
+function queriesSortMark(field) {
+  if (queriesSort.field !== field) return "";
+  return queriesSort.dir > 0 ? " ↑" : " ↓";
+}
+
+function markQueriesRow(view, index) {
+  queriesCurrent = index;
+  view.querySelectorAll(".queries-table tbody tr").forEach((row) => {
+    row.classList.toggle("current", Number(row.dataset.row) === index);
+  });
+}
+
+function openQueriesPopup(input) {
+  closeQueriesPopup();
+  const box = document.createElement("div");
+  box.className = "glossary-popup";
+  box.innerHTML = `<textarea>${escapeHtml(input.value)}</textarea>`;
+  document.body.appendChild(box);
+  const area = box.querySelector("textarea");
+  const rect = input.getBoundingClientRect();
+  const width = Math.min(420, window.innerWidth - 24);
+  box.style.width = `${width}px`;
+  box.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))}px`;
+  box.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 180)}px`;
+  area.value = input.value;
+  area.focus();
+  area.oninput = () => {
+    input.value = area.value;
+    const row = queriesDraft[Number(input.dataset.index)];
+    row.query_variants = splitList(area.value);
+    dirty = true;
+  };
+  queriesPopup = {box, input};
+}
+
+function closeQueriesPopup() {
+  if (!queriesPopup) return;
+  queriesPopup.box.remove();
+  queriesPopup = null;
+}
+
+function setQueriesStatus(status, view, indexes) {
+  (indexes || queriesDraft.map((_, index) => index)).forEach((index) => { queriesDraft[index].status = status; });
+  dirty = true;
+  queries(view);
 }
 
 function prompts(view) {
@@ -423,13 +829,14 @@ function prompts(view) {
   view.innerHTML = `<div class="split"><div>${list}</div><div class="card">
     <p>Модель: ${escapeHtml(budget.model || "")}. Температура: ${budget.temperature}. Ключ доступа не показывается.</p>
     <p>Предел за сутки: ${budget.limit} ₽. Расход сегодня: ${budget.spent} ₽. Остаток: ${budget.left} ₽.</p>
-    <p><label>Суточный предел <input id="dailyLimit" type="number" value="${budget.limit || 1000}"></label> <button id="saveLimit">Сохранить предел</button></p>
+    <p class="field-actions"><label>Суточный предел <input id="dailyLimit" type="number" value="${budget.limit || 1000}"></label> <label>Ожидание ответа, с <input id="modelTimeout" type="number" min="30" max="600" value="${budget.timeout_s || 60}"></label> <button id="saveLimit">Сохранить настройки</button>${helpMark("prompts_limit")}</p>
     ${current ? `<p>${current.id} · ${escapeHtml(current.title)} · уровень ${escapeHtml(current.level)}</p>
     ${current.answer_format ? "" : "<p class='warn'>Формат ответа убран. Ответ может не пройти проверку.</p>"}
+    <p class="field-actions">Текст промпта${helpMark("prompts_text")}</p>
     <textarea id="promptText" class="edit">${escapeHtml(current.text)}</textarea>
     <p><label>Уровень <select id="promptLevel"><option value="base">общий</option><option value="domain">предметная область</option><option value="document">документ</option></select></label></p>
-    <p><button class="primary" id="savePrompt">Сохранить</button> <button id="restorePrompt">Вернуть исходный</button> <button id="previewPrompt">Показать запрос</button></p>
-    <p><button id="trialPrompt">Пробный запуск</button> <button id="runPrompt">Получить предложения</button></p>
+    <p class="field-actions"><button class="primary" id="savePrompt">Сохранить</button> <button id="restorePrompt">Вернуть исходный</button> <button id="previewPrompt">Показать запрос</button>${helpMark("prompts_text")}</p>
+    <p class="field-actions"><button id="trialPrompt">Пробный запуск</button> <button id="runPrompt">Получить предложения</button>${helpMark("prompts_paid")}</p>
     <pre id="promptOut"></pre>` : "<p>Промптов нет.</p>"}
   </div></div>`;
   view.querySelectorAll("[data-prompt]").forEach((button) => {
@@ -438,7 +845,7 @@ function prompts(view) {
   if (!current) return;
   view.querySelector("#promptLevel").value = current.level === "supply" ? "document" : current.level;
   view.querySelector("#promptText").oninput = () => { dirty = true; };
-  view.querySelector("#saveLimit").onclick = () => post({action: "budget_save", settings: {daily_limit_rub: Number(view.querySelector("#dailyLimit").value)}});
+  view.querySelector("#saveLimit").onclick = () => post({action: "budget_save", settings: {daily_limit_rub: Number(view.querySelector("#dailyLimit").value), timeout_s: Number(view.querySelector("#modelTimeout").value)}});
   view.querySelector("#savePrompt").onclick = async () => {
     await post({action: "prompt_save", id: current.id, text: view.querySelector("#promptText").value, level: view.querySelector("#promptLevel").value});
     dirty = false;
@@ -450,6 +857,7 @@ function prompts(view) {
   };
   view.querySelector("#trialPrompt").onclick = () => runPaid(current.id, true);
   view.querySelector("#runPrompt").onclick = () => runPaid(current.id, false);
+  bindHelp(view);
 }
 
 async function runPaid(promptId, trial) {
@@ -475,8 +883,22 @@ async function runAllPrompts() {
 async function startRun(payload) {
   const data = await post(payload, false);
   if (!data || data.happened) return;
+  runMinimized = false;
   drawRun(data.progress || {status: "running", message: "Запуск начат."});
   watchRun();
+}
+
+function toggleRunPanel() {
+  runMinimized = !runMinimized;
+  drawRun((state && state.progress) || {});
+}
+
+async function closeRunPanel() {
+  const status = ((state && state.progress) || {}).status || "idle";
+  if (status === "running") return;
+  const result = await post({action: "progress_dismiss"});
+  if (result && result.happened) return;
+  runMinimized = false;
 }
 
 function watchRun() {
@@ -506,6 +928,11 @@ function drawRun(progress) {
   const status = (progress && progress.status) || "idle";
   const onRunScreen = screen === "overview" || screen === "prompts";
   panel.hidden = status === "idle" || (!onRunScreen && status !== "running");
+  panel.classList.toggle("minimized", runMinimized);
+  const minButton = document.getElementById("runMin");
+  const closeButton = document.getElementById("runClose");
+  if (minButton) minButton.textContent = runMinimized ? "Развернуть" : "Свернуть";
+  if (closeButton) closeButton.hidden = status === "running";
   if (panel.hidden) return;
   const total = Number(progress.total || 0);
   const stage = Number(progress.stage || 0);
@@ -520,8 +947,8 @@ function drawRun(progress) {
   document.getElementById("runDone").innerHTML = (progress.done || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("");
   const reports = progress.reports || [];
   document.getElementById("runReport").innerHTML = reports.length
-    ? `<table><thead><tr><th>Промпт</th><th>Принято</th><th>Отклонено</th><th>Расход, ₽</th><th>Итог</th></tr></thead><tbody>${
-        reports.map((row) => `<tr><td>${escapeHtml(row.prompt || "")}</td><td>${row.accepted ?? 0}</td><td>${row.rejected ?? 0}</td><td>${row.rub ?? ""}</td><td>${escapeHtml(row.error || "готово")}</td></tr>`).join("")
+    ? `<table><thead><tr><th>Промпт</th><th>Код</th><th>Завершение</th><th>Принято</th><th>Отклонено</th><th>Расход, ₽</th><th>Итог</th></tr></thead><tbody>${
+        reports.map((row) => `<tr><td>${escapeHtml(row.prompt || "")}</td><td>${escapeHtml(row.http_status ?? "")}</td><td>${escapeHtml(row.finish_reason || "")}</td><td>${row.accepted ?? 0}</td><td>${row.rejected ?? 0}</td><td>${row.rub ?? ""}</td><td>${escapeHtml(row.error || row.message || "готово")}</td></tr>`).join("")
       }</tbody></table>`
     : "";
   const err = document.getElementById("runError");
@@ -542,8 +969,8 @@ function text(view) {
     const marked = markChanges(before, after);
     return `<tr><td>${row.id}</td><td>${escapeHtml(kindLabel(row))}</td><td>${marked.before}</td><td class="after" data-id="${escapeHtml(row.id)}" data-text="${escapeHtml(after)}">${marked.after}</td><td>${escapeHtml(reason)}</td></tr>`;
   }).join("");
-  view.innerHTML = `<p><button id="toTop">На верх</button></p>
-    <table><thead><tr><th>Абзац</th><th>Вид</th><th>Было</th><th>Стало</th><th>Причина</th></tr></thead><tbody>${rows}</tbody></table>
+  view.innerHTML = `<p class="field-actions"><button id="toTop">На верх</button>${helpMark("text_top")}</p>
+    <table><thead><tr><th>Абзац</th><th>Вид</th><th>Было</th><th>Стало ${helpMark("text_after")}</th><th>Причина</th></tr></thead><tbody>${rows}</tbody></table>
     <button class="to-top" id="toTopFloat">На верх</button>`;
   const goTop = () => window.scrollTo({top: 0, behavior: "smooth"});
   view.querySelector("#toTop").onclick = goTop;
@@ -621,11 +1048,11 @@ function lcs(left, right) {
 function chunking(view) {
   const cfg = state.chunking;
   view.innerHTML = `<div class="panel">
-    <label>Способ <span class="q" data-help="mode">?</span>
+    <label>Способ ${helpMark("mode")}
       <select id="mode"><option value="sections">по разделам</option><option value="continuous">сплошной текст</option></select></label>
-    <label>Размер <span class="q" data-help="size">?</span><input id="size" type="number" value="${cfg.size}"></label>
-    <label>Перекрытие <span class="q" data-help="overlap">?</span><input id="overlap" type="number" value="${cfg.overlap}"></label>
-    <p><button id="calc">Рассчитать</button> <button class="primary" id="apply">Применить</button></p>
+    <label>Размер ${helpMark("size")}<input id="size" type="number" value="${cfg.size}"></label>
+    <label>Перекрытие ${helpMark("overlap")}<input id="overlap" type="number" value="${cfg.overlap}"></label>
+    <p class="field-actions"><button id="calc">Рассчитать</button> <button class="primary" id="apply">Применить</button>${helpMark("chunking_actions")}</p>
     <div id="calcOut"></div>
   </div>`;
   view.querySelector("#mode").value = cfg.mode;
@@ -659,9 +1086,9 @@ function chunks(view) {
   const list = state.chunks.map((row) => `<button data-pos="${row.position}" class="${row.position === currentChunk ? "current" : ""}">${chunkLabel(row)}</button>`).join("");
   const related = relatedChunks(chunk).map((row) => `<button data-pos="${row.position}" class="${row.position === currentChunk ? "current" : ""}">${row.position}</button>`).join("");
   const links = state.links.filter((row) => row.position === chunk.position).map((row) => `<li>${row.kind === "external" ? "Внешняя" : "Раздел"}: ${escapeHtml(row.label || row.target)}${row.confirmed === false ? " · Не подтверждена" : ""}</li>`).join("");
-  view.innerHTML = `<div class="split"><div class="chunk-nums">${list}</div><div class="card">
-    <p>Чанк ${chunk.position}. Нумерация с нуля.</p>
-    <p>Связанные чанки</p>
+  view.innerHTML = `<div class="split"><div class="chunk-nums">${list}${helpMark("chunks_list")}</div><div class="card">
+    <p class="field-actions">Чанк ${chunk.position}. Нумерация с нуля.</p>
+    <p class="field-actions">Связанные чанки${helpMark("chunks_related")}</p>
     <div class="chunk-related">${related}</div>
     <pre>${escapeHtml(chunk.text)}</pre>
     <p>Абзацы: ${escapeHtml(((chunk.metadata || {}).source_ids) || "")}</p>
@@ -681,6 +1108,7 @@ function chunks(view) {
   view.querySelectorAll("[data-pos]").forEach((button) => {
     button.onclick = () => { currentChunk = Number(button.dataset.pos); chunks(view); };
   });
+  bindHelp(view);
 }
 
 function chunkLabel(chunk) {
@@ -707,7 +1135,7 @@ function relatedChunks(chunk) {
 }
 
 function files(view) {
-  view.innerHTML = `<div class="panel">${(state.files || []).map((name) => `<p><button data-file="${name}">${name}</button></p>`).join("")}<pre id="file"></pre></div>`;
+  view.innerHTML = `<div class="panel"><p class="field-actions">Файлы сборки${helpMark("files_list")}</p>${(state.files || []).map((name) => `<p><button data-file="${name}">${name}</button></p>`).join("")}<pre id="file"></pre></div>`;
   view.querySelectorAll("[data-file]").forEach((button) => {
     button.onclick = async () => {
       view.querySelector("#file").textContent = await (await fetch("/api/file?name=" + encodeURIComponent(button.dataset.file))).text();
@@ -720,7 +1148,7 @@ function stats(view) {
   const avg = lengths.length ? Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length) : 0;
   const log = (state.log || []).map((row) => `<tr><td>${row.time}</td><td>${row.step}</td><td>${row.level}</td><td>${escapeHtml(row.reason)}</td></tr>`).join("");
   view.innerHTML = `<div class="panel"><p>Чанков: ${lengths.length}. Средняя длина: ${avg}. Открытых вопросов: ${state.open_questions}.</p></div>
-    <table><thead><tr><th>Время</th><th>Шаг</th><th>Уровень</th><th>Причина</th></tr></thead><tbody>${log}</tbody></table>`;
+    <table><thead><tr><th>Время</th><th>Шаг</th><th>Уровень</th><th>Причина ${helpMark("stats_log")}</th></tr></thead><tbody>${log}</tbody></table>`;
 }
 
 async function post(payload, refresh = true) {
@@ -787,17 +1215,52 @@ function drawStatus() {
   box.textContent = "Сборка актуальна.";
 }
 
+function helpItems(value) {
+  if (Array.isArray(value)) return value.map((item) => String(item || "").trim()).filter(Boolean);
+  const text = String(value || "").trim();
+  return text ? [text] : [];
+}
+
+function fillTip(value) {
+  const box = document.getElementById("tipText");
+  box.replaceChildren(...helpItems(value).map((item) => {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = item;
+    return paragraph;
+  }));
+}
+
+function placeTip(tip, anchor) {
+  const gap = 8;
+  tip.classList.remove("wrap");
+  tip.style.width = "max-content";
+  tip.hidden = false;
+  const limit = window.innerWidth - gap * 2;
+  if (tip.scrollWidth > limit) {
+    tip.classList.add("wrap");
+    tip.style.width = limit + "px";
+  } else {
+    tip.style.width = tip.scrollWidth + "px";
+  }
+  const rect = anchor.getBoundingClientRect();
+  const box = tip.getBoundingClientRect();
+  let left = rect.left;
+  let top = rect.bottom + 6;
+  if (left + box.width > window.innerWidth - gap) left = window.innerWidth - box.width - gap;
+  if (left < gap) left = gap;
+  if (top + box.height > window.innerHeight - gap) top = rect.top - box.height - 6;
+  if (top < gap) top = gap;
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+}
+
 function bindHelp(view) {
   view.querySelectorAll(".q").forEach((node) => {
     node.onclick = (event) => {
+      event.preventDefault();
       event.stopPropagation();
-      const tip = document.getElementById("tip");
-      const rect = node.getBoundingClientRect();
-      document.getElementById("tipText").textContent = help.fields[node.dataset.help] || "";
-      tip.hidden = false;
-      const width = 280;
-      tip.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + "px";
-      tip.style.top = (rect.bottom + 6) + "px";
+      fillTip((help.fields || {})[node.dataset.help]);
+      placeTip(document.getElementById("tip"), node);
     };
   });
 }

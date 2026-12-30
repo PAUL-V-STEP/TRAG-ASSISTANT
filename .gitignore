@@ -55,6 +55,7 @@ decisions.yaml
 report.md
 log.jsonl
 glossary.yaml
+query_variants.yaml
 !prep/_profiles/*/glossary.yaml
 prep/*/out/
 prep/spend.jsonl

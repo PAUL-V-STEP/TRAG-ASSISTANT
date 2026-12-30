@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from tests.prep.docx_fixture import write_docx
-from trag_prep.build import build_document
+from trag_prep.build import build_document, current_build_dir
 from trag_prep.chunking import chunk_kb, covers_text, validate_chunking
 from trag_prep.errors import PrepError
 from trag_prep.links import find_links
@@ -75,6 +76,22 @@ def test_preview_build_does_not_write_final_files(tmp_path: Path) -> None:
     assert b"\r" not in kb
 
 
+def test_current_build_dir_follows_latest_manifest(tmp_path: Path) -> None:
+    doc = tmp_path / "doc"
+    preview = doc / "out" / "preview"
+    preview.mkdir(parents=True)
+    preview_manifest = preview / "manifest.json"
+    final_manifest = doc / "out" / "manifest.json"
+    preview_manifest.write_text("{}", encoding="utf-8")
+    assert current_build_dir(doc) == preview
+    final_manifest.write_text("{}", encoding="utf-8")
+    os.utime(preview_manifest, (1, 1))
+    os.utime(final_manifest, (2, 2))
+    assert current_build_dir(doc) == doc / "out"
+    os.utime(preview_manifest, (3, 3))
+    assert current_build_dir(doc) == preview
+
+
 def test_two_preview_builds_have_same_hash(tmp_path: Path) -> None:
     doc = _document_dir(tmp_path)
     build_document(doc, preview_only=True)
@@ -105,6 +122,8 @@ def test_both_chunk_modes_cover_text() -> None:
         {"designation": "Учебный документ"},
     )
     kb = render_kb(sections)
+    assert sections[1]["heading"] == "1.1"
+    assert "слово" not in sections[1]["heading"]
     for mode in ("sections", "continuous"):
         settings = dict(SETTINGS)
         settings["mode"] = mode
@@ -178,8 +197,8 @@ def test_section_title_inside_subsection_is_not_a_link() -> None:
         },
         {
             "number": "1.1",
-            "title": "ПУНКТ 1.1",
-            "heading": "1.1 ПУНКТ 1.1",
+            "title": "",
+            "heading": "1.1",
             "temporary_title": True,
             "blocks": [],
         },

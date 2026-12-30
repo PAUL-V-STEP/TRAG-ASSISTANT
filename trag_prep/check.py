@@ -37,7 +37,7 @@ def run_checks(
                 problems.append(f"К-01: текст {element['id']} не попал в сборку")
         elif element["text"] not in kb_text:
             problems.append(f"К-01: текст {element['id']} не попал в сборку")
-        if element.get("owner_edit"):
+        if element.get("owner_edit") or element.get("glossary_edit"):
             continue
         if numbers_of(element.get("text_before", element["text"])) != numbers_of(element["text"]):
             problems.append(f"К-02: изменились числа в {element['id']}")

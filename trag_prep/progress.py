@@ -44,6 +44,15 @@ def reset_progress() -> None:
         _JOB = None
 
 
+def dismiss_progress(document_dir: Path) -> dict[str, Any]:
+    reset_progress()
+    state = idle_progress()
+    path = progress_path(document_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_json(path, state)
+    return state
+
+
 def current_progress(document_dir: Path) -> dict[str, Any]:
     with _LOCK:
         if _JOB is not None:

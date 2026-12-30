@@ -13,7 +13,7 @@ from typing import Any, Callable
 import yaml
 
 from trag_prep.errors import PrepError
-from trag_prep.glossary import load_entries, merge_entry, normalize_glossary_row, save_entries, term_key
+from trag_prep.glossary import lemma_key, load_entries, merge_entry, normalize_glossary_row, save_entries, term_key
 from trag_prep.io_text import sha256_bytes, write_json, write_text
 from trag_prep.profiles import PREP_ROOT, PROJECT_ROOT, load_document, load_profile, load_yaml
 from trag_prep.prompts import PROMPT_IDS, assembled_request, load_prompt
@@ -29,7 +29,20 @@ def load_prep_settings() -> dict[str, Any]:
         "temperature": float(data.get("temperature", 0)),
         "daily_limit_rub": float(data.get("daily_limit_rub", 1000)),
         "max_tokens": int(data.get("max_tokens", 12000)),
+        "timeout_s": _timeout_s(data.get("timeout_s")),
     }
+
+
+def _timeout_s(value: Any) -> float:
+    if value in (None, ""):
+        raw = os.environ.get("LLM_TIMEOUT_S") or 60
+    else:
+        raw = value
+    try:
+        timeout = float(raw)
+    except (TypeError, ValueError):
+        timeout = 60.0
+    return min(600.0, max(30.0, timeout))
 
 
 def save_prep_settings(settings: dict[str, Any]) -> dict[str, Any]:
@@ -38,6 +51,8 @@ def save_prep_settings(settings: dict[str, Any]) -> dict[str, Any]:
         current["daily_limit_rub"] = float(settings["daily_limit_rub"])
     if "temperature" in settings:
         current["temperature"] = float(settings["temperature"])
+    if "timeout_s" in settings:
+        current["timeout_s"] = _timeout_s(settings.get("timeout_s"))
     write_text(PREP_ROOT / "settings.yaml", yaml.safe_dump(current, allow_unicode=True, sort_keys=False))
     return current
 
@@ -93,6 +108,7 @@ def budget_state() -> dict[str, Any]:
         "limit": limit,
         "spent": spent,
         "left": round(limit - spent, 4),
+        "timeout_s": settings["timeout_s"],
         **model_info(),
     }
 
@@ -143,6 +159,8 @@ def propose_document(
         out = document_dir / "out" / "propose"
         out.mkdir(parents=True, exist_ok=True)
         write_text(out / f"{prompt_id}.txt", answer)
+        finish = raw.get("finish_reason") if isinstance(raw, dict) else None
+        http_status = raw.get("http_status") if isinstance(raw, dict) else None
         write_json(
             out / f"{prompt_id}.json",
             {
@@ -151,11 +169,21 @@ def propose_document(
                 "model": model_info()["model"],
                 "rub": cost,
                 "trial": trial,
-                "finish_reason": raw.get("finish_reason") if isinstance(raw, dict) else None,
+                "finish_reason": finish,
+                "http_status": http_status,
             },
         )
         _note(on_progress, message=f"Проверяется ответ {prompt_id}.")
-        report = _report_answer(document_dir, prompt_id, answer, cleaned, cost, trial)
+        report = _report_answer(
+            document_dir,
+            prompt_id,
+            answer,
+            cleaned,
+            cost,
+            trial,
+            finish_reason=finish,
+            http_status=http_status,
+        )
         reports.append(report)
         done.append(_done_line(report))
         _note(
@@ -177,7 +205,13 @@ def _done_line(report: dict[str, Any]) -> str:
     prompt = report.get("prompt") or ""
     if report.get("error"):
         return f"{prompt}: {report['error']}"
-    return f"{prompt}: принято {report.get('accepted', 0)}, отклонено {report.get('rejected', 0)}, {report.get('rub', 0)} ₽"
+    code = report.get("http_status")
+    finish = report.get("finish_reason") or "не указано"
+    code_text = f"код {code}" if code else "код не указан"
+    return (
+        f"{prompt}: ответ получен, {code_text}, завершение {finish}. "
+        f"Принято {report.get('accepted', 0)}, отклонено {report.get('rejected', 0)}, {report.get('rub', 0)} ₽"
+    )
 
 
 def _report_answer(
@@ -187,13 +221,19 @@ def _report_answer(
     cleaned: list[dict[str, Any]],
     cost: float,
     trial: bool,
+    finish_reason: Any = None,
+    http_status: Any = None,
 ) -> dict[str, Any]:
+    meta = {"finish_reason": finish_reason or "", "http_status": http_status}
     if not str(answer or "").strip():
-        return {"prompt": prompt_id, "accepted": 0, "rejected": 1, "error": "модель вернула пустой ответ", "rub": cost, "answer": None}
+        reason = "Модель вернула пустой ответ."
+        if finish_reason:
+            reason = f"Модель вернула пустой ответ. Завершение: {finish_reason}."
+        return {"prompt": prompt_id, "accepted": 0, "rejected": 1, "error": reason, "rub": cost, "answer": None, **meta}
     try:
         data = parse_answer(answer)
     except (ValueError, json.JSONDecodeError):
-        return {"prompt": prompt_id, "accepted": 0, "rejected": 1, "error": "ответ не JSON", "rub": cost, "answer": None}
+        return {"prompt": prompt_id, "accepted": 0, "rejected": 1, "error": "Ответ модели не JSON.", "rub": cost, "answer": None, **meta}
     profile = load_profile(str(load_document(document_dir)["profile"]))
     checked = verify_answer(
         prompt_id,
@@ -212,7 +252,20 @@ def _report_answer(
         "answer": data if trial else None,
         "rub": cost,
         "error": "",
+        "finish_reason": finish_reason or "",
+        "http_status": http_status,
+        "message": _success_message(http_status, finish_reason),
     }
+
+
+def _success_message(http_status: Any, finish_reason: Any) -> str:
+    code = f"код {http_status}" if http_status else "код не указан"
+    finish = finish_reason or "не указано"
+    if finish_reason == "length":
+        return f"Ответ получен, {code}, но модель остановилась по пределу длины."
+    if finish_reason and finish_reason != "stop":
+        return f"Ответ получен, {code}, завершение {finish}."
+    return f"Ответ получен, {code}, завершение {finish}."
 
 
 def _check_budget(estimate: dict[str, Any], limit_rub: float | None) -> None:
@@ -234,7 +287,7 @@ def _call_model(text: str) -> dict[str, Any]:
         raise PrepError("Ключ доступа не задан.", "модель", "задать ключ в настройках проекта")
     settings = load_prep_settings()
     info = model_info()
-    timeout = float(os.environ.get("LLM_TIMEOUT_S") or 60)
+    timeout = float(settings["timeout_s"])
     base = (os.environ.get("PROXYAPI_BASE_URL") or "https://api.proxyapi.ru/v1").rstrip("/")
     payload = {
         "model": info["model"],
@@ -244,15 +297,15 @@ def _call_model(text: str) -> dict[str, Any]:
         "reasoning_effort": os.environ.get("LLM_REASONING_EFFORT") or "none",
         "messages": [{"role": "user", "content": text}],
     }
-    body = _post_model(base + "/chat/completions", payload, key, timeout)
+    body, http_status = _post_model(base + "/chat/completions", payload, key, timeout)
     choice = ((body.get("choices") or [{}])[0]) or {}
     text_out = _message_text(choice.get("message") or {})
     finish = str(choice.get("finish_reason") or "")
     if not text_out.strip():
-        reason = "модель вернула пустой ответ"
+        reason = f"Модель вернула пустой ответ. Код {http_status}."
         if finish:
-            reason += f", finish_reason={finish}"
-        raise PrepError(reason + ".", "модель", "повторить запуск или проверить настройки модели")
+            reason = f"Модель вернула пустой ответ. Код {http_status}. Завершение: {finish}."
+        raise PrepError(reason, "модель", "повторить запуск или проверить настройки модели")
     usage = body.get("usage") or {}
     info = model_info()
     rub = None
@@ -261,10 +314,50 @@ def _call_model(text: str) -> dict[str, Any]:
             int(usage.get("prompt_tokens") or 0) * float(info["input_rub_per_million"])
             + int(usage.get("completion_tokens") or 0) * float(info["output_rub_per_million"])
         ) / 1_000_000
-    return {"text": text_out, "rub": rub, "finish_reason": finish}
+    return {"text": text_out, "rub": rub, "finish_reason": finish, "http_status": http_status}
 
 
-def _post_model(url: str, payload: dict[str, Any], key: str, timeout: float) -> dict[str, Any]:
+_HTTP_HELP = {
+    400: ("Поставщик модели отклонил запрос.", "проверить промпт и настройки модели"),
+    401: ("Ключ доступа отклонён.", "проверить ключ в настройках проекта"),
+    403: ("Доступ к модели запрещён.", "проверить ключ и доступ к модели"),
+    404: ("Адрес модели не найден.", "проверить адрес поставщика"),
+    408: ("Поставщик модели не дождался запроса.", "повторить позже"),
+    429: ("Слишком много запросов к модели.", "подождать и повторить"),
+    500: ("Поставщик модели сообщил о внутренней ошибке.", "повторить позже"),
+    502: ("Поставщик модели временно недоступен.", "повторить позже"),
+    503: ("Модель сейчас недоступна.", "повторить позже"),
+    504: ("Поставщик модели не ответил вовремя.", "увеличить время ожидания и повторить"),
+}
+
+
+def explain_http_error(code: int, detail: str = "") -> tuple[str, str]:
+    happened, action = _HTTP_HELP.get(int(code), ("Модель не ответила.", "повторить позже"))
+    text = f"{happened} Код {int(code)}."
+    clean = " ".join(str(detail or "").split())
+    if clean:
+        text = f"{text} {clean[:200]}"
+    return text, action
+
+
+def _http_detail(exc: urllib.error.HTTPError) -> str:
+    try:
+        raw = exc.read().decode("utf-8", errors="replace")
+    except OSError:
+        return str(exc.reason or "")
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        return raw
+    if isinstance(data, dict):
+        err = data.get("error")
+        if isinstance(err, dict):
+            return str(err.get("message") or err.get("code") or "")
+        return str(data.get("message") or data.get("error") or "")
+    return raw
+
+
+def _post_model(url: str, payload: dict[str, Any], key: str, timeout: float) -> tuple[dict[str, Any], int]:
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -273,17 +366,39 @@ def _post_model(url: str, payload: dict[str, Any], key: str, timeout: float) -> 
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return json.loads(response.read().decode("utf-8"))
+            status = int(getattr(response, "status", 200) or 200)
+            raw = response.read().decode("utf-8")
+            try:
+                return json.loads(raw), status
+            except json.JSONDecodeError:
+                raise PrepError(
+                    f"Поставщик модели вернул ответ не в JSON. Код {status}.",
+                    "модель",
+                    "повторить позже",
+                ) from None
     except urllib.error.HTTPError as exc:
-        if exc.code == 400 and "temperature" in str(exc.reason).lower() and "temperature" in payload:
+        detail = _http_detail(exc)
+        if exc.code == 400 and "temperature" in detail.lower() and "temperature" in payload:
             retry = dict(payload)
             retry.pop("temperature", None)
             return _post_model(url, retry, key, timeout)
-        raise PrepError(f"Модель не ответила, код {exc.code}.", "propose", "повторить позже") from None
-    except urllib.error.URLError:
-        raise PrepError("Нет связи с моделью.", "propose", "проверить сеть и повторить") from None
+        happened, action = explain_http_error(exc.code, detail)
+        raise PrepError(happened, "модель", action) from None
+    except urllib.error.URLError as exc:
+        reason = str(getattr(exc, "reason", "") or exc)
+        if "timed out" in reason.lower() or isinstance(getattr(exc, "reason", None), TimeoutError):
+            raise PrepError(
+                f"Модель не ответила за {timeout:g} с.",
+                "модель",
+                "увеличить время ожидания на экране Промпты и повторить",
+            ) from None
+        raise PrepError("Нет связи с моделью.", "модель", "проверить сеть и повторить") from None
     except TimeoutError:
-        raise PrepError("Модель не ответила вовремя.", "propose", "повторить позже") from None
+        raise PrepError(
+            f"Модель не ответила за {timeout:g} с.",
+            "модель",
+            "увеличить время ожидания на экране Промпты и повторить",
+        ) from None
 
 
 def _message_text(message: dict[str, Any]) -> str:
@@ -323,7 +438,7 @@ def _apply_proposals(document_dir: Path, prompt_id: str, rows: list[dict[str, An
             decisions.append(card)
     elif prompt_id == "P3":
         entries = load_entries(document_dir)
-        known = {term_key(item.get("canonical")): item for item in entries}
+        known = {lemma_key(item.get("canonical")) or term_key(item.get("canonical")): item for item in entries}
         for row in rows:
             row = normalize_glossary_row({**row, "variants": list(row.get("same_in_doc") or row.get("variants") or [])})
             name = str(row.get("canonical") or "").strip()
@@ -339,13 +454,16 @@ def _apply_proposals(document_dir: Path, prompt_id: str, rows: list[dict[str, An
                 "replace_in_text": False,
                 "do_not_merge": [],
             }
-            key = term_key(name)
+            key = lemma_key(name) or term_key(name)
             if key in known:
                 merge_entry(known[key], incoming)
                 continue
             entries.append(incoming)
             known[key] = incoming
         save_entries(document_dir, entries)
+        from trag_prep.queries import apply_p3_query_rows
+
+        apply_p3_query_rows(document_dir, rows)
     elif prompt_id == "P4":
         for row in rows:
             card = next((item for item in decisions if item.get("type") == "group" and item.get("target") == row.get("from_id")), None)

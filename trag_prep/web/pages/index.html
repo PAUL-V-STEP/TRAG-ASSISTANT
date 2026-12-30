@@ -22,19 +22,27 @@
     </section>
     <div id="error" class="error" hidden></div>
     <div id="runPanel" class="card run-panel" hidden>
-      <p id="runTitle"></p>
-      <p id="runStage"></p>
-      <div class="progress"><div id="runBar"></div></div>
-      <p id="runMessage"></p>
-      <ul id="runDone"></ul>
-      <div id="runReport"></div>
-      <p id="runError" class="error" hidden></p>
+      <div class="run-panel-head">
+        <p id="runTitle"></p>
+        <p class="run-panel-actions">
+          <button type="button" id="runMin">Свернуть</button>
+          <button type="button" id="runClose">Закрыть</button>
+        </p>
+      </div>
+      <div id="runBody">
+        <p id="runStage"></p>
+        <div class="progress"><div id="runBar"></div></div>
+        <p id="runMessage"></p>
+        <ul id="runDone"></ul>
+        <div id="runReport"></div>
+        <p id="runError" class="error" hidden></p>
+      </div>
     </div>
     <div id="view"></div>
   </main>
   <div id="tip" class="tip" hidden role="dialog">
     <button type="button" id="tipClose" aria-label="Закрыть">×</button>
-    <p id="tipText"></p>
+    <div id="tipText"></div>
   </div>
   <div id="editor" class="editor" hidden role="dialog" aria-modal="true">
     <div class="editor-box">
@@ -42,6 +50,7 @@
       <p class="overview-actions">
         <button type="button" id="editorClose">Выход</button>
         <button type="button" class="primary" id="editorSave">Сохранить</button>
+        <button type="button" class="q" data-help="text_after" aria-label="Справка">?</button>
       </p>
     </div>
   </div>

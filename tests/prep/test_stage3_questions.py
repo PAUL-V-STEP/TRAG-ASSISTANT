@@ -7,7 +7,8 @@ from pathlib import Path
 
 from tests.prep.docx_fixture import write_docx
 from trag_prep.build import build_document, clear_build
-from trag_prep.questions import MARK, apply_external_marks, apply_link_decisions, apply_text_edits, ensure_questions, find_questions, load_decisions, needs_rebuild, refresh_quotes, reject_stale_ai, save_paragraph_edit
+from trag_prep.progress import current_progress
+from trag_prep.questions import MARK, apply_external_marks, apply_link_decisions, apply_text_edits, approved_titles, ensure_questions, find_questions, load_decisions, needs_rebuild, refresh_quotes, reject_stale_ai, save_paragraph_edit
 
 
 def test_near_duplicate_and_unclosed_quote_are_found_without_answer() -> None:
@@ -201,6 +202,22 @@ def test_paragraph_edit_marks_rebuild_and_applies(tmp_path: Path) -> None:
     assert any(row["text"] == "1.1. Новый текст пункта." for row in rebuilt)
 
 
+def test_kept_title_does_not_use_paragraph_text() -> None:
+    paragraph = "1.1. Первый пункт содержит достаточно длинный текст без отдельного названия."
+    rows = [{
+        "type": "title",
+        "target": "1.1",
+        "status": "approved",
+        "answer": "keep",
+        "value": paragraph,
+        "quotes": [{"paragraph": "p001", "text": paragraph}],
+    }]
+    assert approved_titles(rows) == {}
+    rows[0]["answer"] = "edit"
+    rows[0]["value"] = "Проверка узла"
+    assert approved_titles(rows) == {"1.1": "Проверка узла"}
+
+
 def test_clear_build_removes_internal_state_and_keeps_settings(tmp_path: Path) -> None:
     source = tmp_path / "sample.docx"
     write_docx(source, ["1. Раздел", "1.1. Текст пункта для проверки удаления."])
@@ -213,6 +230,7 @@ def test_clear_build_removes_internal_state_and_keeps_settings(tmp_path: Path) -
     (doc / "rules.yaml").write_text("[]\n", encoding="utf-8")
     (doc / "chunking.yaml").write_text("{}\n", encoding="utf-8")
     build_document(doc, preview_only=True)
+    assert current_progress(doc)["status"] == "idle"
     (doc / "glossary.yaml").write_text("- canonical: учебный термин\n", encoding="utf-8")
     (doc / "prompts").mkdir()
     (doc / "prompts" / "P1_titles.txt").write_text("правка\n", encoding="utf-8")

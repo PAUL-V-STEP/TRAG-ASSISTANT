@@ -13,12 +13,13 @@ from urllib.parse import parse_qs, urlparse
 
 import yaml
 
-from trag_prep.build import build_document, clear_build, load_chunking, trial_chunks
+from trag_prep.build import build_document, clear_build, current_build_dir, load_chunking, trial_chunks
 from trag_prep.errors import PrepError
 from trag_prep.io_text import sha256_file
 from trag_prep.glossary import load_entries, load_settings, save_entries, save_settings
+from trag_prep.queries import load_p3_query_variants, load_query_rows, save_query_rows
 from trag_prep.profiles import PROJECT_ROOT, load_document, load_profile, load_project_env, merged_rules
-from trag_prep.progress import begin_progress, current_progress, finish_progress, update_progress
+from trag_prep.progress import begin_progress, current_progress, dismiss_progress, finish_progress, update_progress
 from trag_prep.prompts import assembled_request, list_prompts, load_prompt, restore_prompt, restore_version, save_prompt
 from trag_prep.propose import budget_state, propose_document, save_prep_settings
 from trag_prep.questions import (
@@ -118,10 +119,10 @@ class Handler(BaseHTTPRequestHandler):
         document = load_document(DOCUMENT)
         profile = load_profile(str(document["profile"]))
         decisions = load_decisions(DOCUMENT)
-        preview = DOCUMENT / "out" / "preview"
+        current = current_build_dir(DOCUMENT)
         manifest = {}
-        if (preview / "manifest.json").is_file():
-            manifest = json.loads((preview / "manifest.json").read_text(encoding="utf-8"))
+        if (current / "manifest.json").is_file():
+            manifest = json.loads((current / "manifest.json").read_text(encoding="utf-8"))
         final_manifest = {}
         final_path = DOCUMENT / "out" / "manifest.json"
         if final_path.is_file():
@@ -131,8 +132,8 @@ class Handler(BaseHTTPRequestHandler):
             for path in PROJECT_ROOT.glob("*.docx")
             if path.is_file() and not path.name.startswith("~$")
         )
-        chunks = _jsonl(preview / "chunks.jsonl")
-        links = _jsonl(preview / "links.jsonl")
+        chunks = _jsonl(current / "chunks.jsonl")
+        links = _jsonl(current / "links.jsonl")
         cleaned = []
         cleaned_path = DOCUMENT / "out" / "cleaned.json"
         if cleaned_path.is_file():
@@ -141,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
             decisions = refresh_quotes(decisions, cleaned)
             decisions = reject_stale_ai(decisions, cleaned)
         log = []
-        log_path = preview / "log.jsonl"
+        log_path = current / "log.jsonl"
         if log_path.is_file():
             log = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines() if line]
         warnings = []
@@ -171,11 +172,12 @@ class Handler(BaseHTTPRequestHandler):
             "links": links,
             "cleaned": cleaned,
             "log": log,
-            "files": sorted(path.name for path in preview.iterdir()) if preview.is_dir() else [],
+            "files": sorted(path.name for path in current.iterdir() if path.is_file()) if current.is_dir() else [],
             "brand_warning": " ".join(warnings),
             "needs_rebuild": needs_rebuild(DOCUMENT),
             "prompts": list_prompts(DOCUMENT),
             "glossary": load_entries(DOCUMENT),
+            "query_variants": load_query_rows(DOCUMENT),
             "glossary_settings": load_settings(DOCUMENT),
             "budget": budget_state(),
             "progress": current_progress(DOCUMENT),
@@ -185,6 +187,11 @@ class Handler(BaseHTTPRequestHandler):
         action = payload.get("action")
         if action == "build":
             return build_document(DOCUMENT, preview_only=False)
+        if action == "progress_dismiss":
+            with self.server.job_lock:
+                if self.server.job_running:
+                    raise PrepError("Запуск ещё идёт.", "промпты", "дождаться окончания и повторить")
+            return dismiss_progress(DOCUMENT)
         if action == "clear_build":
             if not payload.get("confirm"):
                 raise PrepError("Удаление не подтверждено.", "сборка", "подтвердить удаление")
@@ -220,8 +227,16 @@ class Handler(BaseHTTPRequestHandler):
             save_entries(DOCUMENT, list(payload.get("entries") or []))
             mark_needs_rebuild(DOCUMENT)
             return {"ok": True}
+        if action == "query_save":
+            save_query_rows(DOCUMENT, list(payload.get("entries") or []))
+            rows = load_query_rows(DOCUMENT)
+            return {"ok": True, "total": len(rows), "message": f"Варианты запросов сохранены. Записей: {len(rows)}."}
+        if action == "query_load":
+            return load_p3_query_variants(DOCUMENT)
         if action == "glossary_settings":
-            return save_settings(DOCUMENT, payload.get("settings") or {})
+            saved = save_settings(DOCUMENT, payload.get("settings") or {})
+            mark_needs_rebuild(DOCUMENT)
+            return saved
         if action == "budget_save":
             return save_prep_settings(payload.get("settings") or {})
         if action == "propose":
@@ -232,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
         raise PrepError("Неизвестное действие.", str(action), "обновить страницу")
 
     def _preview_file(self, name: str) -> None:
-        path = (DOCUMENT / "out" / "preview" / Path(name).name)
+        path = current_build_dir(DOCUMENT) / Path(name).name
         if not path.is_file():
             self._json({"happened": "Файл не найден.", "where": name, "action": "сначала выполнить сборку"}, 404)
             return
@@ -327,6 +342,8 @@ def _save_decision(payload: dict[str, Any]) -> dict[str, Any]:
         row["answer"] = payload.get("answer")
         row["value"] = payload.get("value")
         row["reason"] = payload.get("reason") or ""
+        if row.get("type") == "title" and payload.get("answer") == "keep":
+            row["value"] = ""
         if payload.get("answer") == "edit" and not str(payload.get("value") or "").strip():
             raise PrepError("Текст пустой.", str(payload.get("id")), "исправить текст и сохранить")
         if "Верно" in (row.get("options") or []):
