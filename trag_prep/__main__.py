@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     review_cmd = sub.add_parser("review", help="таблица решений")
     review_cmd.add_argument("document_dir")
 
-    propose_cmd = sub.add_parser("propose", help="предложения P1–P4")
+    propose_cmd = sub.add_parser("propose", help="предложения P1–P7")
     propose_cmd.add_argument("document_dir")
     propose_cmd.add_argument("--allow-paid", action="store_true")
     propose_cmd.add_argument("--limit", type=float)

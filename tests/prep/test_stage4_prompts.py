@@ -153,10 +153,10 @@ def test_propose_reports_progress_and_empty_answer(tmp_path: Path) -> None:
         caller=caller,
         on_progress=lambda fields: seen.append(dict(fields)),
     )
-    assert [row["prompt"] for row in result["reports"]] == ["P1", "P2"]
-    assert all(row["error"] == "Модель вернула пустой ответ." for row in result["reports"])
+    assert [row["prompt"] for row in result["reports"]] == ["P1"]
+    assert result["reports"][0]["error"] == "Модель вернула пустой ответ."
     assert any(item.get("prompt") == "P1" and item.get("stage") == 1 for item in seen)
-    assert any(item.get("percent") == 100 for item in seen)
+    assert any("остановка" in str(item.get("message") or "") for item in seen)
     restored = current_progress(doc)
     assert restored["status"] in {"idle", "error", "done"}
     dismissed = dismiss_progress(doc)
@@ -174,6 +174,12 @@ def test_p3_does_not_add_term_that_differs_only_by_case(tmp_path: Path) -> None:
         doc,
         "P3",
         [{"canonical": "гидросистема", "abbr": ["ГС"], "same_in_doc": ["гидросистема машины"], "query_variants": ["гидравлика стенда"]}],
+        "sha",
+    )
+    _apply_proposals(
+        doc,
+        "P7",
+        [{"canonical": "гидросистема", "query_variants": ["гидравлика стенда"]}],
         "sha",
     )
     rows = load_entries(doc)
@@ -458,7 +464,7 @@ def test_query_load_keeps_terms_outside_glossary(tmp_path: Path) -> None:
     save_entries(doc, [{"canonical": "щит управления", "abbr": [], "variants": [], "status": "approved"}])
     propose = doc / "out" / "propose"
     propose.mkdir()
-    (propose / "P3.txt").write_text(
+    (propose / "P7.txt").write_text(
         '{"entries":[{"canonical":"щит управления","query_variants":["шкаф пуска","пульт стенда"]},{"canonical":"чужой термин","query_variants":["лишнее имя"]}]}',
         encoding="utf-8",
     )

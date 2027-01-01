@@ -1,4 +1,4 @@
-"""Предложения P1–P4. Без --allow-paid запрос к модели не отправляется."""
+"""Предложения P1–P7. Без --allow-paid запрос к модели не отправляется."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from trag_prep.errors import PrepError
 from trag_prep.glossary import lemma_key, load_entries, merge_entry, normalize_glossary_row, save_entries, term_key
 from trag_prep.io_text import sha256_bytes, write_json, write_text
 from trag_prep.profiles import PREP_ROOT, PROJECT_ROOT, load_document, load_profile, load_yaml
-from trag_prep.prompts import PROMPT_IDS, assembled_request, load_prompt
+from trag_prep.prompts import PROMPT_IDS, assembled_request, canonical_prompt_id, load_prompt, migrate_saved_prompts
 from trag_prep.questions import _next_id, load_decisions, save_decisions
 from trag_prep.verify import parse_answer, salvage_answer, verify_answer
 
@@ -155,13 +155,124 @@ def propose_document(
             "подтвердить запуск и указать предел суммы",
         )
     cleaned = _cleaned(document_dir)
-    jobs = _jobs(document_dir, cleaned, prompt_ids, part_id=part_id, continue_run=continue_run)
+    migrate_saved_prompts(document_dir)
+    prompt_ids = tuple(canonical_prompt_id(item) for item in prompt_ids)
     reports: list[dict[str, Any]] = []
     done: list[str] = []
-    total = len(jobs)
+    finished = 0
+    if part_id:
+        jobs = _jobs(document_dir, cleaned, prompt_ids, part_id=part_id, continue_run=continue_run)
+        finished = _run_jobs(
+            document_dir,
+            cleaned,
+            jobs,
+            reports,
+            done,
+            finished=finished,
+            total=len(jobs),
+            limit_rub=limit_rub,
+            caller=caller,
+            trial=trial,
+            on_progress=on_progress,
+        )
+        if not trial and jobs:
+            _merge_ready(document_dir, (jobs[0]["prompt"],), cleaned)
+            problem = _check_prompt_result(document_dir, jobs[0]["prompt"], reports)
+            if problem:
+                reports.append(_stop_report(jobs[0]["prompt"], problem))
+        return {"ok": True, "reports": reports, "budget": budget_state()}
+
+    for prompt_id in prompt_ids:
+        _note(
+            on_progress,
+            prompt=prompt_id,
+            waiting=False,
+            message=f"Готовится {prompt_id}.",
+            done=list(done),
+            reports=list(reports),
+        )
+        jobs = _jobs(document_dir, cleaned, (prompt_id,), part_id=None, continue_run=continue_run)
+        total = finished + len(jobs)
+        stopped = _run_jobs(
+            document_dir,
+            cleaned,
+            jobs,
+            reports,
+            done,
+            finished=finished,
+            total=total,
+            limit_rub=limit_rub,
+            caller=caller,
+            trial=trial,
+            on_progress=on_progress,
+        )
+        finished += len(jobs)
+        prompt_reports = [row for row in reports if row.get("prompt") == prompt_id]
+        failed = next((row for row in prompt_reports if row.get("error") or row.get("partial")), None)
+        if failed or stopped:
+            problem = str((failed or {}).get("error") or "ответ оборван")
+            _note(
+                on_progress,
+                prompt=prompt_id,
+                waiting=False,
+                message=f"{prompt_id}: остановка. {problem}",
+                done=list(done),
+                reports=list(reports),
+            )
+            break
+        if not trial:
+            _merge_ready(document_dir, (prompt_id,), cleaned)
+            problem = _check_prompt_result(document_dir, prompt_id, prompt_reports)
+            if problem:
+                reports.append(_stop_report(prompt_id, problem))
+                done.append(f"{prompt_id}: {problem}")
+                _note(
+                    on_progress,
+                    prompt=prompt_id,
+                    waiting=False,
+                    message=f"{prompt_id}: остановка. {problem}",
+                    done=list(done),
+                    reports=list(reports),
+                )
+                break
+            _note(
+                on_progress,
+                prompt=prompt_id,
+                waiting=False,
+                message=f"{prompt_id}: результат проверен.",
+                done=list(done),
+                reports=list(reports),
+            )
+        else:
+            _note(
+                on_progress,
+                prompt=prompt_id,
+                waiting=False,
+                message=f"{prompt_id}: пробный ответ проверен.",
+                done=list(done),
+                reports=list(reports),
+            )
+    return {"ok": True, "reports": reports, "budget": budget_state()}
+
+
+def _run_jobs(
+    document_dir: Path,
+    cleaned: list[dict[str, Any]],
+    jobs: list[dict[str, Any]],
+    reports: list[dict[str, Any]],
+    done: list[str],
+    *,
+    finished: int,
+    total: int,
+    limit_rub: float | None,
+    caller: Caller | None,
+    trial: bool,
+    on_progress: Callable[[dict[str, Any]], None] | None,
+) -> bool:
     settings = load_prep_settings()
-    for index, job in enumerate(jobs, start=1):
+    for offset, job in enumerate(jobs, start=1):
         prompt_id = job["prompt"]
+        index = finished + offset
         _note(
             on_progress,
             prompt=prompt_id,
@@ -186,7 +297,7 @@ def propose_document(
             }
             reports.append(report)
             done.append(_done_line(report))
-            continue
+            return True
         expected = max(200, len(request_text) // 4)
         if expected > int(settings["max_tokens"]) * 3:
             report = {
@@ -199,7 +310,7 @@ def propose_document(
             }
             reports.append(report)
             done.append(_done_line(report))
-            continue
+            return True
         estimate = estimate_request(request_text)
         _check_budget(estimate, limit_rub)
         _note(on_progress, waiting=True, message=f"Ждём ответ модели по {job['part_id']}.")
@@ -265,9 +376,36 @@ def propose_document(
             done=list(done),
             reports=list(reports),
         )
-    if not trial:
-        _merge_ready(document_dir, prompt_ids, cleaned)
-    return {"ok": True, "reports": reports, "budget": budget_state()}
+        if report.get("error") or report.get("partial"):
+            return True
+    return False
+
+
+def _check_prompt_result(document_dir: Path, prompt_id: str, prompt_reports: list[dict[str, Any]]) -> str:
+    from trag_prep.glossary_work import load_work, work_path
+
+    failed = next((row for row in prompt_reports if row.get("error") or row.get("partial")), None)
+    if failed:
+        return str(failed.get("error") or "ответ оборван")
+    folder = document_dir / "out" / "parts"
+    parts = sorted(folder.glob(f"{prompt_id}-*.txt")) if folder.is_dir() else []
+    summary = document_dir / "out" / "propose" / f"{prompt_id}.txt"
+    if parts and not summary.is_file():
+        return "сводный ответ не собран"
+    if prompt_id == "P3" and parts and not work_path(document_dir).is_file():
+        return "рабочий список терминов не построен"
+    if prompt_id == "P6":
+        from trag_prep.glossary_work import candidate_pairs
+
+        if candidate_pairs(load_work(document_dir)) and not parts and not summary.is_file():
+            return "запросы не собраны"
+    if prompt_id == "P7" and load_work(document_dir) and not parts and not summary.is_file():
+        return "запросы не собраны"
+    return ""
+
+
+def _stop_report(prompt_id: str, problem: str) -> dict[str, Any]:
+    return {"prompt": prompt_id, "accepted": 0, "rejected": 1, "error": problem, "rub": 0}
 
 
 def part_request(document_dir: Path, prompt_id: str, part_id: str = "") -> str:
@@ -298,20 +436,19 @@ def _jobs(
     jobs: list[dict[str, Any]] = []
     settings = load_prep_settings()
     for prompt_id in prompt_ids:
-        if prompt_id == "P3":
-            prompt_id = "P3A"
+        prompt_id = canonical_prompt_id(prompt_id)
         rows = list(plan.get(prompt_id) or [])
-        if prompt_id == "P2C":
+        if prompt_id == "P5":
             from trag_prep.conflicts import conflict_candidates
 
-            rows = _batch_rows(conflict_candidates(cleaned), int(settings.get("pair_batch") or 12), "P2C")
-        if prompt_id == "P3B":
+            rows = _batch_rows(conflict_candidates(cleaned), int(settings.get("pair_batch") or 12), "P5")
+        if prompt_id == "P6":
             work = load_work(document_dir)
             pairs = candidate_pairs(work)
-            rows = _batch_rows(pairs, int(settings["pair_batch"]), "P3B")
-        if prompt_id == "P3C":
+            rows = _batch_rows(pairs, int(settings["pair_batch"]), "P6")
+        if prompt_id == "P7":
             work = load_work(document_dir)
-            rows = _batch_rows(work, int(settings["term_batch"]), "P3C")
+            rows = _batch_rows(work, int(settings["term_batch"]), "P7")
         total = len(rows)
         for index, row in enumerate(rows, start=1):
             current_id = str(row.get("part_id") or f"{prompt_id}-{index:03d}")
@@ -320,13 +457,13 @@ def _jobs(
             saved = document_dir / "out" / "parts" / f"{current_id}.txt"
             if continue_run and not part_id and saved.is_file():
                 continue
-            if prompt_id == "P2C":
+            if prompt_id == "P5":
                 payload = list(row.get("items") or [])
                 request = assembled_request(document_dir, prompt_id, payload, part_id=current_id, part_index=index, part_total=total)
-            elif prompt_id == "P3B":
+            elif prompt_id == "P6":
                 payload = [pair_payload(item, load_work(document_dir), cleaned) for item in row.get("items") or []]
                 request = assembled_request(document_dir, prompt_id, payload, part_id=current_id, part_index=index, part_total=total)
-            elif prompt_id == "P3C":
+            elif prompt_id == "P7":
                 payload = [term_payload(item, cleaned) for item in row.get("items") or []]
                 request = assembled_request(document_dir, prompt_id, payload, part_id=current_id, part_index=index, part_total=total)
             else:
@@ -406,10 +543,9 @@ def _merge_ready(document_dir: Path, prompt_ids: tuple[str, ...], cleaned: list[
 
     plan = load_plan(document_dir)
     for prompt_id in prompt_ids:
-        if prompt_id == "P3":
-            prompt_id = "P3A"
+        prompt_id = canonical_prompt_id(prompt_id)
         rows = list(plan.get(prompt_id) or [])
-        if prompt_id in {"P2C", "P3B", "P3C"}:
+        if prompt_id in {"P5", "P6", "P7"}:
             folder = document_dir / "out" / "parts"
             rows = [{"part_id": path.stem} for path in sorted(folder.glob(f"{prompt_id}-*.txt"))] if folder.is_dir() else []
         if not rows:
@@ -434,11 +570,11 @@ def _merge_ready(document_dir: Path, prompt_ids: tuple[str, ...], cleaned: list[
             if previous:
                 write_text(summary, previous)
             continue
-        if prompt_id == "P3A":
+        if prompt_id == "P3":
             build_work(document_dir, report.get("accepted_rows") or [], cleaned)
-        if prompt_id == "P3B":
+        if prompt_id == "P6":
             _apply_pairs(document_dir, merged.get("pairs") or [])
-        if prompt_id == "P3C":
+        if prompt_id == "P7":
             from trag_prep.queries import apply_p3_query_rows
 
             apply_p3_query_rows(document_dir, merged.get("entries") or [])
@@ -686,6 +822,7 @@ def _message_text(message: dict[str, Any]) -> str:
 
 
 def _apply_proposals(document_dir: Path, prompt_id: str, rows: list[dict[str, Any]], prompt_sha: str) -> None:
+    prompt_id = canonical_prompt_id(prompt_id)
     decisions = load_decisions(document_dir)
     if prompt_id == "P1":
         for row in rows:
@@ -697,7 +834,7 @@ def _apply_proposals(document_dir: Path, prompt_id: str, rows: list[dict[str, An
             card["prompt"] = prompt_id
             card["prompt_sha256"] = prompt_sha
             card["note"] = "Предложение ИИ"
-    elif prompt_id in {"P2", "P2C"}:
+    elif prompt_id in {"P2", "P5"}:
         for row in rows:
             if "before" in row:
                 card = _ai_card("edit", str(row.get("id")), str(row.get("reason") or "Предложение правки."), row, prompt_id, prompt_sha)
@@ -705,7 +842,7 @@ def _apply_proposals(document_dir: Path, prompt_id: str, rows: list[dict[str, An
                 card = _ai_card("conflict", ",".join(row.get("ids") or []), str(row.get("question") or ""), row, prompt_id, prompt_sha)
             card["id"] = f"C-{_next_id(decisions):03d}"
             decisions.append(card)
-    elif prompt_id in {"P3", "P3A"}:
+    elif prompt_id == "P3":
         entries = load_entries(document_dir)
         known = {lemma_key(item.get("canonical")) or term_key(item.get("canonical")): item for item in entries}
         for row in rows:
@@ -730,10 +867,10 @@ def _apply_proposals(document_dir: Path, prompt_id: str, rows: list[dict[str, An
             entries.append(incoming)
             known[key] = incoming
         save_entries(document_dir, entries)
-        if prompt_id == "P3":
-            from trag_prep.queries import apply_p3_query_rows
+    elif prompt_id == "P7":
+        from trag_prep.queries import apply_p3_query_rows
 
-            apply_p3_query_rows(document_dir, rows)
+        apply_p3_query_rows(document_dir, rows)
     elif prompt_id == "P4":
         for row in rows:
             card = next((item for item in decisions if item.get("type") == "group" and item.get("target") == row.get("from_id")), None)

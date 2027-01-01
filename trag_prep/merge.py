@@ -8,16 +8,18 @@ from typing import Any
 _KEYS = {
     "P1": ("titles", "subheadings"),
     "P2": ("edits", "conflicts"),
-    "P2C": ("conflicts",),
     "P3": ("entries",),
-    "P3A": ("entries",),
-    "P3B": ("pairs",),
-    "P3C": ("entries",),
     "P4": ("groups",),
+    "P5": ("conflicts",),
+    "P6": ("pairs",),
+    "P7": ("entries",),
 }
 
 
 def merge_part_answers(prompt_id: str, answers: list[dict[str, Any]]) -> dict[str, Any]:
+    from trag_prep.prompts import canonical_prompt_id
+
+    prompt_id = canonical_prompt_id(prompt_id)
     merged: dict[str, list[dict[str, Any]]] = {key: [] for key in _KEYS.get(prompt_id, ())}
     seen: set[str] = set()
     conflicts: list[dict[str, Any]] = []
@@ -50,6 +52,6 @@ def _target(prompt_id: str, key: str, row: dict[str, Any]) -> str:
         return "sub:" + str(row.get("before_id") or "")
     if prompt_id == "P4":
         return "group:" + str(row.get("from_id") or "")
-    if prompt_id in {"P3", "P3A", "P3C"}:
+    if prompt_id in {"P3", "P7"}:
         return "term:" + str(row.get("canonical") or "").casefold()
     return ""

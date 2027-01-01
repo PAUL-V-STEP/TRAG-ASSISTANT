@@ -82,12 +82,12 @@ def write_plan(document_dir: Path, cleaned: list[dict[str, Any]], source_id: str
     limit = part_chars(document_dir)
     plan = {
         prompt: plan_parts(cleaned, prompt=prompt, source_id=source_id, limit=limit)
-        for prompt in ("P1", "P2", "P3A")
+        for prompt in ("P1", "P2", "P3")
     }
     plan["P4"] = plan_p4(cleaned, source_id=source_id, limit=limit)
-    plan["P2C"] = _conflict_parts(cleaned)
-    plan["P3B"] = []
-    plan["P3C"] = []
+    plan["P5"] = _conflict_parts(cleaned)
+    plan["P6"] = []
+    plan["P7"] = []
     path = document_dir / "parts" / "plan.yaml"
     write_text(path, yaml.safe_dump(plan, allow_unicode=True, sort_keys=False))
     return plan
@@ -106,7 +106,7 @@ def _conflict_parts(cleaned: list[dict[str, Any]]) -> list[dict[str, Any]]:
         chunk = rows[index:index + size]
         parts.append(
             {
-                "part_id": f"P2C-{len(parts) + 1:03d}",
+                "part_id": f"P5-{len(parts) + 1:03d}",
                 "items": chunk,
                 "chars": len(json.dumps(chunk, ensure_ascii=False)),
                 "status": "planned",

@@ -90,10 +90,11 @@ def test_part_run_merges_without_network(tmp_path: Path) -> None:
     plan = {
         "P1": make_parts(cleaned, prompt="P1", limit=20),
         "P2": [],
-        "P3A": [],
-        "P3B": [],
-        "P3C": [],
+        "P3": [],
         "P4": [],
+        "P5": [],
+        "P6": [],
+        "P7": [],
     }
     (doc / "parts").mkdir()
     (doc / "parts" / "plan.yaml").write_text(yaml.safe_dump(plan, allow_unicode=True), encoding="utf-8")

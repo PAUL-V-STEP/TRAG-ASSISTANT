@@ -102,6 +102,9 @@ def verify_answer(
     critical_words: list[str],
     generic_titles: list[str],
 ) -> dict[str, Any]:
+    from trag_prep.prompts import canonical_prompt_id
+
+    prompt_id = canonical_prompt_id(prompt_id)
     by_id = {str(row.get("id")): row for row in elements}
     by_number = {str(row.get("number")): row for row in elements if row.get("number")}
     accepted: list[dict[str, Any]] = []
@@ -111,7 +114,7 @@ def verify_answer(
             _keep(accepted, rejected, row, _check_title(row, by_number, generic_titles))
         for row in data.get("subheadings") or []:
             _keep(accepted, rejected, row, _check_quote(row.get("quote"), by_id.get(str(row.get("before_id") or ""))))
-    elif prompt_id == "P2C":
+    elif prompt_id == "P5":
         for row in data.get("conflicts") or []:
             _keep(accepted, rejected, row, _check_conflict(row, by_id))
     elif prompt_id == "P2":
@@ -119,7 +122,7 @@ def verify_answer(
             _keep(accepted, rejected, row, _check_edit(row, by_id, critical_words))
         for row in data.get("conflicts") or []:
             _keep(accepted, rejected, row, _check_conflict(row, by_id))
-    elif prompt_id in {"P3", "P3A"}:
+    elif prompt_id == "P3":
         for row in data.get("entries") or []:
             element = by_id.get(str(row.get("id") or ""))
             reason = _check_quote(row.get("quote"), element)
@@ -136,7 +139,7 @@ def verify_answer(
                 from trag_prep.glossary import normalize_glossary_row
                 row = normalize_glossary_row(row)
             _keep(accepted, rejected, row, reason)
-    elif prompt_id == "P3B":
+    elif prompt_id == "P6":
         for row in data.get("pairs") or []:
             left = str(row.get("left") or "").strip()
             right = str(row.get("right") or "").strip()
@@ -146,7 +149,7 @@ def verify_answer(
             elif "same" not in row:
                 reason = "нет ответа по паре"
             _keep(accepted, rejected, row, reason)
-    elif prompt_id == "P3C":
+    elif prompt_id == "P7":
         from trag_prep.propose import load_prep_settings
 
         settings = load_prep_settings()

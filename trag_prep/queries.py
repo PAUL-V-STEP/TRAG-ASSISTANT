@@ -103,17 +103,17 @@ def apply_p3_query_rows(document_dir: Path, rows: list[dict[str, Any]]) -> list[
 
 
 def load_p3_query_variants(document_dir: Path) -> dict[str, Any]:
-    path = document_dir / "out" / "propose" / "P3C.txt"
+    path = document_dir / "out" / "propose" / "P7.txt"
     if not path.is_file():
-        path = document_dir / "out" / "propose" / "P3.txt"
+        path = document_dir / "out" / "propose" / "P3C.txt"
     if not path.is_file():
-        raise PrepError("Ответа P3C ещё нет.", "варианты запросов", "сначала получить предложения P3C")
+        raise PrepError("Ответа P7 ещё нет.", "варианты запросов", "сначала получить предложения P7")
     from trag_prep.verify import parse_answer
 
     try:
         data = parse_answer(path.read_text(encoding="utf-8"))
     except (ValueError, OSError):
-        raise PrepError("Ответ P3C не разобран.", str(path.name), "проверить файл предложений и повторить") from None
+        raise PrepError("Ответ P7 не разобран.", str(path.name), "проверить файл предложений и повторить") from None
     incoming = []
     skipped = 0
     for row in data.get("entries") or []:
@@ -137,7 +137,7 @@ def load_p3_query_variants(document_dir: Path) -> dict[str, Any]:
         "skipped": skipped,
         "total": len(merged),
         "entries": merged,
-        "message": f"Из P3C загружено записей: {len(incoming)}. Всего в списке: {len(merged)}. Сохраните список после проверки.",
+        "message": f"Из P7 загружено записей: {len(incoming)}. Всего в списке: {len(merged)}. Сохраните список после проверки.",
     }
 
 

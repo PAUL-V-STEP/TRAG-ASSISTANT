@@ -21,7 +21,7 @@ from trag_prep.queries import load_p3_query_variants, load_query_rows, save_quer
 from trag_prep.inspect_doc import inspect_document
 from trag_prep.profiles import PROJECT_ROOT, load_document, load_profile, load_project_env, merged_rules
 from trag_prep.progress import begin_progress, current_progress, dismiss_progress, finish_progress, update_progress
-from trag_prep.prompts import list_prompts, load_prompt, restore_prompt, restore_version, save_prompt
+from trag_prep.prompts import PROMPT_IDS, list_prompts, load_prompt, migrate_saved_prompts, restore_prompt, restore_version, save_prompt
 from trag_prep.catalogs import load_catalog
 from trag_prep.parts import load_plan, plan_summary
 from trag_prep.propose import budget_state, load_prep_settings, part_request, propose_document, save_prep_settings
@@ -120,6 +120,7 @@ class Handler(BaseHTTPRequestHandler):
         return origin.startswith(expected) and token == self.server.csrf
 
     def _state(self) -> dict[str, Any]:
+        migrate_saved_prompts(DOCUMENT)
         document = load_document(DOCUMENT)
         profile = load_profile(str(document["profile"]))
         decisions = load_decisions(DOCUMENT)
@@ -266,7 +267,7 @@ class Handler(BaseHTTPRequestHandler):
         if action == "propose":
             if not payload.get("confirm"):
                 raise PrepError("Платный запрос не подтверждён.", "промпты", "подтвердить запуск")
-            prompt_ids = (str(payload.get("id") or "P1"),) if payload.get("id") else ("P1", "P2", "P2C", "P3A", "P3B", "P3C", "P4")
+            prompt_ids = (str(payload.get("id") or "P1"),) if payload.get("id") else PROMPT_IDS
             return _start_propose(
                 self.server,
                 prompt_ids,

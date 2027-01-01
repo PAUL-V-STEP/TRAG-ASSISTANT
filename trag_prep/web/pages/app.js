@@ -714,7 +714,7 @@ function queries(view) {
     <p>Всего элементов: <strong id="queriesCount">${visibleAll.length}</strong>. На странице: ${visible.length}.</p>
     ${pageBar("queries", page)}
     ${note}
-    <p class="field-actions"><button id="loadQueries">Загрузить из P3C</button> <button id="addQuery">Добавить строку</button> <button id="approveQueries">Утвердить все</button> <button id="cancelQueries">Отменить все</button> <button id="deleteQueries">Удалить всё</button> <button class="primary" id="saveQueries">Сохранить варианты</button>${helpMark("queries_actions")}</p>
+    <p class="field-actions"><button id="loadQueries">Загрузить из P7</button> <button id="addQuery">Добавить строку</button> <button id="approveQueries">Утвердить все</button> <button id="cancelQueries">Отменить все</button> <button id="deleteQueries">Удалить всё</button> <button class="primary" id="saveQueries">Сохранить варианты</button>${helpMark("queries_actions")}</p>
   </div>
   <table class="glossary-table queries-table"><colgroup><col class="col-num"><col class="col-term"><col class="col-query"><col class="col-status"><col class="col-delete"></colgroup><thead><tr><th class="glossary-num">№</th><th data-sort="canonical">Термин${queriesSortMark("canonical")}</th><th data-sort="query_variants">Варианты запросов${queriesSortMark("query_variants")} ${helpMark("queries_variants")}</th><th data-sort="status">Статус${queriesSortMark("status")}</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="5">Записей нет</td></tr>`}</tbody></table>`;
   bindPages(view, () => queries(view));
@@ -760,7 +760,7 @@ function queries(view) {
       query_variants: [...(row.query_variants || [])],
       status: row.status || "proposed",
     }));
-    queriesLoadNote = result.message || `Из P3 загружено записей: ${result.loaded || 0}. Всего в списке: ${result.total || 0}. Сохраните список после проверки.`;
+    queriesLoadNote = result.message || `Из P7 загружено записей: ${result.loaded || 0}. Всего в списке: ${result.total || 0}. Сохраните список после проверки.`;
     dirty = true;
     queries(view);
   };
@@ -878,7 +878,7 @@ function prompts(view) {
   const rows = state.prompts || [];
   const current = rows.find((row) => row.id === currentPrompt) || rows[0];
   const budget = state.budget || {};
-  const list = rows.map((row) => `<button data-prompt="${row.id}">${row.id} · ${escapeHtml(row.title)} · ${row.level}${row.changed ? " · изменён" : ""}</button>`).join("");
+  const list = rows.map((row) => `<button data-prompt="${row.id}"${current && row.id === current.id ? ' class="current"' : ""}>${row.id} · ${escapeHtml(row.title)} · ${row.level}${row.changed ? " · изменён" : ""}</button>`).join("");
   view.innerHTML = `<div class="split"><div>${list}</div><div class="card">
     <p>Модель: ${escapeHtml(budget.model || "")}. Температура: ${budget.temperature}. Ключ доступа не показывается.</p>
     <p>Предел за сутки: ${budget.limit} ₽. Расход сегодня: ${budget.spent} ₽. Остаток: ${budget.left} ₽.</p>
@@ -941,7 +941,7 @@ async function clearBuild() {
 
 async function runAllPrompts() {
   const budget = state.budget || {};
-  const ok = confirm(`Текст документа будет передан поставщику модели. Промпты P1, P2, P2C, P3A, P3B, P3C и P4 запустятся по очереди. Предел ${budget.left} ₽. Продолжить?`);
+  const ok = confirm(`Текст документа будет передан поставщику модели. Промпты P1, P2, P3, P4, P5, P6 и P7 запустятся по очереди. Предел ${budget.left} ₽. Продолжить?`);
   if (!ok) return;
   await startRun({action: "propose", confirm: true, trial: false, limit: budget.left});
 }

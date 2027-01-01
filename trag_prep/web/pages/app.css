@@ -198,6 +198,16 @@ button.q {
   max-height: calc(100vh - 240px);
   overflow-y: auto;
 }
+.split > div:first-child button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0 0 6px;
+}
+.split > div:first-child button.current {
+  background: var(--blue);
+  color: #041018;
+}
 .muted { color: var(--muted); }
 mark { background: #3a2a12; color: var(--text); }
 .logo { display: block; width: 180px; height: auto; margin-top: 24px; }
