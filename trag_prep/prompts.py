@@ -15,25 +15,37 @@ from trag_prep.io_text import sha256_bytes, write_text
 from trag_prep.profiles import PREP_ROOT, load_document, load_profile, load_yaml
 
 SUPPLY = Path(__file__).resolve().parent / "prompts"
-PROMPT_IDS = ("P1", "P2", "P3", "P4")
+PROMPT_IDS = ("P1", "P2", "P2C", "P3A", "P3B", "P3C", "P4")
 PROMPT_FILES = {
     "P1": "P1_titles.txt",
     "P2": "P2_edits.txt",
+    "P2C": "P2C_conflicts.txt",
     "P3": "P3_synonyms.txt",
+    "P3A": "P3A_terms.txt",
+    "P3B": "P3B_pairs.txt",
+    "P3C": "P3C_queries.txt",
     "P4": "P4_groups.txt",
 }
 PROMPT_TITLES = {
     "P1": "Названия и подзаголовки",
     "P2": "Ошибки и противоречия",
+    "P2C": "Противоречия по кандидатам",
     "P3": "Синонимы для вопросов",
+    "P3A": "Термины по частям",
+    "P3B": "Синонимы по парам",
+    "P3C": "Варианты запросов",
     "P4": "Текст без параграфа",
 }
-KNOWN = ("doc_type", "domain", "critical_words", "do_not_merge", "generic_titles")
+KNOWN = ("doc_type", "domain", "critical_words", "do_not_merge", "generic_titles", "variant_chars", "variant_count")
 _VAR_RE = re.compile(r"\{(" + "|".join(KNOWN) + r")\}")
 ANSWER_MARKERS = {
     "P1": '"titles"',
     "P2": '"edits"',
+    "P2C": '"conflicts"',
     "P3": '"entries"',
+    "P3A": '"entries"',
+    "P3B": '"pairs"',
+    "P3C": '"entries"',
     "P4": '"groups"',
 }
 
@@ -51,12 +63,17 @@ def prompt_values(document_dir: Path) -> dict[str, str]:
     if isinstance(glossary, list):
         for row in glossary:
             blocked.extend(str(item) for item in (row.get("do_not_merge") or []))
+    from trag_prep.propose import load_prep_settings
+
+    settings = load_prep_settings()
     return {
         "doc_type": str(profile.get("doc_type") or ""),
         "domain": str(profile.get("domain") or ""),
         "critical_words": ", ".join(str(item) for item in (profile.get("critical_words") or [])),
         "do_not_merge": ", ".join(blocked),
         "generic_titles": ", ".join(str(item) for item in (profile.get("generic_titles") or [])),
+        "variant_chars": str(settings.get("variant_chars") or 80),
+        "variant_count": str(settings.get("variant_count") or 5),
     }
 
 
@@ -160,10 +177,29 @@ def list_versions(document_dir: Path, prompt_id: str) -> list[dict[str, Any]]:
     return rows if isinstance(rows, list) else []
 
 
-def assembled_request(document_dir: Path, prompt_id: str, paragraphs: list[dict[str, Any]]) -> str:
+def assembled_request(
+    document_dir: Path,
+    prompt_id: str,
+    paragraphs: list[dict[str, Any]],
+    *,
+    part_id: str = "",
+    part_index: int = 0,
+    part_total: int = 0,
+    context: list[dict[str, Any]] | None = None,
+) -> str:
     prompt = load_prompt(document_dir, prompt_id)
     body = json.dumps(paragraphs, ensure_ascii=False, indent=2)
-    return prompt["filled"] + "\n\nАБЗАЦЫ:\n" + body
+    header = ""
+    if part_id:
+        header = (
+            f"\n\nЧАСТЬ {part_id} из {part_total or part_index}.\n"
+            "Верни полный JSON только по своим абзацам этой части. "
+            "Не продолжай прошлый ответ. Не пиши пояснений вне JSON.\n"
+        )
+        if context:
+            header += "КОНТЕКСТ, предложения по нему не закрепляй:\n"
+            header += json.dumps(context, ensure_ascii=False, indent=2) + "\n"
+    return prompt["filled"] + header + "\n\nАБЗАЦЫ:\n" + body
 
 
 def _store_version(document_dir: Path, prompt_id: str, text: str, comment: str) -> None:
@@ -192,5 +228,5 @@ def _level_path(document_dir: Path, prompt_id: str, level: str) -> Path:
 
 def _check_id(prompt_id: str) -> str:
     if prompt_id not in PROMPT_FILES:
-        raise PrepError("Промпт не найден.", prompt_id, "выбрать P1, P2, P3 или P4")
+        raise PrepError("Промпт не найден.", prompt_id, "выбрать P1, P2, P2C, P3A, P3B, P3C или P4")
     return prompt_id

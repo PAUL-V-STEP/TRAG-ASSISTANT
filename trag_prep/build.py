@@ -12,7 +12,10 @@ import yaml
 from trag_prep.check import run_checks
 from trag_prep.chunking import chunk_kb, chunk_warnings, metadata_for, validate_chunking
 from trag_prep.clean import clean_elements
-from trag_prep.extract import extract_docx
+from trag_prep.catalogs import write_catalogs
+from trag_prep.extract import extract_document
+from trag_prep.parts import write_plan
+from trag_prep.sources import ensure_source_record, source_id_for_extract
 from trag_prep.io_text import sha256_file, write_json, write_text
 from trag_prep.journal import Journal
 from trag_prep.links import find_links
@@ -60,11 +63,16 @@ def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str
     if not source.is_absolute():
         source = PROJECT_ROOT / source
     settings = load_chunking(document_dir, str(document["profile"]))
-    paragraphs = extract_docx(
+    extracted = extract_document(
         source,
         expected_sha256=document.get("sha256"),
         section_style=str(document.get("section_style") or profile.get("section_style")),
+        source_id=source_id_for_extract(document),
     )
+    paragraphs = extracted["blocks"]
+    source_id = str(document.get("source_id") or "s01")
+    ensure_source_record(document_dir, {**document, "source_id": source_id})
+    write_catalogs(document_dir, extracted, source_id)
     parsed = parse_paragraphs(paragraphs, document)
     rules = merged_rules(document_dir, str(document["profile"]))
     cleaned = clean_elements(
@@ -89,6 +97,7 @@ def build_document(document_dir: Path, *, preview_only: bool = True) -> dict[str
     kb_again = render_kb(_prepared_sections(cleaned, document, document_dir, settings)[0])
     record_glossary_texts(cleaned, sections)
     write_json(document_dir / "out" / "cleaned.json", cleaned)
+    write_plan(document_dir, cleaned, source_id)
     chunks = chunk_kb(kb_text, sections, settings)
     chunks_again = chunk_kb(kb_again, sections, settings)
     links = find_links(sections, chunks, document, settings)
@@ -140,12 +149,12 @@ def clear_build(document_dir: Path) -> dict[str, Any]:
     """Удаляет внутреннее представление сборки и историю работы с ней. Исходник и настройки документа не трогает."""
     reset_progress()
     removed = []
-    for name in ("decisions.yaml", "glossary.yaml", "query_variants.yaml"):
+    for name in ("decisions.yaml", "glossary.yaml", "query_variants.yaml", "figures.yaml", "tables.yaml", "glossary_work.yaml"):
         path = document_dir / name
         if path.is_file():
             path.unlink()
             removed.append(name)
-    for name in ("out", "prompts"):
+    for name in ("out", "prompts", "parts", "sources"):
         path = document_dir / name
         if path.exists():
             shutil.rmtree(path)
@@ -165,11 +174,12 @@ def trial_chunks(document_dir: Path, size: int | None, overlap: int | None) -> d
     if overlap is not None:
         settings["overlap"] = overlap
     validate_chunking(settings)
-    paragraphs = extract_docx(
+    paragraphs = extract_document(
         source,
         expected_sha256=document.get("sha256"),
         section_style=str(document.get("section_style") or profile.get("section_style")),
-    )
+        source_id=source_id_for_extract(document),
+    )["blocks"]
     parsed = parse_paragraphs(paragraphs, document)
     cleaned = clean_elements(
         parsed,
@@ -220,7 +230,18 @@ def _write_outputs(
         lines.append(json.dumps(row, ensure_ascii=False))
     write_text(out / "chunks.jsonl", "\n".join(lines))
     write_text(out / "links.jsonl", "\n".join(json.dumps(row, ensure_ascii=False) for row in links))
-    report = ["# Отчёт предварительной сборки", "", f"Открытых вопросов: {open_questions}", ""]
+    from trag_prep.catalogs import load_catalog
+
+    figures = load_catalog(document_dir, "figures.yaml")
+    tables = load_catalog(document_dir, "tables.yaml")
+    report = [
+        "# Отчёт предварительной сборки",
+        "",
+        f"Открытых вопросов: {open_questions}",
+        f"Рисунков: {len(figures)}",
+        f"Таблиц: {len(tables)}",
+        "",
+    ]
     for element in cleaned:
         for change in element.get("changes") or []:
             report.append(f"- {element['id']}: правило {change['rule']}, вид {change['kind']}")

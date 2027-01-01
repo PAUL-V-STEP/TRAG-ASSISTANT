@@ -16,7 +16,7 @@ from trag_prep.propose import explain_http_error, load_prep_settings, save_prep_
 from tests.prep.docx_fixture import write_docx
 from trag_prep.propose import _ai_card, _apply_proposals, propose_document
 from trag_prep.questions import load_decisions, save_decisions
-from trag_prep.verify import verify_answer
+from trag_prep.verify import salvage_answer, verify_answer
 
 
 def _doc(tmp_path: Path) -> Path:
@@ -529,6 +529,30 @@ def test_timeout_setting_is_saved(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     saved = save_prep_settings({"timeout_s": 180})
     assert saved["timeout_s"] == 180
     assert load_prep_settings()["timeout_s"] == 180
+
+
+def test_length_cutoff_is_named(tmp_path: Path) -> None:
+    doc = _doc(tmp_path)
+    from trag_prep.propose import _report_answer
+
+    report = _report_answer(
+        doc,
+        "P3",
+        '{"entries":[{"canonical":"бак"',
+        [{"id": "p001", "text": "Проверить уровень масла в баке."}],
+        0.1,
+        True,
+        finish_reason="length",
+        http_status=200,
+    )
+    assert "оборван по длине" in report["error"]
+
+
+def test_truncated_json_keeps_complete_objects() -> None:
+    raw = '{"entries":[{"canonical":"Бак","id":"p001","quote":"бак"},{"canonical":"Нас'
+    data = salvage_answer(raw)
+    assert data is not None
+    assert data["entries"] == [{"canonical": "Бак", "id": "p001", "quote": "бак"}]
 
 
 def test_http_error_message_includes_code() -> None:

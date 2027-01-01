@@ -15,13 +15,17 @@ import yaml
 
 from trag_prep.build import build_document, clear_build, current_build_dir, load_chunking, trial_chunks
 from trag_prep.errors import PrepError
-from trag_prep.io_text import sha256_file
-from trag_prep.glossary import load_entries, load_settings, save_entries, save_settings
+from trag_prep.glossary import apply_synonym_conflict, load_entries, load_settings, save_entries, save_settings
+from trag_prep.glossary_work import glossary_for_screen, load_work, save_work
 from trag_prep.queries import load_p3_query_variants, load_query_rows, save_query_rows
+from trag_prep.inspect_doc import inspect_document
 from trag_prep.profiles import PROJECT_ROOT, load_document, load_profile, load_project_env, merged_rules
 from trag_prep.progress import begin_progress, current_progress, dismiss_progress, finish_progress, update_progress
-from trag_prep.prompts import assembled_request, list_prompts, load_prompt, restore_prompt, restore_version, save_prompt
-from trag_prep.propose import budget_state, propose_document, save_prep_settings
+from trag_prep.prompts import list_prompts, load_prompt, restore_prompt, restore_version, save_prompt
+from trag_prep.catalogs import load_catalog
+from trag_prep.parts import load_plan, plan_summary
+from trag_prep.propose import budget_state, load_prep_settings, part_request, propose_document, save_prep_settings
+from trag_prep.sources import load_source
 from trag_prep.questions import (
     apply_text_edits,
     load_decisions,
@@ -145,6 +149,15 @@ class Handler(BaseHTTPRequestHandler):
         log_path = current / "log.jsonl"
         if log_path.is_file():
             log = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines() if line]
+        inspect = {}
+        source_path = Path(str(document.get("source") or ""))
+        if not source_path.is_absolute():
+            source_path = PROJECT_ROOT / source_path
+        if source_path.is_file():
+            try:
+                inspect = inspect_document(source_path, str(document["profile"]), {**document, "dir": str(DOCUMENT)})
+            except PrepError:
+                inspect = {}
         warnings = []
         if not (WEB / "brand" / "logo-ru-on-dark.png").is_file():
             warnings.append("Логотип не найден.")
@@ -176,11 +189,17 @@ class Handler(BaseHTTPRequestHandler):
             "brand_warning": " ".join(warnings),
             "needs_rebuild": needs_rebuild(DOCUMENT),
             "prompts": list_prompts(DOCUMENT),
-            "glossary": load_entries(DOCUMENT),
+            "glossary": glossary_for_screen(DOCUMENT)[0],
+            "glossary_source": glossary_for_screen(DOCUMENT)[1],
             "query_variants": load_query_rows(DOCUMENT),
             "glossary_settings": load_settings(DOCUMENT),
-            "budget": budget_state(),
+            "budget": {**budget_state(), **load_prep_settings()},
             "progress": current_progress(DOCUMENT),
+            "figures": load_catalog(DOCUMENT, "figures.yaml"),
+            "tables": load_catalog(DOCUMENT, "tables.yaml"),
+            "parts": load_plan(DOCUMENT),
+            "parts_summary": plan_summary(load_plan(DOCUMENT)),
+            "inspect": inspect,
         }
 
     def _action(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -220,11 +239,16 @@ class Handler(BaseHTTPRequestHandler):
                 return restore_version(DOCUMENT, str(payload.get("id")), str(payload.get("version")))
             return restore_prompt(DOCUMENT, str(payload.get("id")))
         if action == "prompt_preview":
-            cleaned = json.loads((DOCUMENT / "out" / "cleaned.json").read_text(encoding="utf-8")) if (DOCUMENT / "out" / "cleaned.json").is_file() else []
-            paragraphs = [{"id": row.get("id"), "number": row.get("number"), "kind": row.get("kind"), "text": row.get("text")} for row in cleaned]
-            return {"text": assembled_request(DOCUMENT, str(payload.get("id")), paragraphs), "prompt": load_prompt(DOCUMENT, str(payload.get("id")))}
+            prompt_id = str(payload.get("id") or "P1")
+            part_id = str(payload.get("part") or "")
+            return {"text": part_request(DOCUMENT, prompt_id, part_id), "prompt": load_prompt(DOCUMENT, prompt_id)}
         if action == "glossary_save":
-            save_entries(DOCUMENT, list(payload.get("entries") or []))
+            entries = list(payload.get("entries") or [])
+            if load_work(DOCUMENT):
+                save_work(DOCUMENT, entries)
+                save_entries(DOCUMENT, [row for row in entries if row.get("status") == "approved"])
+            else:
+                save_entries(DOCUMENT, entries)
             mark_needs_rebuild(DOCUMENT)
             return {"ok": True}
         if action == "query_save":
@@ -242,8 +266,14 @@ class Handler(BaseHTTPRequestHandler):
         if action == "propose":
             if not payload.get("confirm"):
                 raise PrepError("Платный запрос не подтверждён.", "промпты", "подтвердить запуск")
-            prompt_ids = (str(payload.get("id") or "P1"),) if payload.get("id") else ("P1", "P2", "P3", "P4")
-            return _start_propose(self.server, prompt_ids, payload.get("limit"), bool(payload.get("trial")))
+            prompt_ids = (str(payload.get("id") or "P1"),) if payload.get("id") else ("P1", "P2", "P2C", "P3A", "P3B", "P3C", "P4")
+            return _start_propose(
+                self.server,
+                prompt_ids,
+                payload.get("limit"),
+                bool(payload.get("trial")),
+                str(payload.get("part") or ""),
+            )
         raise PrepError("Неизвестное действие.", str(action), "обновить страницу")
 
     def _preview_file(self, name: str) -> None:
@@ -273,7 +303,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
-def _start_propose(server: PrepServer, prompt_ids: tuple[str, ...], limit_rub: Any, trial: bool) -> dict[str, Any]:
+def _start_propose(server: PrepServer, prompt_ids: tuple[str, ...], limit_rub: Any, trial: bool, part_id: str = "") -> dict[str, Any]:
     with server.job_lock:
         if server.job_running:
             raise PrepError("Запуск уже идёт.", "промпты", "дождаться окончания текущего запуска")
@@ -290,6 +320,8 @@ def _start_propose(server: PrepServer, prompt_ids: tuple[str, ...], limit_rub: A
                 prompt_ids=prompt_ids,
                 trial=trial,
                 on_progress=lambda fields: update_progress(DOCUMENT, status="running", **fields),
+                part_id=part_id or None,
+                continue_run=not part_id,
             )
             reports = list(result.get("reports") or [])
             errors = [row for row in reports if row.get("error")]
@@ -348,6 +380,8 @@ def _save_decision(payload: dict[str, Any]) -> dict[str, Any]:
             raise PrepError("Текст пустой.", str(payload.get("id")), "исправить текст и сохранить")
         if "Верно" in (row.get("options") or []):
             _check_term_answer(payload)
+        if row.get("type") == "synonym_conflict" and status == "approved":
+            apply_synonym_conflict(DOCUMENT, row, str(payload.get("value") or payload.get("answer") or ""))
         if payload.get("answer") == "defer" or status == "deferred":
             row["status"] = "deferred"
         save_decisions(DOCUMENT, rows)
@@ -394,21 +428,7 @@ def _save_text_edit(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def _set_source(payload: dict[str, Any]) -> dict[str, Any]:
-    name = str(payload.get("source") or "").strip()
-    if not name or Path(name).name != name:
-        raise PrepError("Нужно имя файла.", name or "пусто", "ввести имя файла из папки проекта")
-    if Path(name).suffix.lower() != ".docx":
-        raise PrepError("Сейчас принимается только .docx.", name, "указать файл .docx")
-    path = PROJECT_ROOT / name
-    if not path.is_file():
-        raise PrepError("Файл не найден.", name, "положить файл в папку проекта и повторить")
-    document = load_document(DOCUMENT)
-    document["source"] = name
-    document["sha256"] = sha256_file(path)
-    from trag_prep.io_text import write_text
-
-    write_text(DOCUMENT / "document.yaml", yaml.safe_dump(document, allow_unicode=True, sort_keys=False))
-    return {"ok": True, "source": name, "sha256": document["sha256"]}
+    return load_source(DOCUMENT, str(payload.get("source") or "").strip())
 
 
 def _rule_toggle(payload: dict[str, Any]) -> dict[str, Any]:

@@ -12,15 +12,86 @@ _WORD_RE = re.compile(r"[А-Яа-яЁёA-Za-z0-9]+")
 _MORPH = None
 
 
+_ARRAY_KEYS = ("titles", "subheadings", "edits", "conflicts", "entries", "groups", "pairs")
+
+
 def parse_answer(raw: str) -> dict[str, Any]:
+    data = json.loads(_strip_fence(raw))
+    if not isinstance(data, dict):
+        raise ValueError("ответ не объект")
+    return data
+
+
+def salvage_answer(raw: str) -> dict[str, Any] | None:
+    text = _strip_fence(raw)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        data = None
+    if isinstance(data, dict):
+        return data
+    found: dict[str, list[dict[str, Any]]] = {}
+    for key in _ARRAY_KEYS:
+        marker = f'"{key}"'
+        position = text.find(marker)
+        if position < 0:
+            continue
+        objects = _complete_objects(text[position:])
+        if objects:
+            found[key] = objects
+    return found or None
+
+
+def _strip_fence(raw: str) -> str:
     text = raw.strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text)
         text = re.sub(r"\s*```$", "", text)
-    data = json.loads(text)
-    if not isinstance(data, dict):
-        raise ValueError("ответ не объект")
-    return data
+    return text
+
+
+def _complete_objects(fragment: str) -> list[dict[str, Any]]:
+    objects: list[dict[str, Any]] = []
+    start = fragment.find("{")
+    while start >= 0:
+        obj, end = _read_object(fragment, start)
+        if obj is None:
+            break
+        objects.append(obj)
+        start = fragment.find("{", end)
+    return objects
+
+
+def _read_object(text: str, start: int) -> tuple[dict[str, Any] | None, int]:
+    depth = 0
+    in_string = False
+    escaped = False
+    for index in range(start, len(text)):
+        char = text[index]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                chunk = text[start:index + 1]
+                try:
+                    value = json.loads(chunk)
+                except json.JSONDecodeError:
+                    return None, index + 1
+                if isinstance(value, dict):
+                    return value, index + 1
+                return None, index + 1
+    return None, len(text)
 
 
 def verify_answer(
@@ -40,12 +111,15 @@ def verify_answer(
             _keep(accepted, rejected, row, _check_title(row, by_number, generic_titles))
         for row in data.get("subheadings") or []:
             _keep(accepted, rejected, row, _check_quote(row.get("quote"), by_id.get(str(row.get("before_id") or ""))))
+    elif prompt_id == "P2C":
+        for row in data.get("conflicts") or []:
+            _keep(accepted, rejected, row, _check_conflict(row, by_id))
     elif prompt_id == "P2":
         for row in data.get("edits") or []:
             _keep(accepted, rejected, row, _check_edit(row, by_id, critical_words))
         for row in data.get("conflicts") or []:
             _keep(accepted, rejected, row, _check_conflict(row, by_id))
-    elif prompt_id == "P3":
+    elif prompt_id in {"P3", "P3A"}:
         for row in data.get("entries") or []:
             element = by_id.get(str(row.get("id") or ""))
             reason = _check_quote(row.get("quote"), element)
@@ -61,6 +135,41 @@ def verify_answer(
             if not reason:
                 from trag_prep.glossary import normalize_glossary_row
                 row = normalize_glossary_row(row)
+            _keep(accepted, rejected, row, reason)
+    elif prompt_id == "P3B":
+        for row in data.get("pairs") or []:
+            left = str(row.get("left") or "").strip()
+            right = str(row.get("right") or "").strip()
+            reason = ""
+            if not left or not right:
+                reason = "нет пары"
+            elif "same" not in row:
+                reason = "нет ответа по паре"
+            _keep(accepted, rejected, row, reason)
+    elif prompt_id == "P3C":
+        from trag_prep.propose import load_prep_settings
+
+        settings = load_prep_settings()
+        limit = int(settings.get("variant_chars") or 80)
+        count = int(settings.get("variant_count") or 5)
+        seen: dict[str, str] = {}
+        for row in data.get("entries") or []:
+            canonical = str(row.get("canonical") or "").strip()
+            variants = [str(item).strip() for item in (row.get("query_variants") or []) if str(item).strip()]
+            reason = ""
+            if not canonical:
+                reason = "нет термина"
+            elif len(variants) > count:
+                reason = "вариантов больше предела"
+            elif any(len(item) > limit for item in variants):
+                reason = "вариант длиннее предела"
+            else:
+                for item in variants:
+                    owner = seen.get(item.casefold())
+                    if owner and owner != canonical.casefold():
+                        reason = "один вариант у двух терминов"
+                        break
+                    seen[item.casefold()] = canonical.casefold()
             _keep(accepted, rejected, row, reason)
     elif prompt_id == "P4":
         for row in data.get("groups") or []:

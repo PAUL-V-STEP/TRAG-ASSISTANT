@@ -399,7 +399,7 @@ def save_settings(document_dir: Path, settings: dict[str, Any]) -> dict[str, Any
     if "abbr_mode" in settings:
         current["abbr_mode"] = _abbr_mode(settings.get("abbr_mode"))
     if "min_uses" in settings:
-        current["min_uses"] = min(4, max(0, int(settings.get("min_uses") or 0)))
+        current["min_uses"] = max(0, int(settings.get("min_uses") or 0))
     for key in ("keep_if_abbr", "keep_if_variants", "apply_filter"):
         if key in settings:
             current[key] = bool(settings[key])
@@ -584,6 +584,65 @@ def apply_glossary_synonyms(sections: list[dict[str, Any]], document_dir: Path) 
                 label = block.get("id") or section.get("number") or "абзац"
                 notes.extend(f"- {label}: {item}" for item in body_notes)
     return notes
+
+
+def apply_synonym_conflict(document_dir: Path, row: dict[str, Any], choice: str) -> None:
+    variant = str(row.get("target") or "")
+    key = lemma_key(variant) or term_key(variant)
+    entries = load_entries(document_dir)
+    terms = []
+    for item in synonym_conflicts(entries):
+        if (lemma_key(item["variant"]) or term_key(item["variant"])) == key:
+            terms = item["terms"]
+            break
+    if not terms:
+        return
+    keep = ""
+    if choice.startswith("Оставить у «") and choice.endswith("»"):
+        keep = choice[len("Оставить у «"):-1]
+    if choice == "Объединить термины" and len(terms) >= 2:
+        first = next((item for item in entries if item.get("canonical") == terms[0]), None)
+        second = next((item for item in entries if item.get("canonical") == terms[1]), None)
+        if first and second:
+            merge_entry(first, second)
+            entries = [item for item in entries if item is not second]
+            keep = terms[0]
+    for item in entries:
+        variants = []
+        for raw in item.get("variants") or []:
+            item_key = lemma_key(str(raw)) or term_key(str(raw))
+            if item_key != key:
+                variants.append(raw)
+                continue
+            if keep and item.get("canonical") == keep:
+                variants.append(raw)
+        item["variants"] = variants
+    save_entries(document_dir, entries)
+
+
+def synonym_conflicts(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    owners: dict[str, list[str]] = {}
+    labels: dict[str, str] = {}
+    for row in entries:
+        if not row.get("replace_in_text"):
+            continue
+        canonical = " ".join(str(row.get("canonical") or "").split())
+        if not canonical:
+            continue
+        for raw in row.get("variants") or []:
+            variant = " ".join(str(raw or "").split())
+            key = lemma_key(variant) or term_key(variant)
+            if not variant or not key:
+                continue
+            labels.setdefault(key, variant)
+            names = owners.setdefault(key, [])
+            if canonical not in names:
+                names.append(canonical)
+    return [
+        {"variant": labels[key], "terms": names}
+        for key, names in owners.items()
+        if len(names) > 1
+    ]
 
 
 def synonym_entries(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:

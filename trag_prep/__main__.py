@@ -9,7 +9,10 @@ from pathlib import Path
 
 from trag_prep.clean import clean_elements
 from trag_prep.errors import PrepError
-from trag_prep.extract import extract_docx
+from trag_prep.catalogs import write_catalogs
+from trag_prep.extract import extract_document
+from trag_prep.parts import write_plan
+from trag_prep.sources import source_id_for_extract
 from trag_prep.inspect_doc import inspect_document
 from trag_prep.io_text import write_json
 from trag_prep.journal import Journal
@@ -88,11 +91,14 @@ def _cmd_prepare(document_dir: Path) -> int:
     if not source.is_absolute():
         source = PROJECT_ROOT / source
     journal = Journal(document_dir / "out" / "log.jsonl", str(document.get("id", document_dir.name)))
-    paragraphs = extract_docx(
+    extracted = extract_document(
         source,
         expected_sha256=document.get("sha256"),
         section_style=str(document.get("section_style") or profile.get("section_style")),
+        source_id=source_id_for_extract(document),
     )
+    paragraphs = extracted["blocks"]
+    write_catalogs(document_dir, extracted, str(document.get("source_id") or "s01"))
     journal.add("extract", "message", str(source.name), "абзацы извлечены", "перейти к разбору")
     parsed = parse_paragraphs(paragraphs, document)
     for row in parsed:
@@ -119,6 +125,7 @@ def _cmd_prepare(document_dir: Path) -> int:
         critical_words=list(profile.get("critical_words") or []),
         protected=list(document.get("protected") or []),
     )
+    write_plan(document_dir, cleaned, str(document.get("source_id") or "s01"))
     out = document_dir / "out"
     write_json(out / "extract.json", paragraphs)
     write_json(out / "parsed.json", parsed)

@@ -21,7 +21,7 @@ _RELS = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
-def write_docx(path: Path, paragraphs: list[str], extra_xml: str = "") -> None:
+def write_docx(path: Path, paragraphs: list[str], extra_xml: str = "", extra_files: dict[str, str] | None = None) -> None:
     body = []
     for text in paragraphs:
         body.append(f"<w:p><w:r><w:t>{escape(text)}</w:t></w:r></w:p>")
@@ -35,3 +35,5 @@ def write_docx(path: Path, paragraphs: list[str], extra_xml: str = "") -> None:
         archive.writestr("[Content_Types].xml", _CONTENT_TYPES)
         archive.writestr("_rels/.rels", _RELS)
         archive.writestr("word/document.xml", document)
+        for name, content in (extra_files or {}).items():
+            archive.writestr(name, content)

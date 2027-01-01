@@ -20,6 +20,20 @@ def parse_paragraphs(
     for paragraph in paragraphs:
         if paragraph["empty"]:
             continue
+        if paragraph.get("kind") == "table":
+            elements.append(
+                {
+                    "id": paragraph["id"],
+                    "source_ids": [paragraph["id"]],
+                    "indexes": [paragraph["index"]],
+                    "kind": "table",
+                    "number": None,
+                    "step_letter": None,
+                    "text": paragraph["text"],
+                    "table": paragraph.get("table") or {},
+                }
+            )
+            continue
         text = paragraph["text"]
         kind, number = _classify(text, heading_rest_max)
         item = {

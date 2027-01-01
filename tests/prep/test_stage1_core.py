@@ -48,11 +48,112 @@ def test_doc_is_rejected(tmp_path: Path) -> None:
         extract_docx(source)
 
 
-def test_table_stops(tmp_path: Path) -> None:
+def test_table_becomes_one_block(tmp_path: Path) -> None:
     source = tmp_path / "sample.docx"
-    write_docx(source, ["1. Раздел"], extra_xml="<w:tbl></w:tbl>")
-    with pytest.raises(PrepError, match="таблица"):
-        extract_docx(source)
+    table = (
+        "<w:tbl>"
+        "<w:tr><w:trPr><w:tblHeader/></w:trPr>"
+        "<w:tc><w:p><w:r><w:t>Показатель</w:t></w:r></w:p></w:tc>"
+        "<w:tc><w:p><w:r><w:t>Норма</w:t></w:r></w:p></w:tc>"
+        "</w:tr>"
+        "<w:tr>"
+        "<w:tc><w:p><w:r><w:t>Давление</w:t></w:r></w:p></w:tc>"
+        "<w:tc><w:p><w:r><w:t>10</w:t></w:r></w:p></w:tc>"
+        "</w:tr>"
+        "</w:tbl>"
+    )
+    write_docx(source, ["1. Раздел"], extra_xml=table)
+    from trag_prep.extract import extract_document
+
+    result = extract_document(source)
+    tables = [row for row in result["blocks"] if row["kind"] == "table"]
+    assert len(tables) == 1
+    assert result["tables"][0]["rows"] == 2
+    assert result["tables"][0]["cols"] == 2
+    assert result["tables"][0]["corner"] == "Показатель"
+    assert result["tables"][0]["column_names"] == ["Норма"]
+    assert "Давление" in tables[0]["text"]
+
+
+def test_new_source_ids_have_four_digits(tmp_path: Path) -> None:
+    source = tmp_path / "sample.docx"
+    write_docx(source, ["1. Раздел"])
+    from trag_prep.extract import extract_document
+
+    result = extract_document(source, source_id="s01")
+    assert result["blocks"][0]["id"] == "s01-p0001"
+
+
+def test_revision_keeps_inserted_text(tmp_path: Path) -> None:
+    source = tmp_path / "sample.docx"
+    xml = (
+        "<w:p><w:del><w:r><w:delText>старое</w:delText></w:r></w:del>"
+        "<w:ins><w:r><w:t>новое</w:t></w:r></w:ins></w:p>"
+    )
+    write_docx(source, [], extra_xml=xml)
+    rows = extract_docx(source)
+    assert rows[0]["text"] == "новое"
+    assert "старое" not in rows[0]["text"]
+
+
+def test_drawing_and_table_are_loaded(tmp_path: Path) -> None:
+    source = tmp_path / "sample.docx"
+    drawing = (
+        '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+        '<wp:docPr id="1" name="Рисунок" descr="Схема узла"/>'
+        '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        '<a:graphicData><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        '<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId5"/>'
+        "</pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>"
+    )
+    table = (
+        "<w:tbl><w:tr>"
+        "<w:tc><w:p><w:r><w:t>Ячейка стенда</w:t></w:r></w:p></w:tc>"
+        "</w:tr></w:tbl>"
+    )
+    rels = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/>'
+        "</Relationships>"
+    )
+    write_docx(source, ["1. Раздел"], extra_xml=drawing + table, extra_files={"word/_rels/document.xml.rels": rels})
+    from trag_prep.extract import extract_document
+
+    result = extract_document(source)
+    assert result["figures"][0]["filename"] == "image1.png"
+    assert result["figures"][0]["caption"] == "Схема узла"
+    assert any("[Рисунок 1]" in row["text"] for row in result["blocks"])
+    assert any("Ячейка стенда" in row["text"] for row in result["blocks"])
+    report = inspect_document(source, "general")
+    assert report["drawings"] == 1
+    assert report["tables"] == 1
+
+
+def test_long_document_keeps_decision_id(tmp_path: Path) -> None:
+    source = tmp_path / "long.docx"
+    write_docx(source, [f"Строка {index}" for index in range(1, 1001)])
+    from trag_prep.extract import extract_document
+    from trag_prep.questions import decision_paragraph
+
+    result = extract_document(source, source_id="s01")
+    assert result["blocks"][999]["id"] == "s01-p1000"
+    assert decision_paragraph({"target": "s01-p1000"}, []) == "s01-p1000"
+    assert decision_paragraph({"target": "p001"}, []) == "p001"
+
+
+def test_footnote_text_is_attached(tmp_path: Path) -> None:
+    source = tmp_path / "note.docx"
+    paragraph = '<w:p><w:r><w:t>Смотри пояснение</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r></w:p>'
+    notes = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:footnote w:id="1"><w:p><w:r><w:t>Пояснение к стенду.</w:t></w:r></w:p></w:footnote>'
+        "</w:footnotes>"
+    )
+    write_docx(source, [], extra_xml=paragraph, extra_files={"word/footnotes.xml": notes})
+    rows = extract_docx(source)
+    assert "Сноска 1: Пояснение к стенду." in rows[0]["text"]
 
 
 def test_parse_joins_continuation_and_keeps_source_ids() -> None:

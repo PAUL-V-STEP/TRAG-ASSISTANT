@@ -26,7 +26,10 @@ def clean_elements(
             critical_words=critical_words,
             protected=protected,
         )
-        text = " ".join(text.split())
+        if item.get("kind") == "table":
+            text = "\n".join(" ".join(line.split()) for line in text.splitlines() if line.strip())
+        else:
+            text = " ".join(text.split())
         row = dict(item)
         row["text_before"] = item["text"]
         row["text"] = text

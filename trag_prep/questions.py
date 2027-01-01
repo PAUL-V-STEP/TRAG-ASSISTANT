@@ -131,6 +131,7 @@ def ensure_questions(
     refresh_quotes(existing, elements)
     reject_stale_ai(existing, elements)
     found = find_questions(elements, links or [])
+    found.extend(_synonym_conflicts(document_dir))
     current: dict[tuple, dict[str, Any]] = {}
     for row in found:
         current.setdefault(_stable_key(row), row)
@@ -164,6 +165,34 @@ def ensure_questions(
         seen.add(key)
     save_decisions(document_dir, kept)
     return kept
+
+
+def _synonym_conflicts(document_dir: Path) -> list[dict[str, Any]]:
+    from trag_prep.glossary import load_entries, synonym_conflicts
+
+    rows = []
+    for item in synonym_conflicts(load_entries(document_dir)):
+        terms = item["terms"]
+        variant = item["variant"]
+        rows.append(
+            {
+                "type": "synonym_conflict",
+                "target": variant,
+                "question": f"Вариант «{variant}» указан у двух терминов: {terms[0]} и {terms[1]}.",
+                "quotes": [],
+                "found_by": "program",
+                "status": "proposed",
+                "answer": "",
+                "history": [],
+                "options": [
+                    f"Оставить у «{terms[0]}»",
+                    f"Оставить у «{terms[1]}»",
+                    "Убрать у обоих",
+                    "Объединить термины",
+                ],
+            }
+        )
+    return rows
 
 
 def find_questions(elements: list[dict[str, Any]], links: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -222,7 +251,9 @@ def decision_paragraph(row: dict[str, Any], elements: list[dict[str, Any]]) -> s
         if paragraph:
             return paragraph
     target = str(row.get("target") or "")
-    if target.startswith("p") and target[1:].isdigit():
+    from trag_prep.extract import is_paragraph_id
+
+    if is_paragraph_id(target):
         return target
     needle = ""
     quotes = row.get("quotes") or []

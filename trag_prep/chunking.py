@@ -39,7 +39,9 @@ def chunk_kb(kb_text: str, sections: list[dict[str, Any]], settings: dict[str, A
         for section in sections:
             text = _section_text(section)
             start = kb_text.find(text)
-            pieces = _split_text(text, settings, hard_limit=settings["split_at"] == "word")
+            pieces = _section_pieces(section, settings) if _has_table(section) else _split_text(
+                text, settings, hard_limit=settings["split_at"] == "word"
+            )
             for index, piece in enumerate(pieces, start=1):
                 chunks.append(
                     _chunk_row(
@@ -53,7 +55,7 @@ def chunk_kb(kb_text: str, sections: list[dict[str, Any]], settings: dict[str, A
                     )
                 )
     else:
-        pieces = _split_text(kb_text.strip(), settings, hard_limit=settings["split_at"] == "word")
+        pieces = _split_continuous(kb_text.strip(), settings)
         for piece in pieces:
             numbers = _sections_in_piece(piece, sections)
             chunks.append(
@@ -83,6 +85,7 @@ def covers_text(text: str, chunks: list[dict[str, Any]]) -> bool:
         if start < 0:
             start = text.find(body)
         if start < 0:
+            cursor = _cover_lines(text, body, covered, cursor)
             continue
         for index in range(start, min(len(text), start + len(body))):
             covered[index] = True
@@ -103,6 +106,110 @@ def chunk_warnings(chunks: list[dict[str, Any]], settings: dict[str, Any]) -> li
         if len(chunk.get("sections") or []) > 1:
             warnings.append({"position": str(chunk["position"]), "reason": "несколько разделов"})
     return warnings
+
+
+def _cover_lines(text: str, body: str, covered: list[bool], cursor: int) -> int:
+    for line in body.splitlines():
+        if not line.strip():
+            continue
+        start_at = 0 if line.startswith("Поля таблицы:") else cursor
+        found = text.find(line, start_at)
+        if found < 0:
+            continue
+        for index in range(found, min(len(text), found + len(line))):
+            covered[index] = True
+        if not line.startswith("Поля таблицы:"):
+            cursor = max(cursor, found + len(line))
+    return cursor
+
+
+def _split_continuous(text: str, settings: dict[str, Any]) -> list[dict[str, Any]]:
+    pieces: list[dict[str, Any]] = []
+    plain: list[str] = []
+
+    def flush() -> None:
+        if not plain:
+            return
+        pieces.extend(_split_text("\n\n".join(plain), settings, hard_limit=settings["split_at"] == "word"))
+        plain.clear()
+
+    for block in text.split("\n\n"):
+        item = block.strip()
+        if not item:
+            continue
+        if item.startswith("Поля таблицы:") or ("\n" in item and " | " in item):
+            flush()
+            for part in split_table_text(item, int(settings["size"])):
+                pieces.append({"text": part, "word_break": False, "overlap": "", "start": 0, "end": len(part)})
+            continue
+        plain.append(item)
+    flush()
+    return pieces
+
+
+def split_table_text(text: str, size: int) -> list[str]:
+    lines = [line.strip() for line in str(text or "").splitlines() if line.strip()]
+    if not lines:
+        return []
+    fields = lines[0] if lines[0].startswith("Поля таблицы:") else ""
+    rows = lines[1:] if fields else lines
+    header = [rows[0]] if fields and rows else []
+    data = rows[1:] if header else rows
+    if not data:
+        return ["\n".join(line for line in [fields, *header] if line)]
+    chunks: list[list[str]] = []
+    current: list[str] = []
+
+    def render(data_rows: list[str], *, with_header: bool) -> str:
+        parts = [fields] if fields else []
+        if with_header:
+            parts.extend(header)
+        parts.extend(data_rows)
+        return "\n".join(part for part in parts if part)
+
+    for row in data:
+        if current and len(render(current + [row], with_header=not chunks)) > size:
+            chunks.append(current)
+            current = [row]
+            continue
+        current.append(row)
+    if current:
+        chunks.append(current)
+    return [render(rows_part, with_header=index == 0) for index, rows_part in enumerate(chunks)]
+
+
+def _has_table(section: dict[str, Any]) -> bool:
+    return any(item.get("kind") == "table" or str(item.get("text") or "").startswith("Поля таблицы:") for item in section.get("blocks") or [])
+
+
+def _section_pieces(section: dict[str, Any], settings: dict[str, Any]) -> list[dict[str, Any]]:
+    size = int(settings["size"])
+    pieces: list[dict[str, Any]] = []
+    plain: list[str] = []
+    if section.get("heading"):
+        plain.append(section["heading"])
+    if section.get("context"):
+        plain.append(section["context"])
+
+    def flush() -> None:
+        if not plain:
+            return
+        text = "\n\n".join(plain)
+        pieces.extend(_split_text(text, settings, hard_limit=settings["split_at"] == "word"))
+        plain.clear()
+
+    for item in section.get("blocks") or []:
+        text = str(item.get("text") or "").strip()
+        if not text:
+            continue
+        if item.get("kind") == "table" or text.startswith("Поля таблицы:"):
+            flush()
+            for part in split_table_text(text, size):
+                pieces.append({"text": part, "word_break": False, "overlap": "", "start": 0, "end": len(part)})
+            continue
+        plain.append(text)
+    flush()
+    return pieces
 
 
 def _section_text(section: dict[str, Any]) -> str:

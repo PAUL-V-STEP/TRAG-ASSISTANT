@@ -6,7 +6,8 @@ import re
 from pathlib import Path
 from typing import Any
 
-from trag_prep.extract import extract_docx
+from trag_prep.extract import extract_document
+from trag_prep.sources import source_id_for_extract
 from trag_prep.parse import parse_paragraphs
 from trag_prep.profiles import load_profile, merged_rules
 from trag_prep.rules import apply_rule_text
@@ -20,11 +21,14 @@ def inspect_document(
     profile = load_profile(profile_name)
     document = document or {}
     section_style = str(document.get("section_style") or profile.get("section_style") or "numbered")
-    paragraphs = extract_docx(
+    extracted = extract_document(
         source,
         expected_sha256=document.get("sha256"),
         section_style=section_style,
+        source_id=source_id_for_extract(document),
+        stop_on_numbering=False,
     )
+    paragraphs = extracted["blocks"]
     nonempty = [row for row in paragraphs if not row["empty"]]
     chars = sum(len(row["text"]) for row in nonempty)
     parsed = parse_paragraphs(paragraphs, {**profile, **document})
@@ -65,8 +69,11 @@ def inspect_document(
         "chars": chars,
         "section_style": section_style,
         "numbered": sum(1 for row in parsed if row.get("number")),
-        "tables": 0,
-        "drawings": 0,
+        "tables": len(extracted["tables"]),
+        "drawings": len(extracted["figures"]),
+        "auto_number": bool(extracted.get("auto_number")),
+        "revisions": int(extracted.get("revisions") or 0),
+        "skips": list(extracted.get("skips") or []),
         "abbreviations": abbreviations,
         "links": links,
         "rules_fired": fired,

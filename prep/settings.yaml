@@ -2,3 +2,10 @@ temperature: 0.0
 daily_limit_rub: 1000.0
 max_tokens: 12000
 timeout_s: 600.0
+part_chars: 6000
+input_chars: 30000
+context_bytes: 400
+variant_chars: 80
+variant_count: 5
+pair_batch: 12
+term_batch: 8
