@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 from trag_prep.fragments import term_fragments
-from trag_prep.glossary_work import build_work, candidate_pairs
+from trag_prep.glossary_work import build_work, candidate_pairs, load_work, save_work
 from trag_prep.merge import merge_part_answers
-from trag_prep.propose import propose_document
+from trag_prep.propose import _apply_pairs, propose_document
 from tests.prep.docx_fixture import write_docx
 
 
@@ -128,3 +128,69 @@ def test_truncated_part_does_not_replace_summary(tmp_path: Path) -> None:
     parts.mkdir(parents=True)
     (parts / "P1-001.incoming.txt").write_text('{"titles":[{"target":"1.1"', encoding="utf-8")
     assert (propose / "P1.txt").read_text(encoding="utf-8") == good
+
+
+def test_pair_merge_keeps_full_name_and_moves_abbreviation(tmp_path: Path) -> None:
+    doc = tmp_path / "doc"
+    doc.mkdir()
+    cleaned = [
+        {"id": "p001", "text": "Подъёмник готов к работе."},
+        {"id": "p002", "text": "ПД-2 стоит у стены."},
+        {"id": "p003", "text": "ПД-2 выключен."},
+        {"id": "p004", "text": "Осмотр подъёмника закончен."},
+    ]
+    save_work(
+        doc,
+        [
+            {"canonical": "ПД-2", "abbr": ["ПД-2"], "variants": ["подъёмник"], "status": "proposed"},
+            {"canonical": "Подъёмник", "abbr": [], "variants": ["ПД-2"], "status": "proposed"},
+        ],
+    )
+    _apply_pairs(doc, [{"left": "ПД-2", "right": "Подъёмник", "same": True}], cleaned)
+    rows = load_work(doc)
+    assert len(rows) == 1
+    assert rows[0]["canonical"] == "Подъёмник"
+    assert rows[0]["abbr"] == ["ПД-2"]
+    assert "ПД-2" not in (rows[0].get("variants") or [])
+
+
+def test_pair_merge_keeps_more_frequent_full_name(tmp_path: Path) -> None:
+    doc = tmp_path / "doc"
+    doc.mkdir()
+    cleaned = [
+        {"id": "p001", "text": "Насос стенда включён."},
+        {"id": "p002", "text": "Насос стенда выключен."},
+        {"id": "p003", "text": "Стендовый насос ждёт проверки."},
+    ]
+    save_work(
+        doc,
+        [
+            {"canonical": "стендовый насос", "abbr": [], "variants": [], "status": "proposed"},
+            {"canonical": "насос стенда", "abbr": [], "variants": [], "status": "proposed"},
+        ],
+    )
+    _apply_pairs(doc, [{"left": "стендовый насос", "right": "насос стенда", "same": True}], cleaned)
+    rows = load_work(doc)
+    assert len(rows) == 1
+    assert rows[0]["canonical"] == "насос стенда"
+    assert "стендовый насос" in (rows[0].get("variants") or [])
+
+
+def test_pair_merge_keeps_fuller_name_when_counts_are_equal(tmp_path: Path) -> None:
+    doc = tmp_path / "doc"
+    doc.mkdir()
+    cleaned = [
+        {"id": "p001", "text": "Бак масла готов."},
+        {"id": "p002", "text": "Масляный бак готов."},
+    ]
+    save_work(
+        doc,
+        [
+            {"canonical": "бак масла", "abbr": [], "variants": [], "status": "proposed"},
+            {"canonical": "масляный бак", "abbr": [], "variants": [], "status": "proposed"},
+        ],
+    )
+    _apply_pairs(doc, [{"left": "бак масла", "right": "масляный бак", "same": True}], cleaned)
+    rows = load_work(doc)
+    assert rows[0]["canonical"] == "масляный бак"
+    assert "бак масла" in (rows[0].get("variants") or [])

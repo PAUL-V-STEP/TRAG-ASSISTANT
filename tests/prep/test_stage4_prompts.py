@@ -270,7 +270,7 @@ def _glossary_doc(tmp_path: Path, heading: str, body: str) -> Path:
         encoding="utf-8",
     )
     (doc / "rules.yaml").write_text("[]\n", encoding="utf-8")
-    (doc / "chunking.yaml").write_text("size: 200\noverlap: 40\n", encoding="utf-8")
+    (doc / "chunking.yaml").write_text("size: 200\noverlap: 0\n", encoding="utf-8")
     return doc
 
 

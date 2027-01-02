@@ -18,7 +18,6 @@ DEFAULTS = {
     "prepare_file": True,
     "abbr_mode": "both",
     "replace_synonyms": False,
-    "add_section": False,
 }
 
 
@@ -30,6 +29,7 @@ def load_settings(document_dir: Path) -> dict[str, Any]:
         if isinstance(source, dict):
             merged.update(source)
     merged["abbr_mode"] = _abbr_mode(merged.get("abbr_mode"))
+    merged.pop("add_section", None)
     return merged
 
 
@@ -330,6 +330,80 @@ def _merge_list(current: list[Any], incoming: list[Any]) -> list[Any]:
     return result
 
 
+def looks_like_abbreviation(name: Any, row: dict[str, Any] | None = None) -> bool:
+    text = " ".join(str(name or "").split())
+    if not text:
+        return False
+    if row and term_key(text) in {term_key(item) for item in (row.get("abbr") or [])}:
+        return True
+    compact = text.replace(" ", "").replace("-", "")
+    if len(compact) < 2 or len(text.replace(" ", "")) > 12:
+        return False
+    letters = [char for char in compact if char.isalpha()]
+    if not letters or any(char.islower() for char in letters):
+        return False
+    return all(char.isalnum() or char == "-" for char in text.replace(" ", ""))
+
+
+def name_repetitions(name: Any, cleaned: list[dict[str, Any]]) -> int:
+    needle = lemma_key(name) or term_key(name)
+    width = len(_WORD_RE.findall(str(name or "")))
+    if not needle or width <= 0:
+        return 0
+    total = 0
+    for row in cleaned:
+        tokens = _WORD_RE.findall(str(row.get("text") or ""))
+        for index in range(0, len(tokens) - width + 1):
+            piece = " ".join(tokens[index : index + width])
+            if (lemma_key(piece) or term_key(piece)) == needle:
+                total += 1
+    return total
+
+
+def choose_pair_base(
+    left: dict[str, Any],
+    right: dict[str, Any],
+    cleaned: list[dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    left_abbr = looks_like_abbreviation(left.get("canonical"), left)
+    right_abbr = looks_like_abbreviation(right.get("canonical"), right)
+    if left_abbr != right_abbr:
+        return (right, left) if left_abbr else (left, right)
+    left_count = name_repetitions(left.get("canonical"), cleaned)
+    right_count = name_repetitions(right.get("canonical"), cleaned)
+    if left_count != right_count:
+        return (left, right) if left_count > right_count else (right, left)
+    left_name = str(left.get("canonical") or "")
+    right_name = str(right.get("canonical") or "")
+    if len(left_name) != len(right_name):
+        return (left, right) if len(left_name) > len(right_name) else (right, left)
+    return left, right
+
+
+def merge_same_terms(keep: dict[str, Any], drop: dict[str, Any]) -> dict[str, Any]:
+    keep_name = str(keep.get("canonical") or "").strip()
+    drop_name = str(drop.get("canonical") or "").strip()
+    keep["abbr"] = _merge_list(keep.get("abbr") or [], drop.get("abbr") or [])
+    keep["variants"] = _merge_list(keep.get("variants") or [], drop.get("variants") or [])
+    keep["do_not_merge"] = _merge_list(keep.get("do_not_merge") or [], drop.get("do_not_merge") or [])
+    if drop_name and term_key(drop_name) != term_key(keep_name):
+        if looks_like_abbreviation(drop_name, drop) or looks_like_abbreviation(drop_name, keep):
+            keep["abbr"] = _merge_list(keep.get("abbr") or [], [drop_name])
+            keep["variants"] = [item for item in (keep.get("variants") or []) if term_key(item) != term_key(drop_name)]
+        else:
+            keep["variants"] = _merge_list(keep.get("variants") or [], [drop_name])
+    keep["variants"] = [item for item in (keep.get("variants") or []) if term_key(item) != term_key(keep_name)]
+    if keep.get("status") != "approved" and drop.get("status") == "approved":
+        keep["status"] = "approved"
+    if not keep.get("node") and drop.get("node"):
+        keep["node"] = drop.get("node")
+    if drop.get("replace_in_text"):
+        keep["replace_in_text"] = True
+    if drop.get("filter_keep"):
+        keep["filter_keep"] = True
+    return keep
+
+
 def merge_entry(current: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:
     current["abbr"] = _merge_list(current.get("abbr") or [], incoming.get("abbr") or [])
     current["variants"] = _merge_list(current.get("variants") or [], incoming.get("variants") or [])
@@ -393,9 +467,10 @@ def save_entries(document_dir: Path, rows: list[dict[str, Any]]) -> None:
 def save_settings(document_dir: Path, settings: dict[str, Any]) -> dict[str, Any]:
     document = load_document(document_dir)
     current = dict(document.get("glossary") or {})
-    for key in ("use_glossary", "prepare_file", "replace_synonyms", "add_section"):
+    for key in ("use_glossary", "prepare_file", "replace_synonyms"):
         if key in settings:
             current[key] = bool(settings[key])
+    current.pop("add_section", None)
     if "abbr_mode" in settings:
         current["abbr_mode"] = _abbr_mode(settings.get("abbr_mode"))
     if "min_uses" in settings:

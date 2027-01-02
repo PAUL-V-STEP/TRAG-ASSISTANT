@@ -398,7 +398,6 @@ function glossary(view) {
         <p class="field-actions"><label><input type="checkbox" id="prepareFile" ${settings.prepare_file ? "checked" : ""}> Готовить файл глоссария</label>${helpMark("glossary_prepare")}</p>
         <p class="field-actions"><label>Сокращения <select id="abbrMode">${abbrOptions}</select></label>${helpMark("glossary_abbr")}</p>
         <p class="field-actions"><label><input type="checkbox" id="replaceSynonyms" ${settings.replace_synonyms ? "checked" : ""}> Замена синонимов</label>${helpMark("glossary_replace_synonyms")}</p>
-        <p class="field-actions"><label><input type="checkbox" id="addSection" ${settings.add_section ? "checked" : ""}> Добавить раздел в базу</label>${helpMark("glossary_add_section")}</p>
         <p class="field-actions"><button id="saveGlossarySettings">Сохранить настройки</button>${helpMark("glossary_save_settings")}</p>
       </fieldset>
       <fieldset>
@@ -456,7 +455,6 @@ function glossary(view) {
         prepare_file: view.querySelector("#prepareFile").checked,
         abbr_mode: view.querySelector("#abbrMode").value,
         replace_synonyms: view.querySelector("#replaceSynonyms").checked,
-        add_section: view.querySelector("#addSection").checked,
         min_uses: glossaryFilter.min,
         keep_if_abbr: glossaryFilter.keepAbbr,
         keep_if_variants: glossaryFilter.keepVariants,
@@ -874,15 +872,37 @@ function setQueriesStatus(status, view, indexes) {
   queries(view);
 }
 
+function promptSettings(promptId, budget) {
+  const common = [null];
+  const rows = [
+    {id: "dailyLimit", key: "daily_limit_rub", label: "Суточный предел", help: "prompt_daily", prompts: common, value: budget.limit || 1000},
+    {id: "modelTimeout", key: "timeout_s", label: "Ожидание, с", help: "prompt_timeout", prompts: common, value: budget.timeout_s || 60, min: 30, max: 600},
+    {id: "maxTokens", key: "max_tokens", label: "Предел ответа", help: "prompt_max_tokens", prompts: common, value: budget.max_tokens || 12000},
+    {id: "inputChars", key: "input_chars", label: "Предел входа", help: "prompt_input", prompts: common, value: budget.input_chars || 30000},
+    {id: "partChars", key: "part_chars", label: "Размер части", help: "prompt_part", prompts: ["P1", "P2", "P3", "P4"], value: budget.part_chars || 6000},
+    {id: "contextBytes", key: "context_bytes", label: "Окно контекста", help: "prompt_context", prompts: ["P6", "P7"], value: budget.context_bytes || 400},
+    {id: "pairBatch", key: "pair_batch", label: "Пачка пар", help: "prompt_pairs", prompts: ["P5", "P6"], value: budget.pair_batch || 12},
+    {id: "termBatch", key: "term_batch", label: "Пачка терминов", help: "prompt_terms", prompts: ["P7"], value: budget.term_batch || 8},
+    {id: "variantChars", key: "variant_chars", label: "Длина варианта", help: "prompt_variant_chars", prompts: ["P7"], value: budget.variant_chars || 80},
+    {id: "variantCount", key: "variant_count", label: "Число вариантов", help: "prompt_variant_count", prompts: ["P7"], value: budget.variant_count || 5},
+  ];
+  return rows.filter((row) => row.prompts.includes(null) || row.prompts.includes(promptId));
+}
+
 function prompts(view) {
   const rows = state.prompts || [];
   const current = rows.find((row) => row.id === currentPrompt) || rows[0];
   const budget = state.budget || {};
+  const settings = current ? promptSettings(current.id, budget) : [];
+  const settingRows = settings.map((row) => {
+    const bounds = `${row.min ? ` min="${row.min}"` : ""}${row.max ? ` max="${row.max}"` : ""}`;
+    return `<label>${escapeHtml(row.label)}<input id="${row.id}" type="number" value="${row.value}"${bounds}>${helpMark(row.help)}</label>`;
+  }).join("");
   const list = rows.map((row) => `<button data-prompt="${row.id}"${current && row.id === current.id ? ' class="current"' : ""}>${row.id} · ${escapeHtml(row.title)} · ${row.level}${row.changed ? " · изменён" : ""}</button>`).join("");
   view.innerHTML = `<div class="split"><div>${list}</div><div class="card">
     <p>Модель: ${escapeHtml(budget.model || "")}. Температура: ${budget.temperature}. Ключ доступа не показывается.</p>
     <p>Предел за сутки: ${budget.limit} ₽. Расход сегодня: ${budget.spent} ₽. Остаток: ${budget.left} ₽.</p>
-    <p class="field-actions"><label>Суточный предел <input id="dailyLimit" type="number" value="${budget.limit || 1000}"></label> <label>Ожидание ответа, с <input id="modelTimeout" type="number" min="30" max="600" value="${budget.timeout_s || 60}"></label> <label>Предел ответа <input id="maxTokens" type="number" value="${budget.max_tokens || 12000}"></label> <label>Размер части <input id="partChars" type="number" value="${budget.part_chars || 6000}"></label> <label>Предел входа <input id="inputChars" type="number" value="${budget.input_chars || 30000}"></label> <label>Окно контекста, байт <input id="contextBytes" type="number" value="${budget.context_bytes || 400}"></label> <label>Длина варианта <input id="variantChars" type="number" value="${budget.variant_chars || 80}"></label> <label>Число вариантов <input id="variantCount" type="number" value="${budget.variant_count || 5}"></label> <label>Пачка пар <input id="pairBatch" type="number" value="${budget.pair_batch || 12}"></label> <label>Пачка терминов <input id="termBatch" type="number" value="${budget.term_batch || 8}"></label> <button id="saveLimit">Сохранить настройки</button>${helpMark("prompts_limit")}</p>
+    <div class="prompt-settings">${settingRows}<p class="field-actions"><button id="saveLimit">Сохранить настройки</button></p></div>
     <p>План частей без запуска модели: ${Object.entries(state.parts_summary || {}).map(([id, row]) => `${id}: ${row.parts} частей, ${row.chars} знаков, оценка ${row.rub} ₽`).join("; ") || "плана ещё нет"}.</p>
     <p>Части текущего промпта:</p>
     <div id="partList">${((state.parts || {})[currentPrompt] || []).map((row) => `<p>${row.part_id} · ${row.status || "planned"} · ${row.chars || 0} знаков <button data-part="${row.part_id}">Показать запрос части</button> <button data-retry="${row.part_id}">Повторить часть</button></p>`).join("") || "<p>Для этого промпта части появятся после предыдущего шага.</p>"}</div>
@@ -890,9 +910,8 @@ function prompts(view) {
     ${current.answer_format ? "" : "<p class='warn'>Формат ответа убран. Ответ может не пройти проверку.</p>"}
     <p class="field-actions">Текст промпта${helpMark("prompts_text")}</p>
     <textarea id="promptText" class="edit">${escapeHtml(current.text)}</textarea>
-    <p><label>Уровень <select id="promptLevel"><option value="base">общий</option><option value="domain">предметная область</option><option value="document">документ</option></select></label></p>
-    <p class="field-actions"><button class="primary" id="savePrompt">Сохранить</button> <button id="restorePrompt">Вернуть исходный</button> <button id="previewPrompt">Показать запрос</button>${helpMark("prompts_text")}</p>
-    <p class="field-actions"><button id="trialPrompt">Пробный запуск</button> <button id="runPrompt">Получить предложения</button>${helpMark("prompts_paid")}</p>
+    <p class="field-actions"><label>Уровень <select id="promptLevel"><option value="base">общий</option><option value="domain">предметная область</option><option value="document">документ</option></select></label>${helpMark("prompt_level")}</p>
+    <p class="field-actions prompt-actions"><button class="primary" id="savePrompt">Сохранить</button> <button id="restorePrompt">Вернуть исходный</button> <button id="previewPrompt">Показать запрос</button>${helpMark("prompts_text")} <button id="trialPrompt">Пробный запуск</button> <button id="runPrompt">Получить предложения</button>${helpMark("prompts_paid")}</p>
     <pre id="promptOut"></pre>` : "<p>Промптов нет.</p>"}
   </div></div>`;
   view.querySelectorAll("[data-prompt]").forEach((button) => {
@@ -901,7 +920,11 @@ function prompts(view) {
   if (!current) return;
   view.querySelector("#promptLevel").value = current.level === "supply" ? "document" : current.level;
   view.querySelector("#promptText").oninput = () => { dirty = true; };
-  view.querySelector("#saveLimit").onclick = () => post({action: "budget_save", settings: {daily_limit_rub: Number(view.querySelector("#dailyLimit").value), timeout_s: Number(view.querySelector("#modelTimeout").value), max_tokens: Number(view.querySelector("#maxTokens").value), part_chars: Number(view.querySelector("#partChars").value), input_chars: Number(view.querySelector("#inputChars").value), context_bytes: Number(view.querySelector("#contextBytes").value), variant_chars: Number(view.querySelector("#variantChars").value), variant_count: Number(view.querySelector("#variantCount").value), pair_batch: Number(view.querySelector("#pairBatch").value), term_batch: Number(view.querySelector("#termBatch").value)}});
+  view.querySelector("#saveLimit").onclick = () => {
+    const payload = {};
+    settings.forEach((row) => { payload[row.key] = Number(view.querySelector("#" + row.id).value); });
+    post({action: "budget_save", settings: payload});
+  };
   view.querySelector("#savePrompt").onclick = async () => {
     await post({action: "prompt_save", id: current.id, text: view.querySelector("#promptText").value, level: view.querySelector("#promptLevel").value});
     dirty = false;
@@ -1117,15 +1140,25 @@ function chunking(view) {
     <label>Способ ${helpMark("mode")}
       <select id="mode"><option value="sections">по разделам</option><option value="continuous">сплошной текст</option></select></label>
     <label>Размер ${helpMark("size")}<input id="size" type="number" value="${cfg.size}"></label>
-    <label>Перекрытие ${helpMark("overlap")}<input id="overlap" type="number" value="${cfg.overlap}"></label>
+    <label id="overlapField">Перекрытие ${helpMark("overlap")}<input id="overlap" type="number" value="${cfg.overlap}"></label>
     <p class="field-actions"><button id="calc">Рассчитать</button> <button class="primary" id="apply">Применить</button>${helpMark("chunking_actions")}</p>
     <div id="calcOut"></div>
   </div>`;
   view.querySelector("#mode").value = cfg.mode;
+  const syncOverlap = () => {
+    const sections = view.querySelector("#mode").value === "sections";
+    const field = view.querySelector("#overlapField");
+    const input = view.querySelector("#overlap");
+    field.hidden = sections;
+    if (sections) input.value = "0";
+    else if (Number(input.value) === 0) input.value = "100";
+  };
+  view.querySelector("#mode").onchange = syncOverlap;
+  syncOverlap();
   bindHelp(view);
   view.querySelector("#calc").onclick = async () => {
     const size = Number(view.querySelector("#size").value);
-    const overlap = Number(view.querySelector("#overlap").value);
+    const overlap = view.querySelector("#mode").value === "sections" ? 0 : Number(view.querySelector("#overlap").value);
     if (overlap > size / 2) {
       showError({happened: `Перекрытие ${overlap} больше половины размера ${size}.`, where: "перекрытие", action: `указать не более ${Math.floor(size / 2)}`});
       return;
@@ -1138,7 +1171,7 @@ function chunking(view) {
     settings: {
       mode: view.querySelector("#mode").value,
       size: Number(view.querySelector("#size").value),
-      overlap: Number(view.querySelector("#overlap").value),
+      overlap: view.querySelector("#mode").value === "sections" ? 0 : Number(view.querySelector("#overlap").value),
     },
   });
 }
@@ -1178,8 +1211,11 @@ function chunks(view) {
 }
 
 function chunkLabel(chunk) {
-  const section = (chunk.metadata || {}).section || "";
-  return section ? `${chunk.position} · ${section}` : String(chunk.position);
+  const meta = chunk.metadata || {};
+  let sections = [];
+  try { sections = JSON.parse(meta.sections || "[]"); } catch (error) { sections = []; }
+  const label = sections.length ? sections.join(", ") : (meta.section || "");
+  return label ? `${chunk.position} · ${label}` : String(chunk.position);
 }
 
 function chunkIds(chunk) {

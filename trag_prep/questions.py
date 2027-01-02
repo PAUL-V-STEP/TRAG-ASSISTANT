@@ -378,7 +378,7 @@ def _loose_text(elements: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 _card(
                     "group",
                     element["id"],
-                    "Текст не входит ни в один параграф. Куда его поместить?",
+                    "Текст не входит ни в один раздел. Куда его поместить?",
                     element,
                 )
             )

@@ -16,7 +16,7 @@ from trag_prep.structure import build_sections, render_kb
 SETTINGS = {
     "mode": "sections",
     "size": 200,
-    "overlap": 40,
+    "overlap": 0,
     "split_at": "sentence",
     "overlap_start": "word",
     "heading_max_chars": 120,
@@ -59,7 +59,7 @@ def _document_dir(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
     (doc / "rules.yaml").write_text("[]\n", encoding="utf-8")
-    (doc / "chunking.yaml").write_text("size: 200\noverlap: 40\n", encoding="utf-8")
+    (doc / "chunking.yaml").write_text("size: 200\noverlap: 0\n", encoding="utf-8")
     return doc
 
 
@@ -148,7 +148,10 @@ def test_word_overlap_does_not_start_inside_word() -> None:
         {"designation": "Учебный документ"},
     )
     kb = render_kb(sections)
-    chunks = chunk_kb(kb, sections, SETTINGS)
+    settings = dict(SETTINGS)
+    settings["mode"] = "continuous"
+    settings["overlap"] = 40
+    chunks = chunk_kb(kb, sections, settings)
     assert all(not chunk["word_break"] for chunk in chunks)
 
 
@@ -249,6 +252,7 @@ def test_section_title_in_other_section_keeps_found_line() -> None:
 
 def test_invalid_overlap_rejected() -> None:
     settings = dict(SETTINGS)
+    settings["mode"] = "continuous"
     settings["overlap"] = 150
     try:
         validate_chunking(settings)
@@ -256,3 +260,59 @@ def test_invalid_overlap_rejected() -> None:
         assert "Перекрытие" in exc.happened
     else:
         raise AssertionError("overlap must be rejected")
+
+
+def test_section_mode_rejects_overlap() -> None:
+    settings = dict(SETTINGS)
+    settings["overlap"] = 40
+    try:
+        validate_chunking(settings)
+    except PrepError as exc:
+        assert "разделам" in exc.happened
+    else:
+        raise AssertionError("section overlap must be rejected")
+
+
+def test_continuous_chunk_lists_section_without_heading() -> None:
+    sections = build_sections(
+        [
+            {
+                "id": "p001",
+                "source_ids": ["p001"],
+                "kind": "item",
+                "number": "1.1",
+                "text": "1.1. " + ("слово " * 30),
+            },
+            {
+                "id": "p002",
+                "source_ids": ["p002"],
+                "kind": "item",
+                "number": "1.2",
+                "text": "1.2. Короткий хвост.",
+            },
+        ],
+        {"designation": "Учебный документ"},
+    )
+    kb = render_kb(sections)
+    settings = dict(SETTINGS)
+    settings["mode"] = "continuous"
+    settings["size"] = 200
+    settings["overlap"] = 0
+    chunks = chunk_kb(kb, sections, settings)
+    assert any("1.1" in chunk["sections"] and not chunk["text"].startswith("1.1") for chunk in chunks)
+    assert any(chunk["sections"] == ["1.2"] and "1.2" not in chunk["text"] for chunk in chunks)
+    assert all(chunk["sections"] for chunk in chunks)
+
+
+def test_chunk_metadata_writes_section_list(tmp_path: Path) -> None:
+    doc = _document_dir(tmp_path)
+    build_document(doc, preview_only=True)
+    rows = [
+        json.loads(line)
+        for line in (doc / "out" / "preview" / "chunks.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert rows
+    for row in rows:
+        sections = json.loads(row["metadata"]["sections"])
+        assert sections
+        assert row["metadata"]["section"] == sections[0]

@@ -25,6 +25,12 @@ def validate_chunking(settings: dict[str, Any]) -> None:
         )
     if settings.get("mode") not in {"sections", "continuous"}:
         raise PrepError("Неизвестный способ нарезки.", str(settings.get("mode")), "выбрать sections или continuous")
+    if settings.get("mode") == "sections" and overlap != 0:
+        raise PrepError(
+            "В нарезке по разделам перекрытие равно 0.",
+            str(overlap),
+            "указать 0 или выбрать сплошной текст",
+        )
     if settings.get("split_at") not in {"paragraph", "sentence", "word"}:
         raise PrepError("Неизвестная граница нарезки.", str(settings.get("split_at")), "выбрать paragraph, sentence или word")
     if settings.get("overlap_start") not in {"sentence", "word"}:
@@ -57,7 +63,7 @@ def chunk_kb(kb_text: str, sections: list[dict[str, Any]], settings: dict[str, A
     else:
         pieces = _split_continuous(kb_text.strip(), settings)
         for piece in pieces:
-            numbers = _sections_in_piece(piece, sections)
+            numbers = _sections_in_piece(piece, sections, kb_text)
             chunks.append(
                 _chunk_row(
                     piece,
@@ -377,12 +383,39 @@ def _ids_for_continuous(piece: dict[str, Any], sections: list[dict[str, Any]]) -
     return list(dict.fromkeys(ids)) or ["heading"]
 
 
-def _sections_in_piece(piece: dict[str, Any], sections: list[dict[str, Any]]) -> list[str]:
+def _sections_in_piece(piece: dict[str, Any], sections: list[dict[str, Any]], kb_text: str) -> list[str]:
+    body = piece["text"][len(piece.get("overlap") or ""):]
+    start = kb_text.find(body) if body else -1
+    if start < 0:
+        return _sections_by_text(piece, sections)
+    end = start + len(body)
+    prefix = piece.get("overlap") or ""
+    if prefix and start >= len(prefix) and kb_text[start - len(prefix):start] == prefix:
+        start -= len(prefix)
+    found: list[str] = []
+    cursor = 0
+    for section in sections:
+        number = section.get("number")
+        text = _section_text(section)
+        if not number or not text:
+            continue
+        place = kb_text.find(text, cursor)
+        if place < 0:
+            place = kb_text.find(text)
+        if place < 0:
+            continue
+        cursor = place + len(text)
+        if place < end and place + len(text) > start:
+            found.append(number)
+    return found
+
+
+def _sections_by_text(piece: dict[str, Any], sections: list[dict[str, Any]]) -> list[str]:
     found: list[str] = []
     text = piece["text"]
     for section in sections:
-        marker = section["heading"]
-        if marker and marker in text and section["number"]:
+        marker = section.get("heading") or ""
+        if marker and marker in text and section.get("number"):
             found.append(section["number"])
     return found
 
@@ -401,6 +434,7 @@ def metadata_for(chunk: dict[str, Any], chunks: list[dict[str, Any]], settings: 
         "char_end": chunk["char_end"],
         "sha256": chunk["sha256"],
         "section": (chunk.get("sections") or [""])[0],
+        "sections": json.dumps(chunk.get("sections") or [], ensure_ascii=False),
         "part": chunk.get("part"),
         "parts": chunk.get("parts"),
     }

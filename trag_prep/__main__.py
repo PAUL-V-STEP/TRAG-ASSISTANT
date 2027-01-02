@@ -107,7 +107,7 @@ def _cmd_prepare(document_dir: Path) -> int:
                 "parse",
                 "warning",
                 row["id"],
-                "текст без параграфа",
+                "текст без раздела",
                 "решить вопрос на экране «Решения»",
             )
         if not row.get("sequence_ok", True):

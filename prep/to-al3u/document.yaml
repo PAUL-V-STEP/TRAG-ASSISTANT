@@ -31,9 +31,9 @@ glossary:
   use_glossary: true
   prepare_file: true
   replace_synonyms: true
-  add_section: false
   abbr_mode: abbr
-  min_uses: 0
-  keep_if_abbr: false
+  min_uses: 2
+  keep_if_abbr: true
   keep_if_variants: false
   apply_filter: false
+source_id: s01

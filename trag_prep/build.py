@@ -51,6 +51,8 @@ def load_chunking(document_dir: Path, profile_name: str) -> dict[str, Any]:
         data = load_yaml(path) or {}
         if isinstance(data, dict):
             merged = _deep_merge(merged, data)
+    if merged.get("mode") == "sections":
+        merged["overlap"] = 0
     validate_chunking(merged)
     return merged
 
@@ -173,6 +175,8 @@ def trial_chunks(document_dir: Path, size: int | None, overlap: int | None) -> d
         settings["size"] = size
     if overlap is not None:
         settings["overlap"] = overlap
+    if settings.get("mode") == "sections":
+        settings["overlap"] = 0
     validate_chunking(settings)
     paragraphs = extract_document(
         source,

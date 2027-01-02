@@ -573,7 +573,7 @@ def _merge_ready(document_dir: Path, prompt_ids: tuple[str, ...], cleaned: list[
         if prompt_id == "P3":
             build_work(document_dir, report.get("accepted_rows") or [], cleaned)
         if prompt_id == "P6":
-            _apply_pairs(document_dir, merged.get("pairs") or [])
+            _apply_pairs(document_dir, merged.get("pairs") or [], cleaned)
         if prompt_id == "P7":
             from trag_prep.queries import apply_p3_query_rows
 
@@ -904,21 +904,40 @@ def _ai_card(kind: str, target: str, question: str, row: dict[str, Any], prompt_
     }
 
 
-def _apply_pairs(document_dir: Path, pairs: list[dict[str, Any]]) -> None:
-    from trag_prep.glossary_work import load_work, save_work
+def _row_for_name(rows: list[dict[str, Any]], name: str) -> dict[str, Any] | None:
+    key = term_key(name)
+    if not key:
+        return None
+    for row in rows:
+        if term_key(row.get("canonical")) == key:
+            return row
+    for row in rows:
+        names = [*(row.get("abbr") or []), *(row.get("variants") or [])]
+        if any(term_key(item) == key for item in names):
+            return row
+    return None
+
+
+def _apply_pairs(document_dir: Path, pairs: list[dict[str, Any]], cleaned: list[dict[str, Any]] | None = None) -> None:
+    from trag_prep.glossary import choose_pair_base, merge_same_terms
+    from trag_prep.glossary_work import load_work, save_work, scan_places
 
     rows = load_work(document_dir)
-    by_name = {str(row.get("canonical") or "").casefold(): row for row in rows}
+    text_rows = cleaned if cleaned is not None else _cleaned(document_dir)
     for pair in pairs:
         if not pair.get("same"):
             continue
-        left = by_name.get(str(pair.get("left") or "").casefold())
-        right = by_name.get(str(pair.get("right") or "").casefold())
+        left = _row_for_name(rows, str(pair.get("left") or ""))
+        right = _row_for_name(rows, str(pair.get("right") or ""))
         if not left or not right or left is right:
             continue
-        merge_entry(left, right)
-        rows = [row for row in rows if row is not right]
-        by_name = {str(row.get("canonical") or "").casefold(): row for row in rows}
+        keep, drop = choose_pair_base(left, right, text_rows)
+        merge_same_terms(keep, drop)
+        rows = [row for row in rows if row is not drop]
+    for row in rows:
+        places = scan_places(row, text_rows)
+        row["uses"] = len(places)
+        row["paragraphs"] = places
     save_work(document_dir, rows)
 
 

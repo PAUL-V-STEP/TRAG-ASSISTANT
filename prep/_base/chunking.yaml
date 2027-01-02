@@ -1,6 +1,6 @@
 mode: sections
 size: 500
-overlap: 100
+overlap: 0
 split_at: sentence
 overlap_start: word
 heading_max_chars: 120

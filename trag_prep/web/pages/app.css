@@ -245,6 +245,20 @@ del, .removed { background: #8a3030; color: #fff; }
 textarea.edit { display: block; width: 100%; min-height: 280px; margin: 8px 0; resize: vertical; }
 #source { min-width: 280px; }
 .overview-actions, .field-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.prompt-settings { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 8px 0; }
+.prompt-settings label {
+  display: grid;
+  grid-template-columns: 11rem 5.5rem auto;
+  align-items: center;
+  column-gap: 8px;
+}
+.prompt-actions { flex-wrap: nowrap; }
+.prompt-settings input[type="number"] {
+  width: 5.5rem;
+  height: 1.6rem;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
 .overview-questions {
   display: flex;
   align-items: center;

@@ -30,7 +30,7 @@ def build_sections(
         if current is None:
             current = {
                 "number": "",
-                "title": "ТЕКСТ БЕЗ ПАРАГРАФА",
+                "title": "ТЕКСТ БЕЗ РАЗДЕЛА",
                 "temporary_title": True,
                 "blocks": [],
                 "source_ids": [],

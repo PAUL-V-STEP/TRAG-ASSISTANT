@@ -475,6 +475,10 @@ def _apply_chunking(payload: dict[str, Any]) -> dict[str, Any]:
     path = DOCUMENT / "chunking.yaml"
     current = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     current.update(settings)
+    if current.get("mode", "sections") == "sections":
+        current["overlap"] = 0
+    elif "overlap" not in settings and int(current.get("overlap") or 0) == 0:
+        current["overlap"] = 100
     from trag_prep.io_text import write_text
     write_text(path, yaml.safe_dump(current, allow_unicode=True, sort_keys=False))
     return build_document(DOCUMENT, preview_only=False)
